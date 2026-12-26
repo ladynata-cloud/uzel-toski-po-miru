@@ -3,7 +3,14 @@
   const selectors = [...document.querySelectorAll('[data-reading-lens-picker]')];
   if (!selectors.length) return;
   const key = 'uzel-reading-lens-v1';
+  const sources = [...document.querySelectorAll('details[data-philosophy-source]')];
+  function revealSource() {
+    for (const source of sources) {
+      if (location.hash === '#' + source.id) source.open = true;
+    }
+  }
   function render(mode) {
+    for (const source of sources) source.open = mode === 'orthodox';
     selectors.forEach(select => { select.value = mode; });
     document.querySelectorAll('[data-reading-lens-only]').forEach(node => {
       node.hidden = node.dataset.readingLensOnly !== mode;
@@ -24,4 +31,11 @@
     if (event.key === key || event.key === null) apply(event.newValue === 'orthodox' ? 'orthodox' : 'secular');
   });
   apply(initial);
+  if (sources.length) {
+    revealSource();
+    window.addEventListener('hashchange', revealSource);
+    for (const link of document.querySelectorAll('a[href="#tradition"]')) {
+      link.addEventListener('click', () => { for (const source of sources) source.open = true; });
+    }
+  }
 })();

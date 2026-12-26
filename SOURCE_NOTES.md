@@ -2,7 +2,19 @@
 
 Russian-language literature and creative-writing course with a voluntary Orthodox Christian perspective.
 
-## Current edition — 2026-10-09
+## Philosophy revision — 2026-12-26
+
+All 13 philosophy routes use the ordered files in `philosophy_data/`.
+Each file contains its own essay, discussion questions, links to primary texts,
+and one verified excerpt from «Сокровищница духовной мудрости».
+The new excerpts are distinct from the original 29 in the quote catalogue.
+The source URL records the edition used for transcription. The entry on hope
+was checked against two online editions of the collection. The underlying
+passage in Ephrem’s collected works was not independently located.
+The author's permission to use this collection is separate from the historical
+letter reproduced at `/tsitaty/istoriya/`.
+
+## Earlier edition — 2026-10-09
 
 544 pages: 27 detailed workshops, 187 thematic school blocks with separate reading pages, 272 supplementary literary articles, 11 philosophical essays, 21 human-made artworks and 3 attributed film stills, 8 music records and 26 verified spiritual quotation fragments. Creative examination routes, textbook comparisons, reading lists and source pages remain part of the site.
 
@@ -29,7 +41,7 @@ The established corpus underwent editorial reading across 16 content modules (53
 
 ## Editorial principles
 
-Spiritual quotations come only from http://www.biblioteka3.ru/biblioteka/citaty/ and its indexed topic pages. Preserve exact wording and attribution, identify omissions, distinguish original interpretation from quotation. Literary and biblical primary texts are separate sources. Do not infer direct influence from thematic similarity or ascribe Orthodoxy to writers of other traditions.
+For the two approved collections and the transcription rules see EDITORIAL_RULES.md. Preserve exact wording and attribution, identify omissions, distinguish original interpretation from quotation. Literary and biblical primary texts are separate sources. Do not infer direct influence from thematic similarity or ascribe Orthodoxy to writers of other traditions.
 
 Only open-ended creative work is rendered. Multiple-choice checks were removed at the user's request. The source retains historical question data but does not display it. Religious agreement is never graded. Exposition preserves the source author's thought; optional spiritual discussion is separate. Each examination genre has its own instructions and evidence requirements.
 

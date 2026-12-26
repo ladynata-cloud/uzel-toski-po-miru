@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, urljoin, unquote
 from collections import Counter
 import json
+import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -149,6 +150,14 @@ def verify_reader_data(pages, check_target, catalogue, reviews):
 
 
 def verify():
+    from philosophy_essays import ESSAYS as philosophy
+    from quote_sources import COLLECTION, QUOTES
+    approved = {COLLECTION + q['page'] for q in QUOTES}
+    reviewed = {a['anthology']['url'] for a in philosophy}
+    for url in reviewed:
+        if not re.fullmatch(r'https://(?:www[.]biblioteka3[.]ru/biblioteka/sokrovishhnica-duhovnoj-mudrosti/txt[0-9]+[.]html|azbyka[.]ru/otechnik/prochee/sokrovishnitsa-duhovnoj-mudrosti/[0-9]+)', url):
+            raise ValueError('Unapproved anthology chapter: ' + url)
+    approved.update(reviewed)
     pages = {}
     errors = []
     article_routes = {article['path'] for article in load_articles()}
@@ -199,8 +208,28 @@ def verify():
         for img in p.images:
             if not img.get('alt'): errors.append((route, 'image without alt', img.get('src')))
         for target in p.quote_links:
-            if not target.startswith('http://www.biblioteka3.ru/biblioteka/citaty/txt'):
+            if target not in approved:
                 errors.append((route, 'spiritual quote link', target))
+    if len(philosophy) < 13 or len({a['slug'] for a in philosophy}) != len(philosophy):
+        errors.append(('missing or duplicate philosophy essay',))
+    if {r for r in pages if r.startswith('/filosofiya/') and r != '/filosofiya/'} != {
+            '/filosofiya/' + a['slug'] + '/' for a in philosophy}:
+        errors.append(('philosophy catalogue drift',))
+    for key in ('literary_question', 'orthodox_question', 'prompt', 'quote_comment'):
+        if len({a[key].strip() for a in philosophy if a[key].strip()}) != len(philosophy):
+            errors.append(('missing or repeated question or comment', key))
+    if len({a['anthology']['text'] for a in philosophy}) != len(philosophy):
+        errors.append(('repeated philosophy quotation',))
+    for a in philosophy:
+        route = f'/filosofiya/{a["slug"]}/'
+        q = a['anthology']
+        if route not in pages or pages[route].quote_links != [q['url'], q['url']]:
+            errors.append((route, 'expected linked words and attribution'))
+        if ('anthology-' + a['slug'] not in pages['/tsitaty/'].ids
+                or pages['/tsitaty/'].quote_links.count(q['url']) < 2):
+            errors.append((route, 'missing anthology entry'))
+        if not all(q.get(k) for k in ('text', 'topic', 'attribution', 'checked_on', 'note')):
+            errors.append((route, 'incomplete anthology source'))
     homepage = pages.get('/')
     for route in HOMEPAGE_ANALYSES:
         if route not in pages or homepage is None or site_path(route) not in homepage.links:
@@ -249,7 +278,6 @@ def verify():
         check_target('/', target)
     from extra_reading import ESSAYS, CATALOGUE_ESSAYS, CATALOGUE_READINGS, INDEPENDENT_ESSAYS
     from catalogue_continued import DATA, PENDING
-    from quote_sources import QUOTES
     from art_library import ART_LIBRARY
     from music import MUSIC
     from exam_tracks import TRACKS, ORDER, GUIDE
@@ -280,7 +308,9 @@ def verify():
                   supplementary_articles=len(ESSAYS)+len(CATALOGUE_ESSAYS)+len(INDEPENDENT_ESSAYS),
                   catalogue_positions_with_scoped_analysis=len(complete),
                   catalogue_positions_waiting_for_primary_text=len(PENDING),
-                  quotation_fragments=len(QUOTES), human_artworks=len(ART_LIBRARY),
+                  quotation_fragments=len(QUOTES) + len(philosophy),
+                  original_collection_fragments=len(QUOTES), anthology_fragments=len(philosophy),
+                  philosophy_essays=len(philosophy), human_artworks=len(ART_LIBRARY),
                   exam_branches=len(TRACKS), exam_lessons=sum(len(t['lessons']) for t in TRACKS.values()),
                   new_source_status=dict(Counter(x['source_status'] for x in DATA)), errors=errors,
                   limits=['No browser rendering or external audio playback check.',
