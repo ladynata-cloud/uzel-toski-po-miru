@@ -1,0 +1,71 @@
+.archive-story {
+  max-width: 1080px;
+  overflow-wrap: anywhere;
+}
+.archive-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 26vw, 322px);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  padding: clamp(1.7rem, 3.8vw, 3.2rem) 0;
+}
+.archive-opening h1 {
+  font-size: clamp(2.35rem, 5vw, 4.65rem);
+  text-wrap: balance;
+  margin-bottom: 1.4rem;
+}
+.archive-lead {
+  font: clamp(1.23rem, 1.85vw, 1.55rem)/1.52 var(--serif);
+  max-width: 54ch;
+}
+.archive-opening figure {
+  margin: 0;
+  align-self: center;
+}
+.archive-opening figure a { display: block; }
+.archive-opening img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgb(24 45 66 / 10%);
+}
+.archive-opening figcaption {
+  font-size: .88rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: .9rem;
+}
+.archive-opening .hero-actions { font-size: .95rem; gap: .9rem 1.5rem; }
+.archive-text { max-width: 740px; font-size: 1.12rem; line-height: 1.75; }
+.archive-text h2 { font-size: clamp(1.85rem, 3.4vw, 2.45rem); text-wrap: balance; }
+.archive-text .fine { font: .9rem/1.6 var(--sans) !important; }
+.archive-decision {
+  margin: 1.5rem 0 1rem;
+  padding: clamp(1rem, 3.2vw, 2.1rem);
+  font: clamp(1.02rem, 2vw, 1.35rem)/1.55 var(--serif);
+  background: var(--white);
+  border-left: 3px solid var(--accent);
+  break-inside: avoid;
+}
+.archive-decision p:last-child { text-align: right; margin: 0; }
+.archive-text .reading-list-nav { margin: 2rem auto 1.2rem; justify-content: space-between; }
+@media (max-width: 760px) {
+  .archive-opening { grid-template-columns: minmax(0, 1fr); gap: 1.65rem; }
+  .archive-opening figure { width: min(220px, 75%); justify-self: center; }
+  .archive-opening h1 { font-size: clamp(2.15rem, 8.3vw, 3.2rem); }
+  .archive-opening .hero-actions { margin-top: 1.1rem; }
+  .archive-opening .button { max-width: 100%; }
+  .archive-text { font-size: 1.05rem; }
+  .archive-text h2 { margin-top: 2rem; }
+}
+@media print {
+  .archive-opening { grid-template-columns: 1fr 150px; padding: 1rem 0; }
+  .archive-opening h1 { font-size: 24pt; }
+  .archive-text h2 { font-size: 17pt; margin-top: 1.5rem; break-after: avoid; }
+  .archive-text #pismo { break-before: page; }
+  .archive-opening .archive-lead { font-size: 13pt; }
+  .archive-text { font-size: 11pt; max-width: none; }
+  .archive-story .breadcrumb, .archive-story .reading-list-nav { display: none; }
+}

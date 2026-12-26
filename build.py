@@ -8,6 +8,7 @@ from content_extra import EXTRA
 from course import ERAS, MODULES
 from site_sections import publish_sections
 from quote_sources import publish_quotes, direct_quote_links
+from quote_history import HISTORY_PATH, publish_quote_history
 from quote_dialogues import additional_dialogue
 from workshop_revisions import revise_workshops
 from illustrations import hero_artwork, lesson_artwork
@@ -191,7 +192,8 @@ def page(path, title, description, body, active='', structured=None):
             schema['mainEntity'] = {key: value for key, value in structured.items() if key != '@context'}
             schema['mainEntity']['description'] = description
     schema_json = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
-    home_style = '<link rel="stylesheet" href="/assets/home.css">' if path == '/' else ''
+    extra_style = {"/": "home", HISTORY_PATH: "quote-history"}.get(path)
+    page_style = f'<link rel="stylesheet" href="/assets/{extra_style}.css">' if extra_style else ''
     reader_data = (f'<link rel="alternate" type="application/json" href="{DATA_PATH}before-reading.json" '
                    'title="Карточки для первого чтения">' if path == SEARCH_PATH else '')
     lens_script = '<script defer src="/assets/reading-lens.js"></script>' if 'data-reading-lens-picker' in body else ''
@@ -202,7 +204,7 @@ def page(path, title, description, body, active='', structured=None):
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)}</title>
 <meta name="description" content="{esc(description,quote=True)}"><meta name="theme-color" content="#132b40"><link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{esc(name,quote=True)}"><meta property="og:description" content="{esc(description,quote=True)}"><meta property="og:type" content="{'website' if path=='/' else 'article'}"><meta property="og:url" content="{canonical}"><meta property="og:locale" content="ru_RU">
-{verification_tags}<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">{home_style}{reader_data}{lens_script}<script defer src="/assets/app.js"></script><script type="application/ld+json">{schema_json}</script></head>
+{verification_tags}<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">{page_style}{reader_data}{lens_script}<script defer src="/assets/app.js"></script><script type="application/ld+json">{schema_json}</script></head>
 <body{home_class}><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная">{LOGO}<span>Узел тоски<br>по миру</span></a><nav class="site-nav" aria-label="Главная навигация">{nav}</nav></div></header>
 <main id="main"{main_focus}>{body}</main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>'''
     destination=OUT / path.strip('/') / 'index.html' if path!='/' else OUT / 'index.html'
@@ -283,6 +285,7 @@ home = f'''<div class="wrap home-wrap">
   <p>Занятия открыты для самостоятельного, классного и семейного чтения. С сайта можно отправить свою работу на бесплатную проверку.</p>
   <ul class="home-index-links">
     <li><a href="/o-proekte/">О сайте, его авторах и книгах</a></li>
+    <li><a href="{HISTORY_PATH}">Как собирали цитаты Святых Отцов. Разрешение митрополита Павла</a></li>
     <li><a href="/iskusstvo/">Живопись, иконы и книжная графика</a></li>
   </ul>
 </section>
@@ -333,6 +336,7 @@ about='''<div class="wrap"><div class="breadcrumb"><a href="/">Главная</a
 <p>Михаил Васильевич — физик-теоретик, кандидат физико-математических наук. В своё время он давал частные уроки физики. В зрелом возрасте увлёкся богословием. Из этого увлечения вырос замысел литературного кружка, который они с дочерью создали вместе. Здесь читают русскую классику и обращаются к святоотеческим текстам, когда речь заходит о совести, сострадании и свободе человека.</p>
 <p>У Михаила Васильевича нет литературного или филологического образования. Мы оба считаем, что русский язык и литература принадлежат филологам не больше, чем физика — физикам, а математика — математикам. Когда мы по-разному понимаем поступок героя, каждый может открыть книгу и показать, какие слова привели его к такому прочтению.</p>
 <p>Михаил Васильевич — автор-составитель трёх изданий русской классики, вышедших в издательстве «Перо» в 2025 году. В этих книгах он собрал святоотеческие комментарии к произведениям Льва Толстого, Михаила Булгакова и Фёдора Достоевского.</p>
+<p>Цитаты из «Сокровищницы духовной мудрости» Михаил Васильевич публиковал с разрешения митрополита Павла (Пономарёва), одного из составителей первой подборки. <a href="/tsitaty/istoriya/">История подборки и письмо Коломенской епархии от 31 марта 2025 года</a>.</p>
 <h2 id="books">Издания Михаила Васильевича</h2>
 <p>Три опубликованные книги, с которыми можно познакомиться у издателя и в книжных каталогах:</p>
 <ul>
@@ -373,6 +377,7 @@ extra_reading_paths = publish_extra_reading(page)
 article_paths = publish_articles(page, ARTICLES)
 
 paths=['/','/o-proekte/','/k-sochineniyu/','/masterskaya/','/kurs/','/chtenie-i-tradiciya/','/tsitaty/','/muzyka/']+['/masterskaya/'+d['slug']+'/' for d in LESSONS]+school_paths+exam_paths+philosophy_paths+reading_paths+reading_list_paths+extra_reading_paths+['/iskusstvo/','/uchebniki/']
+paths.append(publish_quote_history(page))
 paths.extend(article_paths)
 paths.append(publish_reader_catalogue(page, OUT, LESSONS))
 paths.append(publish_reading_practice(page, OUT))
