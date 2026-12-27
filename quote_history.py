@@ -1,5 +1,6 @@
 """Family archive and the published history of the patristic anthology."""
 from site_config import SITE_URL
+from publication_seo import HISTORY_PUBLISHED, visible_date
 
 HISTORY_PATH = '/tsitaty/istoriya/'
 LETTER = '/assets/documents/kolomna-2025-03-31-285.pdf'
@@ -54,11 +55,12 @@ def publish_quote_history(page):
       <p>Так мы читаем и в нашей <a href="/o-proekte/#authors">семейной мастерской</a>. Для занятий на сайте мы сверяем слова и подписи по отдельной <a href="/tsitaty/#collection-count">электронной подборке из восьми разделов</a>. Под каждым фрагментом указываем, откуда он взят.</p>
     </section>
     <nav class="reading-list-nav" aria-label="Продолжить чтение"><a href="/o-proekte/#books">Книги Михаила Васильевича</a><a href="/tsitaty/">Цитаты и комментарии мастерской</a></nav>
-    <p class="fine">По рассказу Натальи Алябьевой, письму Коломенской епархии и предисловиям к антологии и «Бобку». Текст подготовлен с помощью ИИ.</p>
+    <p class="fine">Статья опубликована <time datetime="{HISTORY_PUBLISHED}">{visible_date(HISTORY_PUBLISHED)}</time>. По рассказу Натальи Алябьевой, письму Коломенской епархии и предисловиям к антологии и «Бобку». Текст подготовлен с помощью ИИ.</p>
   </div>
 </article></div>'''
     page(HISTORY_PATH, title, description, body,
          structured={'@type': 'Article', 'headline': title, 'inLanguage': 'ru',
                      'url': SITE_URL + HISTORY_PATH, 'mainEntityOfPage': SITE_URL + HISTORY_PATH,
+                     'datePublished': HISTORY_PUBLISHED, 'image': SITE_URL + PREVIEW,
                      'citation': [PUBLISHERS, BOBOK, SITE_URL + LETTER]})
     return HISTORY_PATH

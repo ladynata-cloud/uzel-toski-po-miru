@@ -33,6 +33,8 @@ from articles import home_articles, load_articles, publish_articles
 from caucasus_reading import home_card as caucasus_home, navigation as caucasus_nav
 from site_config import SITE_URL, deployment_links, write_domain_file
 from seo_metadata import PAGE_METADATA, SEARCH_VERIFICATION
+from reading_pairs import PAIRS_PATH, reading_links, publish_reading_pairs
+from publication_seo import enrich_schema, sitemap_dates, write_sitemap
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
@@ -168,7 +170,7 @@ FEATURED=[BY_SLUG[s] for s in ['matrenin-dvor-neuznannaya','uvidet-drugogo','smo
 LOGO = '<svg aria-hidden="true" viewBox="0 0 64 64"><path d="M9 36C9 15 32 15 40 30S57 49 56 28M8 36C18 53 39 44 39 27S23 16 24 34 47 53 55 29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
 
 def page(path, title, description, body, active='', structured=None):
-    body = direct_quote_links(body)
+    body = direct_quote_links(body) + reading_links(path)
     name, description = PAGE_METADATA.get(path, (title + ' — ' + TITLE, description))
     canonical = ORIGIN + path
     website_id = ORIGIN + '/#website'
@@ -191,6 +193,9 @@ def page(path, title, description, body, active='', structured=None):
         if structured:
             schema['mainEntity'] = {key: value for key, value in structured.items() if key != '@context'}
             schema['mainEntity']['description'] = description
+    enrich_schema(path, schema)
+    preview = schema.get('mainEntity', {}).get('image')
+    image_tag = f'<meta property="og:image" content="{esc(preview, quote=True)}">' if isinstance(preview, str) else ''
     schema_json = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
     extra_style = {"/": "home", HISTORY_PATH: "quote-history"}.get(path)
     page_style = f'<link rel="stylesheet" href="/assets/{extra_style}.css">' if extra_style else ''
@@ -204,7 +209,7 @@ def page(path, title, description, body, active='', structured=None):
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)}</title>
 <meta name="description" content="{esc(description,quote=True)}"><meta name="theme-color" content="#132b40"><link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{esc(name,quote=True)}"><meta property="og:description" content="{esc(description,quote=True)}"><meta property="og:type" content="{'website' if path=='/' else 'article'}"><meta property="og:url" content="{canonical}"><meta property="og:locale" content="ru_RU">
-{verification_tags}<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">{page_style}{reader_data}{lens_script}<script defer src="/assets/app.js"></script><script type="application/ld+json">{schema_json}</script></head>
+{image_tag}{verification_tags}<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">{page_style}{reader_data}{lens_script}<script defer src="/assets/app.js"></script><script type="application/ld+json">{schema_json}</script></head>
 <body{home_class}><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная">{LOGO}<span>Узел тоски<br>по миру</span></a><nav class="site-nav" aria-label="Главная навигация">{nav}</nav></div></header>
 <main id="main"{main_focus}>{body}</main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>'''
     destination=OUT / path.strip('/') / 'index.html' if path!='/' else OUT / 'index.html'
@@ -238,6 +243,7 @@ home = f'''<div class="wrap home-wrap">
   <ul>
     <li><a href="/poisk-po-pamyati/#work-student">Начать с «Студента» Чехова</a> — на карточке выберите «Читать начало вместе, шаг за шагом».</li>
     <li><a href="/poisk-po-pamyati/">Вспомнить название книги</a> — по герою, месту или поступку.</li>
+    <li><a href="{PAIRS_PATH}">Как сопоставить два произведения</a> — попробуйте объяснить, чем различаются две похожие сцены.</li>
     <li><a href="/filosofiya/">Почитать о добре, свободе и надежде</a> — без учебного задания.</li>
   </ul>
 </section>
@@ -379,9 +385,10 @@ article_paths = publish_articles(page, ARTICLES)
 paths=['/','/o-proekte/','/k-sochineniyu/','/masterskaya/','/kurs/','/chtenie-i-tradiciya/','/tsitaty/','/muzyka/']+['/masterskaya/'+d['slug']+'/' for d in LESSONS]+school_paths+exam_paths+philosophy_paths+reading_paths+reading_list_paths+extra_reading_paths+['/iskusstvo/','/uchebniki/']
 paths.append(publish_quote_history(page))
 paths.extend(article_paths)
+paths.extend(publish_reading_pairs(page))
 paths.append(publish_reader_catalogue(page, OUT, LESSONS))
 paths.append(publish_reading_practice(page, OUT))
-(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+p+'</loc></url>' for p in paths)+'</urlset>',encoding='utf-8')
+write_sitemap(OUT/'sitemap.xml', paths, sitemap_dates(ARTICLES, HISTORY_PATH))
 (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+ORIGIN+'/sitemap.xml\n',encoding='utf-8')
 write_domain_file(OUT)
 (OUT/'.nojekyll').write_text('', encoding='utf-8')
