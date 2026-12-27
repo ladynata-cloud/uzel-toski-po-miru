@@ -17,6 +17,27 @@ from textbook_reading_data import entries
 
 PATH = '/katalog/'
 
+
+# Resolve common school catalogue abbreviations without guessing the identities
+# of people who share a surname. Keep the original spelling in the visible list.
+_FULL_AUTHOR_NAMES = (
+    'Александр Сергеевич Пушкин',
+    'Александр Иванович Куприн',
+    'Алексей Константинович Толстой',
+    'Алексей Николаевич Толстой',
+    'Антон Павлович Чехов',
+    'Иван Андреевич Крылов',
+    'Иван Алексеевич Бунин',
+    'Иван Сергеевич Тургенев',
+    'Константин Георгиевич Паустовский',
+    'Лев Николаевич Толстой',
+    'Михаил Юрьевич Лермонтов',
+    'Николай Алексеевич Некрасов',
+    'Николай Васильевич Гоголь',
+    'Самуил Яковлевич Маршак',
+    'Фёдор Михайлович Достоевский',
+)
+
 # Authors for each unit, in the order of the quoted titles in its reading list.
 # A single name covers all its titles. Never infer the author of one selection
 # from the heading or a neighbouring book in the same school assignment.
@@ -135,6 +156,21 @@ def _key(text):
     return ' '.join(re.findall(r'[а-яa-z0-9]+', text.casefold().replace('ё', 'е')))
 
 
+def _author_aliases():
+    names = defaultdict(set)
+    for full in _FULL_AUTHOR_NAMES:
+        given, patronymic, family = full.split()
+        for variant in ((given, family), (given, patronymic, family),
+                        (given[0], family), (given[0], patronymic[0], family),
+                        (family, given[0]), (family, given[0], patronymic[0])):
+            names[_key(' '.join(variant))].add(full)
+    # For example, «А. Толстой» could denote either of two authors.
+    return {alias: next(iter(full)) for alias, full in names.items() if len(full) == 1}
+
+
+_AUTHOR_ALIASES = _author_aliases()
+
+
 def _name_key(author):
     tokens = _key(author).split()
     return (tokens[0][0], tokens[-1]) if tokens else ('', '')
@@ -216,7 +252,9 @@ def _book_html(title, author, links):
         content.append(
             f'<a href="{esc(path)}" data-kind="{kind}" data-grade="{grades}">'
             f'<span>{esc(label)}</span> {esc(topic)}{extra}</a>')
-    return (f'<li class="bi-work"><div class="bi-name"><a href="{esc(links[0][0])}">{esc(title)}</a>'
+    full_name = _AUTHOR_ALIASES.get(_key(author))
+    alias = f' data-author-name="{esc(full_name)}"' if full_name and full_name != author else ''
+    return (f'<li class="bi-work"{alias}><div class="bi-name"><a href="{esc(links[0][0])}">{esc(title)}</a>'
             f'<span>{esc(author)}</span></div><div class="bi-links">{"".join(content)}</div></li>')
 
 
