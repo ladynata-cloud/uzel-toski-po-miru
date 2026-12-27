@@ -59,6 +59,8 @@ const EssayThemeAtlas = (() => {
       const source=sources.get(r.source);
       const routes=(r.bookRoutes||[]).map(k=>catalog.bookRoutes[k]).filter(Boolean);
       const titles=routes.map(route=>works.get(route.work)?.title||'');
+      const extra=r.editorialReading;
+      if(extra)titles.push(extra.ownTitle||works.get(extra.work)?.title,extra.passage);
       r.search=clean([r.title,r.code||'',r.section,r.date||'',r.region||'',r.zone||'',source?.year||'',source?.title||'',...titles].join(' '));
     }
     function showInterest(group,moveFocus=false){

@@ -44,6 +44,9 @@ async function readingPaths(browser, root, output) {
       await checkFit('home');
       assert.match(await by('.home-sample blockquote').innerText(),/Погода вначале была хорошая, тихая/);
       assert.ok(await by('.sample-pair > summary').evaluate(s => s.getBoundingClientRect().top < innerHeight));
+      const practiceLink = by('.home-opening a[href$="/praktika-chteniya/"]');
+      assert.ok(await practiceLink.isVisible());
+      const practiceUrl = await practiceLink.getAttribute('href');
       await by('.sample-pair > summary').focus();
       await page.keyboard.press('Enter');
       assert.ok(await by('.sample-variants').isVisible());
@@ -60,6 +63,37 @@ async function readingPaths(browser, root, output) {
       assert.equal(new URL(page.url()).searchParams.has('first'), false);
       await page.reload();
       assert.ok(await by('#memory-form').isVisible());
+      // An example is a local search, even if the reader has opted into server replies.
+      const consent = by('#memory-server-consent');
+      if (await consent.isVisible()) await consent.check();
+      await by('#memory-example-query').click();
+      assert.equal(await by('.memory-card:visible').count(), 1);
+      assert.ok(await by('#work-chudesnyy-doktor h2:focus').isVisible());
+      await checkFit('example');
+      await by('#work-chudesnyy-doktor .memory-practice').click();
+      assert.ok(await by('#reading-content').isHidden());
+      await by('#reading-modes [data-mode="after"]').click();
+      await by('#reading-fragment-title:focus').waitFor();
+      assert.match(await by('#reading-note-mode').innerText(), /Обсудить/);
+      await checkFit('doctor');
+      await visit(practiceUrl);
+      const lessons = await by('.practice-card').evaluateAll(cards => cards.map(card => ({
+        work: card.querySelector('a').hash.slice(1),
+        mode: card.querySelector('.practice-mode').textContent.match(/«(.+)»/u)[1],
+      })));
+      assert.equal(lessons.length,4);
+      await checkFit('practice');
+      if (width === 390) for (const lesson of lessons) {
+        await visit(practiceUrl);
+        await by('.practice-card a[href$="#' + lesson.work + '"]').click();
+        await by('#' + lesson.work + ' .memory-practice').click();
+        assert.equal(await by('#reading-recommendations [data-work]:visible').count(),1);
+        assert.equal(await by('#reading-recommendations [data-work]:visible').getAttribute('data-work'), lesson.work);
+        assert.equal(await by('#reading-recommendations strong:visible').innerText(), '«' + lesson.mode + '»');
+        await by('#reading-modes').getByRole('button',{name:lesson.mode,exact:true}).click();
+        await by('#reading-fragment-title:focus').waitFor();
+        assert.ok((await by('#reading-note-mode').innerText()).includes(lesson.mode));
+      }
       // A different document ensures the legacy link is tested on a fresh load.
       await visit('katalog/?kind=first');
       const starts = await by('.bi-work:visible .bi-links a[data-kind="first"]:visible')

@@ -4,6 +4,7 @@ from html import escape
 from illustrations import hero_artwork
 from reader_catalogue import SEARCH_PATH
 from reading_pairs import PAIRS_PATH
+from reading_practice import PAGE_PATH as READING_PRACTICE_PATH
 from exam_tracks import ESSAY_WORKSHOP
 
 REVIEW_URL = '/proverka/'
@@ -37,6 +38,7 @@ def opening():
       </details>
       <a class="sample-next" href="{SEARCH_PATH}?first=work-student">Читать «Студента» по шагам <span aria-hidden="true">→</span></a>
     </section>
+    <a class="home-index-link" href="{READING_PRACTICE_PATH}">Выбрать одно из четырёх коротких занятий</a>
   </div>
   {hero_artwork()}
 </header>'''
@@ -62,7 +64,7 @@ def pathways(grades):
   <nav aria-label="Выберите класс"><ul class="home-grades">{grades}</ul></nav>
   <ul class="home-index-links">
     <li><a href="/katalog/?kind=first">Четыре книги для чтения по шагам</a></li>
-    <li><a href="#masterskaya">Выбрать занятие</a></li>
+    <li><a href="#masterskaya">Занятия о доме, разлуке и милосердии</a></li>
     <li><a href="{PAIRS_PATH}">Сопоставить два произведения</a></li>
     <li><a href="/chtenie/vneklassnoe/">Внеклассное чтение</a></li>
     <li><a href="/chtenie/">Что читать к экзаменам</a></li>

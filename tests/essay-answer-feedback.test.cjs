@@ -39,10 +39,18 @@ test('points to the exact sentence within a draft, including text preceding a ne
   const draft='Врач помог семье\n'+sentence+' Мне важно, как он попрощался.';
   const res=review('draft',draft);
   assert.equal(res.kind,'general-claim');assert.equal(res.excerpt,sentence);
-  assert.match(res.next,/поступку врача/u);
+  assert.match(res.next,/уже назвал поступок/u);
   const repeated='Поэт придаёт этому жесту особое значение.';
   assert.equal(review('draft',repeated+'\n'+repeated).kind,'repeated-sentence');
   assert.equal(review('link','Человек не всегда может сразу попросить помощи.').kind,'reader-check');
+});
+
+test('a general claim can be revised using an action the learner has already described',()=>{
+  const opening='Нужно помогать людям.';
+  assert.match(review('thesis',opening).next,/По какому поступку врача/u);
+  const result=review('thesis',opening+' Врач оставляет деньги под блюдцем, чтобы Мерцалову не пришлось их просить.');
+  assert.equal(result.excerpt,opening);
+  assert.match(result.next,/уже назвал поступок/u);
 });
 
 test('a causal connector and a proposed motive cannot establish that an argument is sound',()=>{
@@ -117,6 +125,27 @@ test('a negated, hypothetical or corrected banknote account is not turned into a
       assert.notEqual(result.kind,'money-episode',stage+': '+text);
     }
   }
+});
+
+test('an unspecified handover prompts clarification of the exact sentence, not a factual verdict',()=>{
+  for (const stage of ['episode','draft']) {
+    const phrase='Пирогов дал Мерцалову деньги в руки.';
+    const sample=phrase+' Семья не ожидала помощи.';
+    const result=review(stage,sample);
+    assert.equal(result.kind,'money-episode');
+    assert.equal(result.excerpt,phrase);
+    assert.match(result.observation,/два эпизода/u);
+    assert.equal(review(stage,sample,{work:{id:'student'}}).kind,'reader-check');
+    for(const text of [
+      'Пирогов не дал Мерцалову деньги в руки.',
+      'Если бы Пирогов лично вручил деньги, это смутило бы Мерцалова.',
+      'После ухода Пирогова Мерцалов нашёл деньги под блюдцем.',
+      'Разве Пирогов лично вручил деньги?',
+      'Пирогов дал совет. Позже Мерцалов взял найденные деньги в руки.',
+      'Пирогов дал совет, а деньги в руки Мерцалов взял позже.'
+    ]) assert.equal(review(stage,text).kind,'reader-check',text);
+  }
+  assert.equal(review('draft','Пирогов помог семье. Другой герой дал ему деньги в руки.').kind,'reader-check');
 });
 
 test('the earlier three roubles for food remain distinct from the large banknotes',()=>{

@@ -6,6 +6,8 @@ const path = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
+const {checkLocalReadingCases} = require('./essay-local-reading-cases.cjs');
+
 const base = (process.env.READER_BASE_URL || 'http://127.0.0.1:8074').replace(/\/?$/, '/');
 const workshop = new URL('k-sochineniyu/itogovoe/pomoshchnik/', base);
 const reviewer = new URL('proverka-sochineniya.html', workshop);
@@ -252,6 +254,112 @@ async function topicToArgument(page) {
   assert.ok(overflow <= 1, 'Book selection fits the viewport');
 }
 
+const historicalPrompts = [
+  ['Какого исторического деятеля Вы бы назвали подлинно выдающимся?'],
+  ['Согласны ли Вы с утверждением М.В. Ломоносова: «Народ, не знающий своего прошлого, не имеет будущего»?'],
+  ['Произведение искусства, хранящее память о великом подвиге.'],
+  ['Событие отечественной истории, запечатленное в искусстве.'],
+  ['Какие уроки может преподать отечественная история?', 'shelf-senior-043'],
+  ['Какое достижение отечественной культуры XIX века представляется Вам наиболее значимым и почему?', 'classic-onegin'],
+  ['Как Вы думаете, почему в числе первых произведений отечественной письменной литературы были летописи?', 'own', 'Повесть временных лет'],
+  ['Какие события отечественной истории демонстрируют сплоченность общества?', 'classic-war-and-peace'],
+  ['Историк В.О. Ключевский утверждал: «Чтобы быть сознательно и добросовестно действующим гражданином, каждый из нас должен быть хоть немного историком». Как Вы понимаете это утверждение?', 'own', 'Курс русской истории'],
+];
+
+async function historicalRoutes(page, url) {
+  await page.goto(url + '#temy-sochineniya');
+  const catalog = JSON.parse(await page.locator('#ew-catalog').textContent());
+  const sample = 'fipi-sample-2026';
+  const history = 'fipi-history-2026';
+  const sources = new Map(catalog.publicTopics.sources.map(s => [s.id, s.url]));
+  const cases = historicalPrompts.map(([title, book, ownTitle], i) => ({
+    id: 'pub-' + history + '-' + (i + 1), source: history, title, book, ownTitle,
+  }));
+  cases.push({id: 'pub-' + sample + '-4', source: sample, book: 'classic-quiet-dawns',
+    title: 'Память о Великой Отечественной войне – ответственность перед прошлым и будущим.'});
+  const atlas = page.locator('#ew-steps [data-act="page-themeAtlas"]');
+  const picker = page.locator('#ta-catalog');
+  const episode = page.locator('[data-field="episode"]');
+  const panel = page.locator('#ew-current');
+  const act = name => panel.locator('[data-act="' + name + '"]');
+  const storedWork = () => page.evaluate(() => {
+    const notes = JSON.parse(localStorage.getItem('uzel.essay-workshop.v1'));
+    return notes.notes[notes.active].work;
+  });
+  if (!await picker.evaluate(el => el.open)) await picker.locator('summary').first().click();
+  await page.locator('#ta-section').selectOption('');
+  await page.locator('#ta-search').fill('');
+
+  for (const {id, source, title, book, ownTitle} of cases) {
+    if (!await picker.isVisible()) await atlas.click();
+    if (!await picker.evaluate(el => el.open)) await picker.locator('summary').first().click();
+    await page.locator('#ta-source').selectOption(source);
+    const row = page.locator('[data-ta-card="p:' + id + '"]');
+    assert.equal(await row.locator('h3').textContent(), title);
+    assert.equal(await row.locator('a').first().getAttribute('href'), sources.get(source));
+    if (source === sample) assert.match(await row.innerText(), /№ 407/u);
+    await row.locator('[data-ta-act="books"]').click();
+    const route = panel.locator('[data-topic-reading]');
+    await panel.locator('[data-topic-shelf]').waitFor();
+    assert.equal(await storedWork(), '', title);
+    assert.equal(await route.count(), book ? 1 : 0, title);
+    if (book) {
+      await route.locator('summary').click();
+      const expected = catalog.publicTopics.topics.find(t => t.id === id).editorialReading;
+      for (const part of [expected.passage, expected.observation, expected.question]) {
+        assert.ok(part && (await route.innerText()).includes(part), id);
+      }
+      assert.equal(await route.locator('a').getAttribute('href'), expected.url);
+      assert.notEqual(expected.url, sources.get(source));
+      await act('use-reading').click();
+      assert.equal(await page.locator('#ew-current .ew-topic').textContent(), title);
+      assert.equal(await page.locator('#ew-work').inputValue(), book);
+      if (ownTitle) assert.ok((await page.locator('#ew-own').inputValue()).includes(ownTitle));
+      const prompt = page.locator('[data-editorial-reading]');
+      assert.ok((await prompt.innerText()).includes(expected.question));
+      assert.equal(await prompt.locator('a').getAttribute('href'), expected.url);
+      assert.equal(await page.locator('[data-field="episode"]').inputValue(), '');
+      await episode.fill('Заметка к предложенному фрагменту.');
+      if (ownTitle) {
+        await act('library-own').click();
+        assert.equal(await page.locator('#ew-own').inputValue(), '');
+        await page.locator('#ew-own').fill('Книга, которую я выбрал сам');
+        await episode.fill('Другая заметка.');
+        await act('library-restore').click();
+        assert.ok((await page.locator('#ew-own').inputValue()).includes(ownTitle));
+        assert.equal(await episode.inputValue(), 'Заметка к предложенному фрагменту.');
+      }
+      await panel.locator('[data-topic-picks] > details > summary').click();
+    }
+    await act('library-all').click();
+    const manualBook = book && book !== 'own' ? book : 'doctor';
+    const manualTitle = catalog.works.find(w => w.id === manualBook).title;
+    const before = await storedWork();
+    await panel.locator('#ew-library-search').fill(manualTitle);
+    assert.equal(await storedWork(), before, 'Filtering to one title must not select it');
+    await act('library-use-' + manualBook).click();
+    assert.equal(await panel.locator('.ew-topic').textContent(), title);
+    assert.equal(await page.locator('#ew-work').inputValue(), manualBook);
+    assert.equal(await panel.locator('[data-reader-choice]').innerText(), 'Книга, которую ты выбрал для этой темы');
+    assert.equal(await panel.locator('[data-editorial-reading]').count(), 0);
+    assert.equal(await episode.inputValue(), '');
+    if (book) {
+      await act('library-restore').click();
+      assert.equal(await episode.inputValue(), 'Заметка к предложенному фрагменту.');
+      assert.equal(await panel.locator('[data-editorial-reading]').count(), 1);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
+}
+
+async function historicalEditions(browser) {
+  for (const [url, offline] of [[workshop.href, false], [pathToFileURL(path.join(dist, 'masterskaya.html')).href, true]]) {
+    const page = await browser.newPage({offline, viewport:{width:offline?360:1100, height:800}});
+    page.setDefaultTimeout(6500);
+    try { await historicalRoutes(page, url); } finally { await page.close(); }
+  }
+}
+
 async function topicPicker(page) {
   const open = page.locator('#topic-picker > summary');
   const pick = page.locator('#topic-results [data-topic-index]').first();
@@ -372,6 +480,8 @@ async function family(page, browser, release) {
     const pageHtml = await fs.readFile(path.join(dist, 'proverka-sochineniya.html'), 'utf8');
     const release = JSON.parse(pageHtml.match(/const reviewBundle\s*=\s*(\{[^\n]*\});/)[1]);
     await family(page,browser,release);
-    console.log('Topic selections, mobile navigation, shelf filters, per-book notes and family transfer passed.');
+    await historicalEditions(browser);
+    await checkLocalReadingCases(browser);
+    console.log('Historical editions, topic selections, mobile navigation, shelf filters, per-book notes and family transfer passed.');
   } finally {await browser.close();}
 })().catch(error => { console.error(error); process.exitCode=1; });

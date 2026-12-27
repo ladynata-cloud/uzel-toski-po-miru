@@ -50,6 +50,7 @@ WORKSHOP_MARKUP
 <input type="search" id="memory-query" maxlength="300" placeholder="Например, разбирали горницу">
 <button id="memory-send" class="button" type="submit">Найти</button>
 <button class="button secondary" type="reset">Начать заново</button></div>
+<p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
 <div class="memory-actions" id="memory-actions" hidden>
 <p id="memory-lens-task" aria-live="polite"></p>
 <button class="button secondary" type="button" data-question="Что разбирает мастерская?">О чём поговорим?</button>
@@ -57,6 +58,7 @@ WORKSHOP_MARKUP
 <button class="button secondary" type="button" id="memory-safe">Без спойлеров</button></div>
 </form>
 <p id="memory-status" role="status" aria-live="polite"></p>
+<p id="memory-practice-link" hidden><a href="/praktika-chteniya/">Выбрать одно из четырёх коротких занятий</a></p>
 <section id="memory-results" aria-label="Карточки произведений">''' + ''.join(rows) + '''</section>
 </div>
 <style>
@@ -72,6 +74,8 @@ WORKSHOP_MARKUP
 .memory-controls{display:flex;flex-wrap:wrap;gap:.5rem}
 .memory-controls input{flex:1 1 16rem;min-width:0;padding:.7rem;font:inherit;border:1px solid var(--muted);border-radius:2px;background:var(--white);color:var(--ink)}
 .memory-search button{cursor:pointer}
+#memory-example{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:.75rem 0}
+#memory-example-query{white-space:normal;text-align:left;min-height:44px}
 .memory-search [hidden]{display:none!important}
 #memory-mode{color:var(--muted);margin:1rem 0 .5rem}
 #memory-log{max-width:46rem;max-height:23rem;overflow-y:auto;overscroll-behavior:contain}
