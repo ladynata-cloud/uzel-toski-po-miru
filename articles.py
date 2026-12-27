@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from quote_sources import quote_block
 from site_config import SITE_URL
+from publication_seo import revision_note
 
 
 ARTICLES_PATH = '/stati/'
@@ -90,7 +91,7 @@ def publish_articles(page, articles):
             f'<section><h2>Самостоятельная работа</h2><p>{escape(article["task"])}</p></section>'
             f'<section><h2>Первичный текст</h2>{links(article["sources"])}</section>'
             f'<section><h2>Продолжить чтение</h2>{links(article["related"])}</section>'
-            '<p class="fine">Разбор подготовлен литературной мастерской с помощью ИИ.</p>'
+            f'<p class="fine">{revision_note(article["path"])}Разбор подготовлен литературной мастерской с помощью ИИ.</p>'
             '</article></div>'
         )
         page(

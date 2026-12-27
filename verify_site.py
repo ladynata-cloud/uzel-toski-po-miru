@@ -11,6 +11,9 @@ from zoneinfo import ZoneInfo
 from site_config import SITE_URL, BASE_PATH, site_path
 from seo_metadata import HOMEPAGE_ANALYSES, PAGE_METADATA, SEARCH_VERIFICATION
 from articles import load_articles
+from reading_pairs import PAIRS_PATH, PAIRS, SELECTED_PATHS, WORKS
+from publication_seo import (HISTORY_PUBLISHED, REVISED, WORKSHOP, sitemap_dates, visible_date)
+from quote_history import HISTORY_PATH
 from reader_catalogue import DATA_PATH, SAFE_FIELDS, OPTIONAL_FIELDS, SEARCH_PATH, load_cards
 from reader_workshop import packets as workshop_packets
 
@@ -30,6 +33,9 @@ class Page(HTMLParser):
         self.quote_depth = 0
         self.canonicals = []
         self.og_urls = []
+        self.entity = {}
+        self.preview_images = []
+        self.blocked = []
         self.titles = []
         self.descriptions = []
         self.search_verification = []
@@ -44,6 +50,11 @@ class Page(HTMLParser):
         a = dict(attrs)
         if tag == 'title' or (tag == 'script' and a.get('type') == 'application/ld+json'):
             self.head_text = []
+        if tag == 'meta' and a.get('property') == 'og:image':
+            self.preview_images.append(a.get('content'))
+        if tag == 'meta' and (a.get('name') or '').lower() in {'robots', 'googlebot', 'yandex', 'yandexbot'}:
+            directives = re.split(r'[,\s]+', (a.get('content') or '').lower())
+            self.blocked.extend(d for d in directives if d in ('none', 'noindex', 'nofollow'))
         if tag == 'meta' and a.get('name') == 'description':
             self.descriptions.append(a.get('content', ''))
         if tag == 'meta' and a.get('name') in ('google-site-verification', 'yandex-verification'):
@@ -149,6 +160,127 @@ def verify_reader_data(pages, check_target, catalogue, reviews):
             'evaluation_cases': len(cases), 'local_workshop_packets': len(workshop)}
 
 
+def verify_discovery(pages, articles, philosophy, errors):
+    """Check the rendered website, including the alternate /repo/ deployment."""
+    dates = sitemap_dates(articles, HISTORY_PATH)
+    expected_dates = {SITE_URL + route: value for route, value in dates.items()}
+    today = datetime.now(ZoneInfo('Asia/Novosibirsk')).date()
+    ns = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    root = ET.parse(OUT / 'sitemap.xml').getroot()
+    if root.tag != ns + 'urlset' or any(entry.tag != ns + 'url' for entry in root):
+        errors.append(('invalid sitemap structure',))
+    found = {}
+    for entry in root.findall(ns + 'url'):
+        loc = entry.findtext(ns + 'loc')
+        if not loc or len(entry.findall(ns + 'loc')) != 1 or loc in found:
+            errors.append(('missing or duplicate sitemap URL', loc))
+        values = [tag.text for tag in entry.findall(ns + 'lastmod')]
+        expected = [expected_dates[loc]] if loc in expected_dates else []
+        if values != expected:
+            errors.append((loc, 'sitemap date differs from editorial record', values, expected))
+        for value in values:
+            try:
+                modified = date.fromisoformat(value)
+                if value != modified.isoformat() or modified > today:
+                    raise ValueError
+            except (TypeError, ValueError):
+                errors.append((loc, 'invalid or future sitemap date', value))
+        found[loc] = values
+    expected_urls = {SITE_URL + route for route in pages}
+    if set(found) != expected_urls or set(expected_dates) - expected_urls:
+        errors.append(('sitemap mismatch', sorted(expected_urls - found.keys()),
+                       sorted((found.keys() | expected_dates.keys()) - expected_urls)))
+    directives = [s.strip() for s in (OUT / 'robots.txt').read_text().splitlines()
+                  if s.strip() and not s.lstrip().startswith('#')]
+    if directives != ['User-agent: *', 'Allow: /', 'Sitemap: ' + SITE_URL + '/sitemap.xml']:
+        errors.append(('unexpected crawl policy or sitemap in robots.txt',))
+
+    unique = {'title': {}, 'description': {}}
+    expected_publications = {item['path']: item['date'].isoformat() for item in articles}
+    expected_publications[HISTORY_PATH] = HISTORY_PUBLISHED
+    article_routes = set(expected_publications) | {'/filosofiya/' + a['slug'] + '/' for a in philosophy}
+    article_routes.update(route for route in pages if route.startswith('/chtenie/razbory/'))
+    images = 0
+    by_path = {site_path(route): route for route in pages}
+    edges = {}
+    for route, page in pages.items():
+        edges[route] = set()
+        for link in page.links:
+            target = urlsplit(urljoin(SITE_URL + route, link))
+            if target.netloc == urlsplit(SITE_URL).netloc and target.path in by_path:
+                edges[route].add(by_path[target.path])
+        for kind, values in [('title', page.titles), ('description', page.descriptions)]:
+            for value in values:
+                key = ' '.join(value.casefold().split())
+                previous = unique[kind].setdefault(key, route)
+                if previous != route:
+                    errors.append((route, 'duplicate ' + kind, previous))
+        if page.blocked:
+            errors.append((route, 'page blocks indexing or link discovery', page.blocked))
+        entity = page.entity
+        if route not in article_routes:
+            continue
+        if (entity.get('@type') != 'Article' or page.h1_texts != [entity.get('headline')]
+                or page.descriptions != [entity.get('description')]
+                or any(entity.get(k) != SITE_URL + route for k in ('url', 'mainEntityOfPage'))):
+            errors.append((route, 'Article differs from title, description or canonical URL'))
+        if entity.get('author') != WORKSHOP or entity.get('publisher') != {'@id': WORKSHOP['@id']}:
+            errors.append((route, 'incorrect editorial credit'))
+        image = entity.get('image')
+        if image:
+            images += 1
+            if (page.preview_images != [image] or not isinstance(image, str) or
+                    image not in [urljoin(SITE_URL + route, i.get('src', '')) for i in page.images]):
+                errors.append((route, 'preview does not match the visible image'))
+        published, revised = expected_publications.get(route), REVISED.get(route)
+        if entity.get('datePublished') != published or entity.get('dateModified') != revised:
+            errors.append((route, 'article dates differ from editorial record'))
+        if published:
+            label = (visible_date(published) if route == HISTORY_PATH else
+                     date.fromisoformat(published).strftime('%d.%m.%Y'))
+            if (published, label) not in page.times:
+                errors.append((route, 'article publication date differs from visible date'))
+        if revised and ((revised, visible_date(revised)) not in page.times or
+                        (published and revised < published)):
+            errors.append((route, 'invalid article revision date'))
+
+    # Follow real anchor links. A listing in sitemap.xml alone is insufficient.
+    queue = ['/']
+    distances = {'/': 0}
+    for route in queue:
+        for target in edges.get(route, set()) - distances.keys():
+            distances[target] = distances[route] + 1
+            queue.append(target)
+    unreachable = sorted(pages.keys() - distances.keys())
+    if unreachable:
+        errors.append(('pages unreachable from the homepage', unreachable))
+
+    for origin in ('/', '/stati/', '/chtenie/', '/chtenie/vneklassnoe/'):
+        if PAIRS_PATH not in edges.get(origin, ()):
+            errors.append((origin, 'missing reading comparison link'))
+    hub = pages.get(PAIRS_PATH)
+    if hub is not None:
+        listing = hub.entity
+        visible = [link for link in hub.links if link in {site_path(p) for p in SELECTED_PATHS}]
+        items = [{'@type': 'ListItem', 'position': i, 'name': work.name, 'url': SITE_URL + work.path}
+                 for i, work in enumerate(WORKS, 1)]
+        if (listing.get('@type') != 'ItemList' or listing.get('itemListElement') != items
+                or listing.get('numberOfItems') != len(WORKS) or listing.get('url') != SITE_URL + PAIRS_PATH
+                or visible != [site_path(path) for path in SELECTED_PATHS]):
+            errors.append((PAIRS_PATH, 'ItemList does not describe the visible comparisons'))
+    for pair in PAIRS:
+        for source, partner in ((pair.left, pair.right), (pair.right, pair.left)):
+            page = pages.get(source.path)
+            if (not page or site_path(partner.path) not in page.links
+                    or site_path(PAIRS_PATH) + '#' + pair.anchor not in page.links):
+                errors.append((source.path, 'missing reciprocal work or comparison link'))
+    return {'sitemap_dates': len(expected_dates), 'articles': len(article_routes),
+            'article_images': images, 'comparison_pairs': len(PAIRS),
+            'linked_works': len(SELECTED_PATHS), 'reachable_pages': len(distances),
+            'max_clicks_from_home': max(distances.values()),
+            'unique_titles': len(unique['title']), 'unique_descriptions': len(unique['description'])}
+
+
 def verify():
     from philosophy_essays import ESSAYS as philosophy
     from quote_sources import COLLECTION, QUOTES
@@ -160,7 +292,7 @@ def verify():
     approved.update(reviewed)
     pages = {}
     errors = []
-    article_routes = {article['path'] for article in load_articles()}
+    articles = load_articles()
     for file in OUT.rglob('index.html'):
         route = '/' + str(file.relative_to(OUT).parent).replace('\\', '/') + '/'
         if route == '/./': route = '/'
@@ -185,23 +317,8 @@ def verify():
         expected_type = 'WebSite' if route == '/' else 'WebPage'
         if not isinstance(schema, dict) or schema.get('@type') != expected_type or schema.get('url') != SITE_URL + route:
             errors.append((route, 'invalid page structured data'))
-        if route in article_routes:
-            article_schema = schema.get('mainEntity', {}) if isinstance(schema, dict) else {}
-            if not isinstance(article_schema, dict):
-                article_schema = {}
-            if article_schema.get('@type') != 'Article':
-                errors.append((route, 'missing Article structured data'))
-            if p.h1_texts != [article_schema.get('headline')]:
-                errors.append((route, 'Article headline differs from visible heading'))
-            if any(article_schema.get(key) != SITE_URL + route for key in ('url', 'mainEntityOfPage')):
-                errors.append((route, 'Article URL differs from canonical'))
-            published = article_schema.get('datePublished')
-            try:
-                visible_date = date.fromisoformat(published).strftime('%d.%m.%Y')
-            except (TypeError, ValueError):
-                visible_date = None
-            if not visible_date or (published, visible_date) not in p.times:
-                errors.append((route, 'Article publication date differs from visible date'))
+        entity = schema.get('mainEntity') if isinstance(schema, dict) else None
+        p.entity = entity if isinstance(entity, dict) else {}
         if p.h1 != 1: errors.append((route, 'h1 count', p.h1))
         if len(p.ids) != len(set(p.ids)): errors.append((route, 'duplicate ids'))
         if p.radio: errors.append((route, 'multiple-choice input'))
@@ -234,13 +351,7 @@ def verify():
     for route in HOMEPAGE_ANALYSES:
         if route not in pages or homepage is None or site_path(route) not in homepage.links:
             errors.append((route, 'missing priority page or homepage link'))
-    sitemap_urls = [node.text for node in ET.parse(OUT/'sitemap.xml').iter() if node.tag.endswith('loc')]
-    declared = set(sitemap_urls)
-    expected = {SITE_URL + route for route in pages}
-    if len(sitemap_urls) != len(declared): errors.append(('duplicate sitemap URLs',))
-    if declared != expected: errors.append(('sitemap mismatch', sorted(expected-declared), sorted(declared-expected)))
-    if 'Sitemap: ' + SITE_URL + '/sitemap.xml' not in (OUT/'robots.txt').read_text().splitlines():
-        errors.append(('robots sitemap mismatch',))
+    discovery = verify_discovery(pages, articles, philosophy, errors)
     hostname = urlsplit(SITE_URL).hostname
     cname = OUT/'CNAME'
     if hostname == 'github.io' or hostname.endswith('.github.io') or hostname == 'localhost':
@@ -303,7 +414,7 @@ def verify():
         assert {'practice', 'worked-case', 'sources', 'lens', 'repair'} <= set(exam_page.ids)
         assert track['sources'] and track['final_practice']['checks']
     reader_data = verify_reader_data(pages, check_target, catalogue, DATA)
-    report = dict(reader_data=reader_data, checked_on=datetime.now(ZoneInfo('Asia/Novosibirsk')).date().isoformat(), site_url=SITE_URL+'/', base_path=BASE_PATH,
+    report = dict(discovery=discovery, reader_data=reader_data, checked_on=datetime.now(ZoneInfo('Asia/Novosibirsk')).date().isoformat(), site_url=SITE_URL+'/', base_path=BASE_PATH,
                   pages=len(pages), internal_links_and_assets=internal,
                   supplementary_articles=len(ESSAYS)+len(CATALOGUE_ESSAYS)+len(INDEPENDENT_ESSAYS),
                   catalogue_positions_with_scoped_analysis=len(complete),

@@ -16,6 +16,8 @@ from quote_sources import quote_block
 from illustrations import figure
 from art_library import ART_LIBRARY
 from music import MUSIC
+from publication_seo import revision_note
+from site_config import SITE_URL
 
 ROOT = '/chtenie/vneklassnoe/'
 TEXTBOOKS = '/chtenie/iz-uchebnikov/'
@@ -218,7 +220,7 @@ def essay_body(x):
     body += '<h2>Тексты и источники разбора</h2><ul>' + ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources) + '</ul>'
     if origin_in_navigation:
         body += '<h2>Откуда выбрано произведение</h2>' + origin_note
-    body += f'<p class="fine">Разбор и вопросы подготовлены мастерской с помощью ИИ. Цитата и имя духовного автора ведут к источнику пользователя; наш комментарий не приписывается этому автору. Иллюстрации и музыка созданы людьми. Обоснованное другое прочтение допустимо; религиозное согласие не оценивается.</p><p><a href="{ROOT}">Вернуться к дополнительному чтению</a></p>'
+    body += f'<p class="fine">{revision_note(essay_path(x))}Разбор и вопросы подготовлены мастерской с помощью ИИ. Цитата и имя духовного автора ведут к источнику пользователя; наш комментарий не приписывается этому автору. Иллюстрации и музыка созданы людьми. Обоснованное другое прочтение допустимо; религиозное согласие не оценивается.</p><p><a href="{ROOT}">Вернуться к дополнительному чтению</a></p>'
     return body
 
 def publish_extra_reading(page):
@@ -239,6 +241,8 @@ def publish_extra_reading(page):
         lead = essay['author'] + '. Подробности текста, православное осмысление, искусство и самостоятельный ответ.'
         summary = essay.get('lead', essay['task'])
         description = f'{essay["author"].rstrip(".")}. {summary}'
-        page(path, title, description, shell(title, lead, essay_body(essay)), active='reading')
+        page(path, title, description, shell(title, lead, essay_body(essay)), active='reading',
+             structured={'@type': 'Article', 'headline': title, 'articleSection': 'Внеклассное чтение',
+                         'image': SITE_URL + ART_LIBRARY[essay['art']]['image']})
         paths.append(path)
     return paths

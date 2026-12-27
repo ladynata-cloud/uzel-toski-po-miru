@@ -6,6 +6,8 @@ from illustrations import figure
 from art_library import ART_LIBRARY
 from music import MUSIC
 from philosophy_essays import ESSAYS
+from publication_seo import revision_note
+from site_config import SITE_URL
 from quote_sources import anthology_block
 from reading_lens import lens_picker, lens_questions
 
@@ -59,10 +61,13 @@ def publish_philosophy(page):
         </section>
         {further_html}<section id="sources"><h2>Источники и границы прочтения</h2>
           <ol class="sources thought-sources">{sources}</ol><p>{sources_note}</p>
-          <p class="fine">Редакция от <time datetime="2026-12-26">26 декабря 2026 года</time>. Материалы подготовлены с помощью ИИ. Сведения об изображении и записи приведены рядом с ними.</p></section>
+          <p class="fine">{revision_note(path)}Материалы подготовлены с помощью ИИ. Сведения об изображении и записи приведены рядом с ними.</p></section>
         <nav class="next-lesson" aria-label="Продолжить чтение"><a href="/filosofiya/">Все философские статьи</a><a href="/filosofiya/{nxt['slug']}/">Далее: {e(nxt['title'])}</a></nav>
         </article></div></div>'''
-        page(path, a['title'], a['lead'], body, active='philosophy')
+        page(path, a['title'], a['lead'], body, active='philosophy', structured={
+            '@type': 'Article', 'headline': a['title'], 'articleSection': 'Философская мастерская',
+            'image': SITE_URL + art['image'], 'citation': q['url'],
+        })
     theme_art = {**ART_LIBRARY['philosophers'], 'relation': 'Павел Флоренский и Сергей Булгаков на картине Михаила Нестерова.'}
     body = f'''<div class="wrap"><header class="page-title">
       <p class="eyebrow">Философская мастерская · {len(ESSAYS)} статей</p>
