@@ -26,7 +26,15 @@ def reader_search_body(cards):
     body = '''<div class="wrap memory-search">
 <div class="breadcrumb"><a href="/">Главная</a><span>/</span><a href="/chtenie/">Что читать</a><span>/</span>Поиск по памяти</div>
 <header class="page-title"><h1>Найти произведение по памяти</h1>
-<p class="lead">Вспомните героя, место или поступок. В карточках можно узнать книгу, сохранив развязку для первого чтения.</p><p>Для «Студента», «Чудесного доктора», «Шинели» и «Вороны и Лисицы» есть короткое чтение с подсказками. Откройте карточку и выберите «Читать начало вместе, шаг за шагом».</p><p><a href="/praktika-chteniya/">Четыре коротких занятия: что попробовать самому или в группе</a></p></header>
+<p class="lead">Вспомните героя, место или поступок. В карточках можно узнать книгу, сохранив развязку для первого чтения.</p><p>Можно сразу начать с одной фразы и прочитать её с подсказками.</p>
+<nav class="first-links" aria-label="Пошаговое чтение">
+<a href="/poisk-po-pamyati/?first=work-student">Чехов. «Студент»</a>
+<a href="/poisk-po-pamyati/?first=work-shinel">Гоголь. «Шинель»</a>
+<a href="/poisk-po-pamyati/?first=work-chudesnyy-doktor">Куприн. «Чудесный доктор»</a>
+<a href="/poisk-po-pamyati/?first=work-vorona-i-lisitsa">Крылов. «Ворона и Лисица»</a>
+</nav>
+<noscript><p>Для пошагового чтения включите JavaScript. Без него доступны <a href="https://ilibrary.ru/text/979/p.1/index.html">рассказ «Студент»</a> и карточки ниже.</p></noscript>
+<p><a href="/katalog/">Каталог по авторам и названиям</a> · <a href="/praktika-chteniya/">Четыре коротких занятия для самостоятельного чтения и для группы</a></p></header>
 READING_LENS_PICKER
 <section id="memory-dialogue" hidden aria-label="Разговор с читательским помощником">
 <p id="memory-mode">Поиск без спойлеров</p>
@@ -53,6 +61,10 @@ WORKSHOP_MARKUP
 </div>
 <style>
 .memory-search{padding-bottom:3rem}
+.first-links{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;margin-bottom:.8rem}
+.first-links a{padding:.35rem 0;color:var(--accent)}
+.first-links a:hover{color:var(--ink)}
+#reader-workshop{scroll-margin-top:1rem}
 .memory-search .page-title{padding-bottom:.3rem}
 .memory-search .lead{max-width:48rem}
 .memory-search form,.memory-card{max-width:46rem}

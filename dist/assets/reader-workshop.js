@@ -191,7 +191,7 @@
     element('branches').replaceChildren(); element('note').value = '';
     element('source-link').removeAttribute('href');
   }
-  function open(work) {
+  function open(work, initialMode) {
     close();
     if (!/^work-[a-z0-9-]+$/.test(work.id)) return;
     selected = work;
@@ -200,6 +200,10 @@
     for (const button of modeButtons) button.setAttribute('aria-pressed', 'false');
     element('status').textContent = 'Выберите объём чтения. Сохранённый фрагмент сам не откроется.';
     element('title').focus();
+    if (initialMode === 'before') {
+      panel.scrollIntoView({block: 'start', behavior: 'instant'});
+      selectMode('before');
+    }
   }
   for (const button of modeButtons) button.addEventListener('click', () => selectMode(button.dataset.mode));
   element('previous').addEventListener('click', () => { if (packet && state.step > 0) { state.step--; save(); showStep(); } });

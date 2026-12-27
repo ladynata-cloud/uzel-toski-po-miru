@@ -4,7 +4,7 @@ from reading_lists import references_for_unit
 from extra_reading import related_for_unit
 from reading_depth import load_depth
 from school_data import load_grades
-from school_lenses import unit_questions
+from school_prompts import first_response, revision_check
 from reading_lens import lens_picker
 from quote_sources import quote_block, COLLECTION
 from quote_dialogues import additional_dialogue
@@ -58,7 +58,7 @@ def publish_reading_pages(page, lessons, art_library):
         sources = f'<ul class="sources">{"".join(source_items)}</ul>' if source_items else ''
         workshop = f'<p><a class="button secondary" href="/masterskaya/{u["lesson"]}/">Занятие с вопросами и черновиком</a></p>' if lesson else ''
         if n < 5:
-            writing = 'Ответьте вслух в двух-трёх предложениях. Назовите поступок героя или заметную деталь и объясните, что вы о них думаете. Взрослый может записать ответ ребёнка и прочитать его вместе с ним.'
+            writing = 'Прочитайте запись вслух или повторите свой ответ. Попросите взрослого пересказать вашу мысль. Что вы хотите уточнить?'
             bridge = '/k-sochineniyu/sobesedovanie/'
             bridge_label = 'Как развивается навык устного ответа'
         elif n < 8:
@@ -73,14 +73,25 @@ def publish_reading_pages(page, lessons, art_library):
             writing = 'Подберите к своему выводу два разных текстовых основания. Есть ли деталь, которая заставляет уточнить вашу мысль? Включите её в рассуждение и проверьте, ответили ли вы на вопрос задания.'
             bridge = '/k-sochineniyu/itogovoe/'
             bridge_label = 'Декабрьское итоговое сочинение и литературная аргументация'
+        if (n, u["id"]) in {(1, "unit-08"), (2, "unit-09"), (3, "unit-12"), (4, "unit-14")}:
+            writing = 'Покажите запись другому читателю. Что ему ещё надо узнать о книге?'
         next_n, next_u = all_units[(position + 1) % len(all_units)]
-        nav = f'<a href="#analysis">Литературный разбор</a><a href="#tradition">Духовное сопоставление</a>' + ('<a href="#art">Искусство</a>' if art else '') + ('<a href="#listening">Слушание</a>' if listening else '') + '<a href="#writing">Собственный ответ</a><a href="#sources">Тексты и источники</a>'
-        body = f'''<div class="wrap"><div class="breadcrumb"><a href="/shkola/">Курс по классам</a><span>/</span><a href="/shkola/{n}/">{n} класс</a><span>/</span>Чтение и анализ</div><header class="page-title"><p class="eyebrow">{n} класс · Тема {u['id'][5:]} · Дополнительный курс</p><h1>{e(u['title'])}</h1><p class="lead">{e(grades[n]['focus'])}</p>{lens_picker()}</header><div class="reading-layout"><nav class="reading-nav" aria-label="В разборе"><p class="eyebrow">В разборе</p>{nav}</nav><article class="article reading-detail">
-        <section id="analysis"><h2>Литературный разбор</h2><p class="reading-selection"><strong>Круг чтения.</strong> {e(u['reading'])}</p><p>{e(u['analysis'])}</p>{paragraphs}</section>
+        nav = '<a href="#writing">Вопрос и ответ</a><a href="#analysis">Разбор</a><a href="#tradition">Духовное сопоставление</a><a href="#revision">Доработать ответ</a>' + ('<a href="#art">Искусство</a>' if art else '') + ('<a href="#listening">Слушание</a>' if listening else '') + '<a href="#sources">Тексты и источники</a>'
+        body = f'''<div class="wrap"><div class="breadcrumb"><a href="/shkola/">Курс по классам</a><span>/</span><a href="/shkola/{n}/">{n} класс</a><span>/</span>Чтение и анализ</div><header class="page-title"><p class="eyebrow">{n} класс · Тема {u['id'][5:]} · Дополнительный курс</p><h1>{e(u['title'])}</h1><p class="lead">{e(u['reading'])}</p>{lens_picker()}</header><div class="reading-layout"><nav class="reading-nav" aria-label="В разборе"><p class="eyebrow">В разборе</p>{nav}</nav><article class="article reading-detail">
+        {first_response(n, u, bool(sources))}
+        <section id="analysis"><span class="section-no">02 · После первой попытки</span>
+            <h2>Литературный разбор</h2>
+            <details><summary>Открыть разбор мастерской</summary>
+                <p>{e(u['analysis'])}</p>{paragraphs}
+            </details>
+            <p>Нашли подтверждение своей мысли или заметили, с чем хочется поспорить? <a href="#draft">Дополнить свой ответ</a></p>
+        </section>
         <section id="tradition"><h2>Встреча со святоотеческой мыслью</h2><details><summary>Открыть цитату и вопрос к ней</summary>{quote_block(u['quote'])}<div class="school-dialogue"><h3>Комментарий мастерской</h3><p>{e(u['dialogue'])}</p></div>{additional_dialogue(str(n)+'-'+u['id'])}<p class="fine">Цитата и имя автора ведут к источнику. Знаком […] отмечены пропуски. <a href="/tsitaty/">Примечания к цитатам</a>.</p></details></section>
+        <section id="revision"><span class="section-no">03 · Самопроверка</span>
+        <h2>Что уточнить в ответе?</h2><p>{writing}</p>{revision_check(n, u)}
+        <p><a href="#draft">Вернуться к своему тексту</a></p>{workshop}<p><a href="{bridge}">{bridge_label}</a> · <a href="/filosofiya/">Общие вопросы о добре, свободе и надежде</a></p></section>
         {art}{listening}
-        <section id="writing"><h2>От чтения к собственной мысли</h2>{unit_questions(n, u)}<p>{writing}</p>{workshop}<p><a href="{bridge}">{bridge_label}</a> · <a href="/filosofiya/">Общие вопросы о добре, свободе и надежде</a></p></section>
-        {references_for_unit(n,u["id"])}{related_for_unit(n,u["id"])}<section id="sources"><h2>Тексты и источники</h2>{sources}<p>Объём чтения и варианты выбора указаны в начале разбора. Работайте с полным текстом выбранного произведения или названных фрагментов.</p><p><a href="{COLLECTION}">Единственный источник духовных цитат: подборка biblioteka3.ru</a> · <a href="/tsitaty/">Примечания к цитатам</a> · <a href="/uchebniki/">Учебные линии и доступные фрагменты</a> · <a href="/shkola/#approach">Основания курса</a></p><p class="fine">Аналитические тексты подготовлены мастерской с помощью ИИ. Ученик может предложить другое прочтение, если обоснует его произведением. Религиозное согласие не является критерием оценки.</p></section>
+        {references_for_unit(n,u["id"])}{related_for_unit(n,u["id"])}<section id="sources"><h2>Тексты и источники</h2>{sources}<p>Объём чтения и варианты выбора указаны в начале разбора. Работайте с полным текстом выбранного произведения или названных фрагментов.</p><p><a href="{COLLECTION}">Подборка духовных цитат на biblioteka3.ru</a> · <a href="/tsitaty/">Примечания к цитатам</a> · <a href="/uchebniki/">Учебные линии и доступные фрагменты</a> · <a href="/shkola/#approach">Основания курса</a></p><p class="fine">Аналитические тексты подготовлены мастерской с помощью ИИ. Ученик может предложить другое прочтение, если обоснует его произведением. Религиозное согласие не является критерием оценки.</p></section>
         <nav class="next-lesson" aria-label="Продолжить курс"><a href="/shkola/{n}/#topics">Все темы {n} класса</a><a href="{reading_path(next_n, next_u)}">Далее: {e(next_u['title'])}</a></nav></article></div></div>'''
         subject = 'Литературное чтение' if n < 5 else 'Литература'
         description = f'{subject}, {n} класс. {u["reading"]} {u["practice"]}'

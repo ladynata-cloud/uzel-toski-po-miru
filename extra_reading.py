@@ -10,7 +10,7 @@ from extra_reading_essays import ESSAYS
 from catalogue_reading_essays import CATALOGUE_ESSAYS as PREVIOUS_CATALOGUE_ESSAYS
 from catalogue_continued import CONTINUED_ESSAYS, PENDING
 from caucasus_reading import KAZAKI, NEW_ESSAYS as INDEPENDENT_ESSAYS, ROOT as CAUCASUS_ROOT, hub_body as caucasus_hub, navigation as caucasus_nav
-CATALOGUE_ESSAYS = [KAZAKI if x['slug'] == 'senior-045' else x for x in PREVIOUS_CATALOGUE_ESSAYS + CONTINUED_ESSAYS]
+from reading_headlines import article_intro, with_headline
 from reading_lists import shell, link, route_links, spiritual
 from quote_sources import quote_block
 from illustrations import figure
@@ -18,6 +18,11 @@ from art_library import ART_LIBRARY
 from music import MUSIC
 from publication_seo import revision_note
 from site_config import SITE_URL
+
+CATALOGUE_ESSAYS = [
+    KAZAKI if x['slug'] == 'senior-045' else with_headline(x)
+    for x in PREVIOUS_CATALOGUE_ESSAYS + CONTINUED_ESSAYS
+]
 
 ROOT = '/chtenie/vneklassnoe/'
 TEXTBOOKS = '/chtenie/iz-uchebnikov/'
@@ -220,7 +225,7 @@ def essay_body(x):
     body += '<h2>Тексты и источники разбора</h2><ul>' + ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources) + '</ul>'
     if origin_in_navigation:
         body += '<h2>Откуда выбрано произведение</h2>' + origin_note
-    body += f'<p class="fine">{revision_note(essay_path(x))}Разбор и вопросы подготовлены мастерской с помощью ИИ. Цитата и имя духовного автора ведут к источнику пользователя; наш комментарий не приписывается этому автору. Иллюстрации и музыка созданы людьми. Обоснованное другое прочтение допустимо; религиозное согласие не оценивается.</p><p><a href="{ROOT}">Вернуться к дополнительному чтению</a></p>'
+    body += f'<p class="fine">{revision_note(essay_path(x))}Разбор и вопросы подготовлены мастерской с помощью ИИ. По ссылке в духовной цитате можно прочитать источник. Толкование рядом с ней принадлежит мастерской. Иллюстрации и музыку создали люди. Вы можете предложить другое прочтение и обосновать его текстом. Религиозное согласие не оценивается.</p><p><a href="{ROOT}">Вернуться к дополнительному чтению</a></p>'
     return body
 
 def publish_extra_reading(page):
@@ -238,10 +243,8 @@ def publish_extra_reading(page):
     for essay in ESSAYS + CATALOGUE_ESSAYS + INDEPENDENT_ESSAYS:
         path = essay_path(essay)
         title = essay['title']
-        lead = essay['author'] + '. Подробности текста, православное осмысление, искусство и самостоятельный ответ.'
-        summary = essay.get('lead', essay['task'])
-        description = f'{essay["author"].rstrip(".")}. {summary}'
-        page(path, title, description, shell(title, lead, essay_body(essay)), active='reading',
+        browser_title, introduction = article_intro(essay)
+        page(path, browser_title, introduction, shell(title, introduction, essay_body(essay)), active='reading',
              structured={'@type': 'Article', 'headline': title, 'articleSection': 'Внеклассное чтение',
                          'image': SITE_URL + ART_LIBRARY[essay['art']]['image']})
         paths.append(path)
