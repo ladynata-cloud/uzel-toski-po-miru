@@ -1,0 +1,162 @@
+'use strict';
+
+// Integration coverage shared by the pull-request browser job and development builds.
+// Run with a static server pointed at dist/ and READER_BASE_URL set to its local URL.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs/promises');
+
+async function readingPaths(browser, root, output) {
+  const base = new URL(root);
+  if (!base.pathname.endsWith('/')) base.pathname += '/';
+  assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname));
+  if (output) await fs.mkdir(output, {recursive:true});
+  for (const width of [320, 390, 768, 1280]) {
+    const errors = [];
+    const context = await browser.newContext({viewport: {width, height: 860}, reducedMotion:'reduce'});
+    try {
+      // Reject any unexpected traffic, including a submit or an external search.
+      await context.route('**/*', route => {
+        const request = route.request();
+        if (new URL(request.url()).origin !== base.origin || request.method() !== 'GET') {
+          errors.push(request.url());
+          return route.abort();
+        }
+        return route.continue();
+      });
+      const page = await context.newPage();
+      page.on('pageerror', error => errors.push(error.message));
+      page.setDefaultTimeout(6000);
+      const by = s => page.locator(s);
+      async function visit(s) {
+        const resp = await page.goto(new URL(s,base).href);
+        assert.equal(resp.status(),200);
+      }
+      async function checkFit(which) {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (output && (width === 390 || width === 1280)) {
+          await page.screenshot({path:path.join(output,'entry-'+which+'-'+width+'.png')});
+        }
+        assert.ok(overflow <= 1, which + ' exceeds ' + width + ' by ' + overflow);
+        assert.deepEqual(errors, []);
+      }
+      await visit('');
+      await checkFit('home');
+      assert.match(await by('.home-sample blockquote').innerText(),/Погода вначале была хорошая, тихая/);
+      assert.ok(await by('.sample-pair > summary').evaluate(s => s.getBoundingClientRect().top < innerHeight));
+      const practiceLink = by('.home-opening a[href$="/praktika-chteniya/"]');
+      assert.ok(await practiceLink.isVisible());
+      const practiceUrl = await practiceLink.getAttribute('href');
+      await by('.sample-pair > summary').focus();
+      await page.keyboard.press('Enter');
+      assert.ok(await by('.sample-variants').isVisible());
+      assert.ok(await by('.sample-comment p').first().isHidden());
+      await by('.sample-comment summary').click();
+      assert.ok(await by('.sample-comment p').first().isVisible());
+      await by('.home-sample .sample-next').click();
+      await by('#reading-source-text').getByText('Погода вначале была хорошая, тихая.').waitFor();
+      assert.equal(await by('[data-mode="before"]').getAttribute('aria-pressed'), 'true');
+      assert.ok(await by('#memory-form').isHidden());
+      await checkFit('student');
+      await by('#reading-exit').click();
+      assert.ok(await by('#memory-form').isVisible());
+      assert.equal(new URL(page.url()).searchParams.has('first'), false);
+      await page.reload();
+      assert.ok(await by('#memory-form').isVisible());
+      // An example is a local search, even if the reader has opted into server replies.
+      const consent = by('#memory-server-consent');
+      if (await consent.isVisible()) await consent.check();
+      await by('#memory-example-query').click();
+      assert.equal(await by('.memory-card:visible').count(), 1);
+      assert.ok(await by('#work-chudesnyy-doktor h2:focus').isVisible());
+      await checkFit('example');
+      await by('#work-chudesnyy-doktor .memory-practice').click();
+      assert.ok(await by('#reading-content').isHidden());
+      await by('#reading-modes [data-mode="after"]').click();
+      await by('#reading-fragment-title:focus').waitFor();
+      assert.match(await by('#reading-note-mode').innerText(), /Обсудить/);
+      await checkFit('doctor');
+      await visit(practiceUrl);
+      const lessons = await by('.practice-card').evaluateAll(cards => cards.map(card => ({
+        work: card.querySelector('a').hash.slice(1),
+        mode: card.querySelector('.practice-mode').textContent.match(/«(.+)»/u)[1],
+      })));
+      assert.equal(lessons.length,4);
+      await checkFit('practice');
+      if (width === 390) for (const lesson of lessons) {
+        await visit(practiceUrl);
+        await by('.practice-card a[href$="#' + lesson.work + '"]').click();
+        await by('#' + lesson.work + ' .memory-practice').click();
+        assert.equal(await by('#reading-recommendations [data-work]:visible').count(),1);
+        assert.equal(await by('#reading-recommendations [data-work]:visible').getAttribute('data-work'), lesson.work);
+        assert.equal(await by('#reading-recommendations strong:visible').innerText(), '«' + lesson.mode + '»');
+        await by('#reading-modes').getByRole('button',{name:lesson.mode,exact:true}).click();
+        await by('#reading-fragment-title:focus').waitFor();
+        assert.ok((await by('#reading-note-mode').innerText()).includes(lesson.mode));
+      }
+      // A different document ensures the legacy link is tested on a fresh load.
+      await visit('katalog/?kind=first');
+      const starts = await by('.bi-work:visible .bi-links a[data-kind="first"]:visible')
+        .evaluateAll(nodes => nodes.map(a => a.href));
+      assert.equal(new Set(starts).size, 4);
+      if (width === 390) {
+        for (const href of starts) {
+          await visit(href);
+          await by('#reading-source-text').waitFor({state:'visible'});
+          assert.ok((await by('#reading-source-text').innerText()).trim());
+          assert.equal(await by('[data-mode="before"]').getAttribute('aria-pressed'), 'true');
+        }
+      }
+      await visit('poisk-po-pamyati/#work-student');
+      assert.ok(await by('#reader-workshop').isHidden());
+      await visit('katalog/?grade=5');
+      assert.equal(await by('#bi-grade').inputValue(),'5');
+      await by('#bi-query').fill('Чехов Лошадиная фамилия');
+      assert.ok(await by('.bi-work:visible a[data-kind="school"]:visible').count() >= 1);
+      await by('#bi-query').fill('Заячьи лапы');
+      assert.ok(await by('.bi-work:visible a[data-kind="school"]:visible').count() >= 1);
+      await checkFit('search');
+      await by('#bi-query').fill('Кавказский пленник');
+      await by('.bi-work:visible .bi-links a[href$="/shkola/5/unit-09/"]').click();
+      const question = by('#writing .reading-lens-question:visible');
+      const originalQuestion = await question.innerText();
+      assert.match(originalQuestion, /доверия/);
+      assert.ok(await by('#analysis details p').first().isHidden());
+      const draft = 'Дина видит, что Жилин делает для неё куклу.';
+      await by('#draft').fill(draft);
+      await by('[data-save-draft]').click();
+      await page.reload();
+      assert.equal(await by('#draft').inputValue(), draft);
+      await by('[data-reading-lens-picker]').selectOption('orthodox');
+      assert.notEqual(await question.innerText(), originalQuestion);
+      assert.ok(await by('[data-school-switch]').isVisible());
+      assert.equal(await by('[data-draft-question]').innerText(),originalQuestion);
+      await by('[data-reading-lens-picker]').selectOption('secular');
+      assert.ok(await by('[data-school-switch]').isHidden());
+      await by('#analysis details > summary').first().click();
+      assert.ok(await by('#analysis details p').first().isVisible());
+      assert.equal(await by('#draft').inputValue(), draft);
+      await checkFit('school');
+      // Inspect the prepared mail link only. Never open a mail client or send.
+      const href = await by('[data-email-draft]').getAttribute('href');
+      assert.equal(new URL(href).protocol, 'mailto:');
+      assert.ok(new URL(href).searchParams.get('body').includes(draft));
+      await visit('proverka/');
+      assert.ok(await by('#privacy').isVisible());
+      await checkFit('review');
+      await visit('chtenie/razbory/middle-014/');
+      assert.match(await page.title(), /Мальчик и танк/);
+      await checkFit('article');
+    } finally {await context.close();}
+  }
+}
+module.exports = readingPaths;
+if (require.main === module) (async () => {
+  const browser = await require('playwright').chromium.launch({
+    headless:true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+  });
+  try {
+    await readingPaths(browser, process.env.READER_BASE_URL || 'http://127.0.0.1:8074/', process.env.READER_ARTIFACT_DIR);
+    console.log('Reader journey passed at 320, 390, 768 and 1280 px.');
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e); process.exitCode=1;});

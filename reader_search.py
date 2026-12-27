@@ -26,7 +26,15 @@ def reader_search_body(cards):
     body = '''<div class="wrap memory-search">
 <div class="breadcrumb"><a href="/">Главная</a><span>/</span><a href="/chtenie/">Что читать</a><span>/</span>Поиск по памяти</div>
 <header class="page-title"><h1>Найти произведение по памяти</h1>
-<p class="lead">Вспомните героя, место или поступок. В карточках можно узнать книгу, сохранив развязку для первого чтения.</p><p>Для «Студента», «Чудесного доктора», «Шинели» и «Вороны и Лисицы» есть короткое чтение с подсказками. Откройте карточку и выберите «Читать начало вместе, шаг за шагом».</p><p><a href="/praktika-chteniya/">Четыре коротких занятия: что попробовать самому или в группе</a></p></header>
+<p class="lead">Вспомните героя, место или поступок. В карточках можно узнать книгу, сохранив развязку для первого чтения.</p><p>Можно сразу начать с одной фразы и прочитать её с подсказками.</p>
+<nav class="first-links" aria-label="Пошаговое чтение">
+<a href="/poisk-po-pamyati/?first=work-student">Чехов. «Студент»</a>
+<a href="/poisk-po-pamyati/?first=work-shinel">Гоголь. «Шинель»</a>
+<a href="/poisk-po-pamyati/?first=work-chudesnyy-doktor">Куприн. «Чудесный доктор»</a>
+<a href="/poisk-po-pamyati/?first=work-vorona-i-lisitsa">Крылов. «Ворона и Лисица»</a>
+</nav>
+<noscript><p>Для пошагового чтения включите JavaScript. Без него доступны <a href="https://ilibrary.ru/text/979/p.1/index.html">рассказ «Студент»</a> и карточки ниже.</p></noscript>
+<p><a href="/katalog/">Каталог по авторам и названиям</a> · <a href="/praktika-chteniya/">Четыре коротких занятия для самостоятельного чтения и для группы</a></p></header>
 READING_LENS_PICKER
 <section id="memory-dialogue" hidden aria-label="Разговор с читательским помощником">
 <p id="memory-mode">Поиск без спойлеров</p>
@@ -42,6 +50,7 @@ WORKSHOP_MARKUP
 <input type="search" id="memory-query" maxlength="300" placeholder="Например, разбирали горницу">
 <button id="memory-send" class="button" type="submit">Найти</button>
 <button class="button secondary" type="reset">Начать заново</button></div>
+<p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
 <div class="memory-actions" id="memory-actions" hidden>
 <p id="memory-lens-task" aria-live="polite"></p>
 <button class="button secondary" type="button" data-question="Что разбирает мастерская?">О чём поговорим?</button>
@@ -49,10 +58,15 @@ WORKSHOP_MARKUP
 <button class="button secondary" type="button" id="memory-safe">Без спойлеров</button></div>
 </form>
 <p id="memory-status" role="status" aria-live="polite"></p>
+<p id="memory-practice-link" hidden><a href="/praktika-chteniya/">Выбрать одно из четырёх коротких занятий</a></p>
 <section id="memory-results" aria-label="Карточки произведений">''' + ''.join(rows) + '''</section>
 </div>
 <style>
 .memory-search{padding-bottom:3rem}
+.first-links{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;margin-bottom:.8rem}
+.first-links a{padding:.35rem 0;color:var(--accent)}
+.first-links a:hover{color:var(--ink)}
+#reader-workshop{scroll-margin-top:1rem}
 .memory-search .page-title{padding-bottom:.3rem}
 .memory-search .lead{max-width:48rem}
 .memory-search form,.memory-card{max-width:46rem}
@@ -60,6 +74,8 @@ WORKSHOP_MARKUP
 .memory-controls{display:flex;flex-wrap:wrap;gap:.5rem}
 .memory-controls input{flex:1 1 16rem;min-width:0;padding:.7rem;font:inherit;border:1px solid var(--muted);border-radius:2px;background:var(--white);color:var(--ink)}
 .memory-search button{cursor:pointer}
+#memory-example{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:.75rem 0}
+#memory-example-query{white-space:normal;text-align:left;min-height:44px}
 .memory-search [hidden]{display:none!important}
 #memory-mode{color:var(--muted);margin:1rem 0 .5rem}
 #memory-log{max-width:46rem;max-height:23rem;overflow-y:auto;overscroll-behavior:contain}

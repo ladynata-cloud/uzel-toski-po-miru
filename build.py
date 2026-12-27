@@ -11,7 +11,9 @@ from quote_sources import publish_quotes, direct_quote_links
 from quote_history import HISTORY_PATH, publish_quote_history
 from quote_dialogues import additional_dialogue
 from workshop_revisions import revise_workshops
-from illustrations import hero_artwork, lesson_artwork
+from illustrations import lesson_artwork
+from visitor_pages import opening, pathways, about_workshop, publish_review
+from book_index import publish_catalogue
 from music import lesson_music, publish_music
 from reading_lens import lens_picker, lens_questions
 from school_lenses import WORKSHOP_QUESTIONS
@@ -33,7 +35,7 @@ from articles import home_articles, load_articles, publish_articles
 from caucasus_reading import home_card as caucasus_home, navigation as caucasus_nav
 from site_config import SITE_URL, deployment_links, write_domain_file
 from seo_metadata import PAGE_METADATA, SEARCH_VERIFICATION
-from reading_pairs import PAIRS_PATH, reading_links, publish_reading_pairs
+from reading_pairs import reading_links, publish_reading_pairs
 from publication_seo import enrich_schema, sitemap_dates, write_sitemap
 
 ROOT = Path(__file__).resolve().parent
@@ -197,21 +199,23 @@ def page(path, title, description, body, active='', structured=None):
     preview = schema.get('mainEntity', {}).get('image')
     image_tag = f'<meta property="og:image" content="{esc(preview, quote=True)}">' if isinstance(preview, str) else ''
     schema_json = json.dumps(schema, ensure_ascii=False).replace('<', '\\u003c')
-    extra_style = {"/": "home", HISTORY_PATH: "quote-history"}.get(path)
+    extra_style = {"/": "home", "/katalog/": "book-index", HISTORY_PATH: "quote-history"}.get(path)
     page_style = f'<link rel="stylesheet" href="/assets/{extra_style}.css">' if extra_style else ''
+    if path == '/katalog/':
+        page_style += '<script defer src="/assets/book-index.js"></script>'
     reader_data = (f'<link rel="alternate" type="application/json" href="{DATA_PATH}before-reading.json" '
                    'title="Карточки для первого чтения">' if path == SEARCH_PATH else '')
     lens_script = '<script defer src="/assets/reading-lens.js"></script>' if 'data-reading-lens-picker' in body else ''
     home_class = ' class="literary-home"' if path == '/' else ''
     main_focus = ' tabindex="-1"'
-    nav = ''.join(f'<a href="{href}"'+(' aria-current="page"' if key==active else '')+f'>{label}</a>' for key,href,label in [('school','/shkola/','1–11 классы'),('reading','/chtenie/','Что читать'),('workshop','/masterskaya/','Занятия'),('philosophy','/filosofiya/','Философия'),('art','/iskusstvo/','Искусство'),('music','/muzyka/','Музыка'),('exam','/k-sochineniyu/','К экзаменам'),('about','/o-proekte/','О проекте')])
+    nav = ''.join(f'<a href="{href}"'+(' aria-current="page"' if key==active else '')+f'>{label}</a>' for key,href,label in [('catalogue','/katalog/','Каталог'),('school','/shkola/','1–11 классы'),('reading','/chtenie/','Что читать'),('workshop','/masterskaya/','Занятия'),('philosophy','/filosofiya/','Философия'),('art','/iskusstvo/','Искусство'),('music','/muzyka/','Музыка'),('exam','/k-sochineniyu/','К экзаменам'),('about','/o-proekte/','О проекте')])
     html=f'''<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)}</title>
 <meta name="description" content="{esc(description,quote=True)}"><meta name="theme-color" content="#132b40"><link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{esc(name,quote=True)}"><meta property="og:description" content="{esc(description,quote=True)}"><meta property="og:type" content="{'website' if path=='/' else 'article'}"><meta property="og:url" content="{canonical}"><meta property="og:locale" content="ru_RU">
 {image_tag}{verification_tags}<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">{page_style}{reader_data}{lens_script}<script defer src="/assets/app.js"></script><script type="application/ld+json">{schema_json}</script></head>
-<body{home_class}><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная">{LOGO}<span>Узел тоски<br>по миру</span></a><nav class="site-nav" aria-label="Главная навигация">{nav}</nav></div></header>
-<main id="main"{main_focus}>{body}</main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>'''
+<body{home_class}><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная">{LOGO}<span>Узел тоски <br>по миру</span></a><nav class="site-nav" aria-label="Главная навигация">{nav}</nav></div></header>
+<main id="main"{main_focus}>{body}</main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/proverka/">Проверка работ и контакты</a><a href="/proverka/#privacy">Конфиденциальность</a><a href="/o-proekte/#authors">Авторы</a><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>'''
     destination=OUT / path.strip('/') / 'index.html' if path!='/' else OUT / 'index.html'
     destination.parent.mkdir(parents=True,exist_ok=True)
     destination.write_text(deployment_links(open_sources_separately(html)),encoding='utf-8')
@@ -228,53 +232,26 @@ FEATURED_LINKS = ''.join(
 )
 
 home = f'''<div class="wrap home-wrap">
-<header class="home-opening">
-  <div class="home-intro">
-    <p class="home-kicker">Литературная мастерская</p>
-    <h1>Узел тоски<br>по миру</h1>
-    <p class="home-lead">Читаем литературу в диалоге с православной мыслью. Возвращаемся к реплике, детали или поступку героя, чтобы понять, на чём держится наше прочтение.</p>
-    <div class="home-entry-links"><a href="{ESSAY_WORKSHOP}">Тренажёр итогового сочинения</a><a href="/shkola/">Литература по классам</a><a href="#masterskaya">Выбрать занятие</a></div>
-  </div>
-  {hero_artwork()}
-</header>
-<section class="home-section" aria-labelledby="home-start-title">
-  <h2 id="home-start-title">С чего начать</h2>
-  <p>Для первого знакомства можно прочитать несколько строк Чехова с подсказками, найти книгу по запомнившейся детали или выбрать философскую статью.</p>
-  <ul>
-    <li><a href="/poisk-po-pamyati/#work-student">Начать с «Студента» Чехова</a> — на карточке выберите «Читать начало вместе, шаг за шагом».</li>
-    <li><a href="/poisk-po-pamyati/">Вспомнить название книги</a> — по герою, месту или поступку.</li>
-    <li><a href="{PAIRS_PATH}">Как сопоставить два произведения</a> — попробуйте объяснить, чем различаются две похожие сцены.</li>
-    <li><a href="/filosofiya/">Почитать о добре, свободе и надежде</a> — без учебного задания.</li>
-  </ul>
-</section>
+{opening()}
+{pathways(GRADE_LINKS)}
 <div class="home-desk home-section">
   {home_articles(ARTICLES)}
   {caucasus_home()}
 </div>
-<section class="home-school home-section" aria-labelledby="home-school-title">
-  <h2 id="home-school-title">Школьное чтение</h2>
-  <nav aria-label="Выберите класс"><ul class="home-grades">{GRADE_LINKS}</ul></nav>
-  <ul class="home-index-links">
-    <li><a href="{SEARCH_PATH}">Найти произведение по памяти</a></li>
-    <li><a href="/chtenie/vneklassnoe/">Внеклассное чтение</a></li>
-    <li><a href="/chtenie/">Чтение для экзаменов и творческих работ</a></li>
-    <li><a href="/uchebniki/">Разборы по учебникам</a></li>
-  </ul>
-</section>
 <div class="home-desk home-section">
   <section id="masterskaya" aria-labelledby="home-lessons-title">
     <h2 id="home-lessons-title">Дом, разлука, милосердие</h2>
-    <p>От возвращения Дуни к дому смотрителя до ночного визита доктора к Мерцаловым. Выберите произведение для подробного занятия.</p>
+    <p>Как герои переживают разлуку и замечают чужую беду? Выберите произведение для подробного занятия.</p>
     <ul class="home-works">{FEATURED_LINKS}</ul>
     <ul class="home-index-links">
       <li><a href="/masterskaya/">Все занятия</a></li>
       <li><a href="/kurs/">Карта чтения</a></li>
-      <li><a href="/masterskaya/sonya-slovo-i-prisutstvie/">Соня читает о Лазаре</a></li>
+      <li><a href="/masterskaya/sonya-slovo-i-prisutstvie/">Достоевский. «Преступление и наказание». Почему Раскольников просит Соню прочитать о Лазаре?</a></li>
     </ul>
   </section>
   <section class="home-essays" aria-labelledby="home-essays-title">
     <h2 id="home-essays-title">Философская мастерская</h2>
-    <p>Воспитанница Юшки стала врачом. Она приехала его лечить и опоздала. Как после этого говорить о победе добра?</p>
+    <p>Героя рассказа Платонова «Юшка» обижают и дети, и взрослые. Почему он уверен, что люди его любят?</p>
     <ul>
       <li><a href="/filosofiya/pochemu-dobro-pobedit-zlo/">Почему добро победит зло</a></li>
       <li><a href="/filosofiya/obrazovanie-i-dobrota/">Становится ли человек добрее, когда больше знает?</a></li>
@@ -285,16 +262,7 @@ home = f'''<div class="wrap home-wrap">
   </section>
 </div>
 {exam_home()}
-<section class="home-colophon home-section" aria-labelledby="home-about-title">
-  <h2 id="home-about-title">О мастерской</h2>
-  <p>«Узел тоски по миру» создан в соавторстве Натальи Михайловны Алябьевой и её отца, Михаила Васильевича Крашенинникова.</p>
-  <p>Занятия открыты для самостоятельного, классного и семейного чтения. С сайта можно отправить свою работу на бесплатную проверку.</p>
-  <ul class="home-index-links">
-    <li><a href="/o-proekte/">О сайте, его авторах и книгах</a></li>
-    <li><a href="{HISTORY_PATH}">Как собирали цитаты Святых Отцов. Разрешение митрополита Павла</a></li>
-    <li><a href="/iskusstvo/">Живопись, иконы и книжная графика</a></li>
-  </ul>
-</section>
+{about_workshop(HISTORY_PATH)}
 </div>'''
 page('/', TITLE, 'Литературная мастерская для 1–11 классов в диалоге с православной мыслью.', home)
 
@@ -324,7 +292,7 @@ for index,d in enumerate(LESSONS):
 {d.get('village', '')}
 {d.get('reception', '')}
 <section id="tradition"><span class="section-no">04 · Встреча с традицией</span><h2>Христианский вопрос к тексту</h2><details><summary>Открыть сопоставление с традицией</summary>{d['tradition']}{additional_dialogue(d['slug'])}<div class="prompt-box"><h3>Для обсуждения</h3><p>{d['bridge']}</p></div></details></section>
-<section id="writing"><span class="section-no">05 · Напишите</span><h2>Теперь — ваша мысль</h2><p>Выберите задачу и напишите свой ответ. Это учебное упражнение, не официальный экзаменационный вариант.</p><div class="practice" data-lesson="{d['slug']}"><label for="writing-mode">Над чем работаем</label><select id="writing-mode">{options}</select><p class="writing-prompt">{esc(d['prompts'][0][1])}</p>{reading_question}<label for="draft">Ваш черновик</label><textarea id="draft" maxlength="50000" placeholder="Сформулируйте мысль. Найдите ей подтверждение в тексте. Объясните, почему оно убедительно…" spellcheck="true" aria-describedby="draft-note"></textarea><div class="print-draft"></div><div class="draft-bar"><span class="word-count">Слов в черновике: 0</span><button type="button" class="button secondary" data-download disabled>Скачать черновик .txt</button><a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Отправить на проверку в литературную мастерскую</a><button class="button secondary" type="button" data-save-draft disabled>Сохранить в браузере</button><button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённый черновик</button></div><p class="fine" id="draft-note">Пользование сайтом и проверка работ сейчас бесплатны. Черновик не публикуется. Сохранённый ответ доступен тому, кто пользуется этим браузером на этом устройстве. Кнопка «Сохранить в браузере» сохраняет ответ только в этом браузере на этом устройстве. Срок хранения не гарантируется: запись может исчезнуть после очистки данных, а в приватном режиме — после закрытия окна. Надёжнее скачать файл. После работы на общем устройстве удалите сохранённый черновик и закройте страницу. Кнопка удаления убирает сохранённую копию, оставляя текст в открытом поле. Кнопка отправки на проверку откроет письмо на ladynata3000@gmail.com. Проверьте его и нажмите «Отправить» в своей почте. Длинный ответ скачайте и приложите файлом. Учитель ответит на ваш адрес. Перед закрытием страницы сохраните работу. Счётчик слов ориентировочный.</p><p class="fine draft-status" role="status" aria-live="polite"></p></div>
+<section id="writing"><span class="section-no">05 · Напишите</span><h2>Теперь — ваша мысль</h2><p>Выберите задачу и напишите свой ответ. Это учебное упражнение, не официальный экзаменационный вариант.</p><div class="practice" data-lesson="{d['slug']}"><label for="writing-mode">Над чем работаем</label><select id="writing-mode">{options}</select><p class="writing-prompt">{esc(d['prompts'][0][1])}</p>{reading_question}<label for="draft">Ваш черновик</label><textarea id="draft" maxlength="50000" placeholder="Сформулируйте мысль. Найдите ей подтверждение в тексте. Объясните, почему оно убедительно…" spellcheck="true" aria-describedby="draft-note"></textarea><div class="print-draft"></div><div class="draft-bar"><span class="word-count">Слов в черновике: 0</span><button type="button" class="button secondary" data-download disabled>Скачать черновик .txt</button><a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Подготовить письмо учителю</a><button class="button secondary" type="button" data-save-draft disabled>Сохранить в браузере</button><button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённый черновик</button></div><p class="fine" id="draft-note">Проверка бесплатная. Кнопка откроет письмо на ladynata3000@gmail.com. Проверьте текст, приложите скачанный файл, если ответ длинный, и отправьте письмо из своей почты. Сохранённая копия доступна другим пользователям этого браузера. На общем устройстве удалите её и закройте страницу. <a href="/proverka/" target="_blank" rel="noopener">Как отправить работу и сохранить черновик</a>. Счётчик слов ориентировочный.</p><p class="fine draft-status" role="status" aria-live="polite"></p></div>
 <noscript><p class="noscript">Для скачивания черновика включите JavaScript. Тексты и вопросы доступны без него; письменное задание можно выполнить в тетради.</p></noscript>
 <details><summary>Нужна опора для первого абзаца?</summary><p>{d['hint']}</p></details><details><summary>Самопроверка перед завершением</summary><ul class="checklist">{checklist}</ul><p>Прочитайте ответ вслух. В каком месте читателю может не хватить объяснения? Допишите его одним предложением.</p></details><details><summary>Учителю и родителям</summary><p>{d['teacher']}</p><p>После обсуждения попросите ученика переписать одно неточное предложение. Сравните две версии: стало ли яснее, на каком основании сделан вывод?</p></details></section>
 <section id="sources"><span class="section-no">06 · Источники</span><h2>Вернуться к первоисточникам</h2><ol class="sources">{sources}</ol><p class="fine">Цитаты отделены от учебного комментария. Сопоставления с христианской традицией — интерпретации мастерской, а не утверждения о прямом влиянии одного текста на другой.</p><p class="fine">Как применять навыки на экзамене: <a href="/k-sochineniyu/">шесть маршрутов творческой подготовки</a>.</p></section>
@@ -351,14 +319,14 @@ about='''<div class="wrap"><div class="breadcrumb"><a href="/">Главная</a
 <li><a href="https://pero-print.ru/sites/default/files/pdf/product/2025/978-5-00258-473-4.pdf?iframe=true">Фёдор Михайлович Достоевский. Бобок. С комментариями святых Отцов. Рассказ</a>. Перо, 2025. ISBN 978-5-00258-473-4. Фрагмент издательства, PDF.</li>
 </ul>
 <p>Этот круг чтения помогает понять интерес мастерской к встрече литературы и православной мысли. На сайте мы различаем слова писателя, духовный первоисточник и собственный комментарий; читатель может не соглашаться с предложенным толкованием.</p>
-<p><strong>Пользование сайтом и проверка работ сейчас бесплатны.</strong> На странице занятия можно написать ответ и отправить его на <a href="mailto:ladynata3000@gmail.com">ladynata3000@gmail.com</a>. Кнопка откроет вашу почту; письмо нужно отправить самостоятельно. Ответ придёт на адрес, с которого вы написали.</p><p>У проекта есть и вполне практическая задача: помочь ученику постепенно научиться ясному, доказательному письменному рассуждению. Начинаем с короткого устного ответа в начальной школе. Постепенно переходим к собственному абзацу, сопоставлению произведений, разбору стихов и большой прозы. Курс состоит из мастерских, которые можно проходить самостоятельно, с учителем или в семейном чтении.</p>
+<p><strong><a href="/proverka/">Пользование сайтом и проверка работ сейчас бесплатны.</a></strong> На странице занятия можно написать ответ и отправить его на <a href="mailto:ladynata3000@gmail.com">ladynata3000@gmail.com</a>. Кнопка откроет вашу почту; письмо нужно отправить самостоятельно. Ответ придёт на адрес, с которого вы написали.</p><p>У проекта есть и вполне практическая задача: помочь ученику постепенно научиться ясному, доказательному письменному рассуждению. Начинаем с короткого устного ответа в начальной школе. Постепенно переходим к собственному абзацу, сопоставлению произведений, разбору стихов и большой прозы. Курс состоит из мастерских, которые можно проходить самостоятельно, с учителем или в семейном чтении.</p>
 <h2 id="principles">На чём мы стоим</h2><div class="step-grid"><div><h3>Сначала первоисточник</h3><p>Полный текст важнее пересказа. Каждое занятие даёт ссылки на произведения и указывает, к каким эпизодам вернуться.</p></div><div><h3>Открытая перспектива</h3><p>Основа мастерской — православное понимание человека. Участие добровольное; знакомство с этой традицией может быть разным.</p></div><div><h3>Свобода ответа</h3><p>Можно задавать вопросы и не соглашаться с предложенной интерпретацией. В письменной работе важны основания вывода и точность речи.</p></div><div><h3>Точность толкования</h3><p>Мы различаем текст писателя, слова персонажа, святоотеческую мысль и собственное сопоставление. Сходство идей не доказывает прямого влияния.</p></div></div>
 <h2>Откуда взяты духовные цитаты</h2><p>В философских статьях мы обращаемся к <a href="/tsitaty/#anthology">«Сокровищнице духовной мудрости»</a>. В занятиях и разборах используем также <a href="/tsitaty/#collection-count">подборку biblioteka3.ru</a>. Слова сверяем дословно, сохраняем подпись источника, отмечаем сокращения. Наши пояснения отделяем от цитируемого текста. <a href="/tsitaty/">Проверенные цитаты и правила работы с ними</a>.</p>
 <h2>Как пройти занятие</h2><ol><li>Прочитайте произведение или указанные главы.</li><li>Ответьте на вопросы, отмечая доказательства в тексте.</li><li>Рассмотрите предложенный разбор и христианский контекст.</li><li>Сформулируйте собственное рассуждение и проверьте его по тексту.</li><li>Напишите свой ответ и отредактируйте хотя бы одно предложение.</li></ol><p>Подсказку лучше открывать после первой самостоятельной попытки. Готовый ответ может выглядеть менее гладким, чем образец из интернета, и при этом быть гораздо полезнее для вашего обучения.</p>
 <h2>Как расширяется мастерская</h2><p><a href="/filosofiya/">Философская мастерская</a> объединяет самостоятельные статьи о добре, надежде, свободе и мире. Христианское прочтение отделено от научных утверждений и условных моделей. Каждая статья предлагает искусство, слушание и переход к собственному сочинению.</p><p><a href="/shkola/">Курс по классам</a> охватывает тематические блоки чтения и литературы 1–11 классов. Краткие карточки связаны с подробными занятиями, искусством и <a href="/k-sochineniyu/">творческой подготовкой к экзаменам</a>. Отдельно сохранены <a href="/kurs/">тематические маршруты</a>. Православный способ чтения подробнее описан в <a href="/chtenie-i-tradiciya/">редакционной статье</a>.</p><h2>Об источниках и авторстве</h2><p>Материалы мастерской подготовлены с помощью ИИ. Цитаты подписаны, а первоисточники перечислены в конце каждого занятия. Учебные разборы представляют интерпретацию проекта и могут уточняться.</p><p>Это самостоятельный образовательный проект: он не представляет ФИПИ или церковную организацию. Христианский контекст служит осмысленному чтению и не заменяет изучения произведения.</p>
 <h2>Живопись и книжная иллюстрация</h2><p>Визуальный ряд мастерской составляют произведения художников. У каждой репродукции указаны автор, название, дата и источник со сведениями об использовании. Картина для сопоставления отмечена отдельно от непосредственной иллюстрации к книге.</p><p>Мы сохраняем композицию оригинала. Изображения помогают почувствовать настроение текста; в подписях объясняем, почему они оказались рядом.</p>
 <h2>Светская и церковная музыка</h2><p><a href="/muzyka/">Музыкальные маршруты</a> дополняют чтение. Указываем композитора или певческую традицию, исполнителей и страницу записи. Для церковного пения поясняем богослужебный контекст. Музыка — иллюстрация к чтению. Её можно послушать по желанию.</p>
-<h2>О ваших записях</h2><p>В занятиях черновик можно скачать текстовым файлом или сохранить кнопкой «Сохранить в браузере». После правок сохраните его снова. В пошаговом чтении заметка и выбранный шаг сохраняются в браузере автоматически; их можно удалить в самой мастерской.</p><p>Эти записи не публикуются и не отправляются на сервер. На общем устройстве они доступны другим пользователям того же браузера: закончив работу, удалите сохранённую копию и закройте страницу. Очистка данных браузера может удалить записи, поэтому важный текст лучше скачать. Отправка на проверку откроет письмо в вашей почте; отправляете его вы сами.</p><div class="prompt-box"><h3>Начните с одного вопроса</h3><p>Можно ли принять помощь и остаться верным своим убеждениям? Попробуем разобраться вместе с Гринёвым.</p><a class="button" href="/masterskaya/miloserdie-i-sovest/">Открыть первое занятие</a></div></article></div>'''
+<h2>О ваших записях</h2><p><a href="/proverka/#privacy">Как сохранить черновик и что произойдёт при отправке по почте</a></p><p>В занятиях черновик можно скачать текстовым файлом или сохранить кнопкой «Сохранить в браузере». После правок сохраните его снова. В пошаговом чтении заметка и выбранный шаг сохраняются в браузере автоматически; их можно удалить в самой мастерской.</p><p>Эти записи не публикуются и не отправляются на сервер. На общем устройстве они доступны другим пользователям того же браузера: закончив работу, удалите сохранённую копию и закройте страницу. Очистка данных браузера может удалить записи, поэтому важный текст лучше скачать. Отправка на проверку откроет письмо в вашей почте; отправляете его вы сами.</p><div class="prompt-box"><h3>Начните с одного вопроса</h3><p>Можно ли принять помощь и остаться верным своим убеждениям? Попробуем разобраться вместе с Гринёвым.</p><a class="button" href="/masterskaya/miloserdie-i-sovest/">Открыть первое занятие</a></div></article></div>'''
 page('/o-proekte/','О сайте и его авторах','«Узел тоски по миру»: литературная мастерская Натальи Алябьевой и Михаила Крашенинникова, издания автора-составителя и принципы чтения.',about,active='about')
 
 publish_sections(page, LESSONS, lesson_row, link)
@@ -383,6 +351,8 @@ extra_reading_paths = publish_extra_reading(page)
 article_paths = publish_articles(page, ARTICLES)
 
 paths=['/','/o-proekte/','/k-sochineniyu/','/masterskaya/','/kurs/','/chtenie-i-tradiciya/','/tsitaty/','/muzyka/']+['/masterskaya/'+d['slug']+'/' for d in LESSONS]+school_paths+exam_paths+philosophy_paths+reading_paths+reading_list_paths+extra_reading_paths+['/iskusstvo/','/uchebniki/']
+paths.append(publish_catalogue(page, LESSONS))
+paths.append(publish_review(page))
 paths.append(publish_quote_history(page))
 paths.extend(article_paths)
 paths.extend(publish_reading_pairs(page))

@@ -64,6 +64,12 @@
   const knownTitles = new Map([...catalog.publicTopics.topics,...catalog.topics].map(t=>[titleKey(t.title),t]));
   const worksById = new Map(catalog.works.map(w=>[w.id,w]));
   const scenesByCard = new Map(Object.values(catalog.bookRoutes).filter(r=>r.card).map(r=>[r.card,r]));
+  // Keep the extra source separate from a self-selected book, even when the titles match.
+  function topicReading() { return publicTopics.get(state.active)?.editorialReading; }
+  function selectedReading(n=note()) {
+    return n.useReading && !n.shelfChoice ? topicReading() : null;
+  }
+  function ownTitle(n=note()) { return selectedReading(n)?.ownTitle || n.own; }
   function recommendations(t=topic()) {
     const known = publicTopics.get(t.id) || (t.bookRoutes ? t : knownTitles.get(titleKey(t.title)));
     const routes = known?.bookRoutes?.map(key=>catalog.bookRoutes[key]) || EssayThemePlanner.suggestionsFor(t);
@@ -92,6 +98,7 @@
   }
   function argumentKey(n=note()) {
     if(n.shelfChoice)return 'shelf:'+n.shelfChoice.id;
+    if(selectedReading(n))return 'reading:'+n.work;
     return n.work && n.sceneBook===n.work?'topic:'+n.work:n.work;
   }
   function leaveShelf(n) {
@@ -124,12 +131,12 @@
     const source=first?info?.url:(panel.querySelector('#ew-scene-source')?.value.trim()||info?.url);
     const quote=first?readingQuote(readingsById.get(state.reading)):
       (source===argument().quoteSource?argument().quote:'');
-    const result=EssayShelf.add({bookId:info?.id||'own',title:info?.title||note().own,reviewCard:source===info?.url?info?.card:'',
+    const result=EssayShelf.add({bookId:info?.id||'own',title:info?.title||ownTitle(),reviewCard:source===info?.url?info?.card:'',
       observation:first?state.readingNotes[state.reading]:argument().episode,quote,source});
     const status=panel.querySelector('[data-shelf-feedback]');
     status.textContent=result.message;
     if(!result.card){
-      if(!(info?.title||note().own)?.trim())panel.querySelector('#ew-own')?.focus();
+      if(!(info?.title||ownTitle())?.trim())panel.querySelector('#ew-own')?.focus();
       else if(!(first?state.readingNotes[state.reading]:argument().episode)?.trim())sourceField(first?'reading':'episode')?.focus();
       else panel.querySelector('#ew-scene-source')?.focus();
     }
@@ -137,7 +144,7 @@
   function shelfControls(first=false) {
     const w=first?null:work();
     const source=first?'':'<div class="ew-field"><label for="ew-scene-source">Где найти сцену в книге?</label>'+
-      '<input id="ew-scene-source" data-shelf-source placeholder="Глава, страница, издание или ссылка" value="'+h(argument().source||w?.url||'')+'"></div>';
+      '<input id="ew-scene-source" data-shelf-source placeholder="Глава, страница, издание или ссылка" value="'+h(argument().source||selectedReading()?.url||w?.url||'')+'"></div>';
     return source+actions(button('shelf-capture','Сохранить сцену на полку'),button('page-shelf','Открыть мою полку'))+
       '<p class="ew-small" data-shelf-feedback role="status"></p>';
   }
@@ -164,10 +171,10 @@
     const route=!n.shelfChoice && n.sceneBook===n.work && recommendations().find(r=>r.work===n.work);
     return route?sceneFor(route):worksById.get(n.work)||null;
   }
-  function selectedTitle() { return work()?.title || (note().work==='own' && note().own) || 'Книга пока не выбрана'; }
+  function selectedTitle() { return work()?.title || (note().work==='own' && ownTitle()) || 'Книга пока не выбрана'; }
   function lensLabel() { return EssayReadingLens.label(state.mode); }
   function readerQuestionKey() {
-    return note().work==='own'?'readerQuestion:'+(note().own||'').trim().toLowerCase():'readerQuestion';
+    return note().work==='own'?'readerQuestion:'+(ownTitle()||'').trim().toLowerCase():'readerQuestion';
   }
   function save() {
     try { localStorage.setItem(storageKey, JSON.stringify(state)); storageOK = true; } catch { storageOK = false; }
@@ -329,14 +336,24 @@
       '<div class="ew-actions">'+button('library-use-'+w.id,'Взять эту книгу для аргумента')+
       '<a href="'+h(w.url)+'" target="_blank" rel="noopener noreferrer">Свериться с текстом</a></div></article>';
   }
+  function sourceReading(reading,active=false) {
+    const title=reading.ownTitle||worksById.get(reading.work).title;
+    const body='<p class="ew-small">Фрагмент по выбору мастерской</p><p><strong>'+h(reading.passage)+'</strong></p><p>'+h(reading.observation)+'</p>'+
+      '<p class="ew-tip">'+h(reading.question)+'</p><div class="ew-actions">'+
+      '<a href="'+h(reading.url)+'" target="_blank" rel="noopener noreferrer">Прочитать в источнике</a>'+
+      (active?'':button('use-reading','Взять этот фрагмент для аргумента'))+'</div>';
+    return active?'<div class="ew-text-card" data-editorial-reading>'+body+'</div>':
+      '<details data-topic-reading><summary>Прочитать фрагмент · '+h(title)+'</summary><div>'+body+'</div></details>';
+  }
   function topicBookChoices(compact=false) {
     const routes=recommendations(), n=note();
-    const chosen=work()?.title || (n.work==='own'?n.own:'');
+    const chosen=work()?.title || (n.work==='own'?ownTitle():'');
     const summary=chosen?'<p class="ew-small"><strong>Твой выбор</strong> · '+h(chosen)+'</p>':'';
     const intro=routes.length?'Сцены подобрала мастерская. Выбери ту, которую помнишь и можешь объяснить своими словами.':
       'К этой формулировке пока нет готовой подборки. Можно указать произведение, которое ты читал, или поискать сцену на полке.';
     const cards=routes.map(bookSuggestion).join('');
-    const block='<p>'+intro+'</p>'+cards+actions(button('choose-own-book','Указать своё произведение'),button('library-all','Посмотреть все книги'));
+    const extra=topicReading();
+    const block='<p>'+intro+'</p>'+(extra&&!selectedReading()?sourceReading(extra):'')+cards+actions(button('choose-own-book','Указать своё произведение'),button('library-all','Посмотреть все книги'));
     return '<section class="ew-topic-picks" data-topic-picks>'+ (compact?
       '<details><summary>Книги и эпизоды к этой теме'+(routes.length?' · '+routes.length:'')+'</summary><div>'+summary+block+'</div></details>':
       (state.page==='library'?'':'<h3>Книги и эпизоды к этой теме</h3>')+summary+block)+'</section>';
@@ -430,14 +447,14 @@
     count.textContent=matches.length?'Найдено книг: '+matches.length+'. Показано: '+Math.min(libraryView.limit,matches.length)+'.':'Книг с таким запросом нет. Измени запрос или раздел.';
     panel.querySelector('[data-act="library-more"]').hidden=matches.length<=libraryView.limit;
   }
-  function takeLibraryWork(id,fromTheme=true) {
+  function takeLibraryWork(id,fromTheme=true,useReading=false) {
     const n=note();
     const route=fromTheme && recommendations().find(r=>r.work===id);
     const sceneBook=route && (route.scene || route.url)?id:'';
-    if(n.work===id && !n.shelfChoice && (n.sceneBook||'')===sceneBook)return;
-    n.libraryPrevious={forWork:id,work:n.work,own:n.own,sceneBook:n.sceneBook||'',shelfChoice:n.shelfChoice||null};
+    if(n.work===id && !n.shelfChoice && (n.sceneBook||'')===sceneBook && Boolean(n.useReading)===useReading)return;
+    n.libraryPrevious={forWork:id,work:n.work,own:n.own,sceneBook:n.sceneBook||'',shelfChoice:n.shelfChoice||null,useReading:n.useReading};
     const unassigned=!n.work && n.args[''];
-    leaveShelf(n);n.work=id;n.sceneBook=sceneBook;
+    leaveShelf(n);n.work=id;n.sceneBook=sceneBook;n.useReading=useReading;
     const key=argumentKey(n);
     if(unassigned && !n.args[key])n.args[key]={...unassigned};
   }
@@ -470,7 +487,7 @@
     list.innerHTML=themes.length?actions(...themes.map(t=>button('pick-'+t.id,t.title))):actions(button('use-from-book','Взять эту книгу для моей темы'));
   }
   function context(stage) {
-    return {stage,mode:state.mode,topic:topic().title,work:work() || (note().work==='own' && note().own?{title:note().own}:null),thesis:note().thesis,episode:argument().episode,link:argument().link,draft:note().draft,draftHeading:note().draftHeading};
+    return {stage,mode:state.mode,topic:topic().title,work:work() || (note().work==='own' && ownTitle()?{title:ownTitle()}:null),thesis:note().thesis,episode:argument().episode,link:argument().link,draft:note().draft,draftHeading:note().draftHeading};
   }
   function conversationKey(stage) { return stage+'|'+((stage==='episode'||stage==='link')?argumentKey():'')+'|'+state.mode; }
   function turns(stage) { return note().turns[conversationKey(stage)] || []; }
@@ -499,7 +516,7 @@
   }
   function answerBook(stage) {
     if(stage==='reading'||stage==='drill') return '';
-    return JSON.stringify([note().work,note().work==='own'?(note().own||'').trim().toLowerCase():'']);
+    return JSON.stringify([note().work,note().work==='own'?(ownTitle()||'').trim().toLowerCase():'']);
   }
   function inspectAnswer(stage,text) {
     if(stage==='drill') {
@@ -555,6 +572,7 @@
   function answerControls(stage,text) {
     const {label,result}=answerContent(stage,text);
     return '<div id="ew-answer-tools" data-answer-stage="'+stage+'">'+
+      '<p class="ew-small" data-answer-guidance>Тренажёр подсказывает, что можно уточнить. Смысл ответа и факты сверяй с произведением.</p>'+
       actions(button(stage==='drill'?'drill-check':'answer-check',label,stage==='drill'))+
       '<div data-answer-result id="'+(stage==='drill'?'ew-drill-feedback':'ew-answer-feedback')+'" role="status">'+result+'</div></div>';
   }
@@ -742,16 +760,21 @@
     log.innerHTML=history(stage); log.lastElementChild?.scrollIntoView({block:'nearest'});
   }
   function ownBookField() {
+    if(selectedReading()?.ownTitle){
+      return '<div class="ew-field"><label for="ew-own">Текст к теме</label><input id="ew-own" readonly value="'+h(ownTitle())+'"></div>'+
+        actions(button('library-own','Взять другое произведение'));
+    }
     return '<div class="ew-field"><label for="ew-own">Название произведения и автор, если он известен</label><input id="ew-own" data-field="own" value="'+h(note().own)+'"><p class="ew-small">Подойдёт и текст, которого нет в подборке. Если сомневаешься в детали, сверь эпизод с опубликованным текстом.</p></div>';
   }
   function workPicker() {
     const w=work();
     if(note().shelfChoice)return '<p class="ew-small">Книга для аргумента · '+h(selectedTitle())+'</p>'+shelfCurrent();
+    const reading=selectedReading();
     const choices=recommendations().map(r=>w?.id===r.work?w:sceneFor(r));
     if(w && !choices.some(choice=>choice.id===w.id))choices.push(w);
     return '<div class="ew-field"><label for="ew-work">Книга для аргумента</label><select id="ew-work"><option value="" disabled'+(!note().work?' selected':'')+'>Выбери книгу или укажи свою</option>'+
       options([...choices,{id:'own',title:'Моё произведение'}],note().work)+'</select></div>'+
-      (w?'<div class="ew-text-card"><p><strong>'+h(w.title)+'</strong></p><p><a target="_blank" rel="noopener noreferrer" href="'+h(w.url)+'">К источнику</a></p><details><summary>Вспомнить сцену и получить вопрос</summary><div><p class="ew-small">Пересказ мастерской</p><p>'+h(w.fact)+'</p><p>'+h(w[state.mode])+'</p></div></details></div>':
+      (reading?(reading.ownTitle?ownBookField():'')+sourceReading(reading,true):w?'<div class="ew-text-card"><p class="ew-small" data-reader-choice>Книга, которую ты выбрал для этой темы</p><p><strong>'+h(w.title)+'</strong></p><p><a target="_blank" rel="noopener noreferrer" href="'+h(w.url)+'">К источнику</a></p><details><summary>Вспомнить сцену и получить вопрос</summary><div><p class="ew-small">Пересказ мастерской</p><p>'+h(w.fact)+'</p><p>'+h(w[state.mode])+'</p></div></details></div>':
       (note().work==='own'?ownBookField():''))+libraryReturn()+topicBookChoices(Boolean(note().work));
   }
   function outline() {
@@ -762,7 +785,8 @@
     const n=note(), a=argument();
     const copy={
       thesis:['Твой ответ на вопрос темы','Представь, что этот вопрос задал одноклассник. Запиши, что бы ты ему ответил и почему.','Мой тезис',n.thesis],
-      episode:['Одна сцена из книги','Выбери произведение, которое помнишь. Запиши одно действие героя и деталь, которую можно сверить с текстом.','Что произошло в этой сцене?',a.episode],
+      episode:selectedReading()?['Фрагмент для аргумента','Прочитай фрагмент. Запиши наблюдение, которое сможешь обосновать словами автора.','Что ты заметил в тексте?',a.episode]:
+        ['Одна сцена из книги','Выбери произведение, которое помнишь. Запиши одно действие героя и деталь, которую можно сверить с текстом.','Что произошло в этой сцене?',a.episode],
       link:['Что доказывает эпизод?','Представь читателя, который знает сюжет, но ещё не согласен с твоим ответом на тему.','Как деталь помогает обосновать мой тезис?',a.link],
       draft:[state.route==='edit'?'Разбери свой черновик':'Напиши сочинение целиком',state.route==='edit'?'Вставь текст. Сохрани первую версию, затем выбери одну правку, с которой хочешь начать.':'Перед тобой отдельный лист. При необходимости раскрой свой план и попроси подсказку.','Мой текст',n.draft]
     }[stage];
@@ -985,7 +1009,7 @@
   function thesisLab() {
     const n=note();
     n.thesisLab ||= {};
-    return EssayThesisLab.render({record:n.thesisLab,initial:n.thesis,work:work(),ownTitle:n.own});
+    return EssayThesisLab.render({record:n.thesisLab,initial:n.thesis,work:work(),ownTitle:ownTitle(n)});
   }
   function draftReaderContext() {
     const n=note();
@@ -1211,6 +1235,9 @@
       if(readingsById.has(id)){state.reading=id;go('read',true);}
       return;
     }
+    if(action==='use-reading' && topicReading()) {
+      takeLibraryWork(topicReading().work||'own',false,true);go('episode');return;
+    }
     if(action==='library-own'||action.startsWith('library-use-')){
       const id=action==='library-own'?'own':action.slice('library-use-'.length);
       if(id==='own'||catalog.works.some(w=>w.id===id)){takeLibraryWork(id,Boolean(b.closest('[data-topic-work]')));go('episode');}
@@ -1219,8 +1246,8 @@
     if(action==='library-restore'){
       const n=note(),before=n.libraryPrevious;
       if(before?.forWork===n.work){
-        n.work=before.work;n.own=before.own;n.sceneBook=before.sceneBook||'';
-        if(before.shelfChoice)n.shelfChoice=before.shelfChoice;
+        n.work=before.work;n.sceneBook=before.sceneBook||'';n.useReading=before.useReading;
+        if(before.shelfChoice){n.own=before.own;n.shelfChoice=before.shelfChoice;}
         delete n.libraryPrevious;
         go('episode');
       }

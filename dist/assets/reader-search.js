@@ -250,6 +250,9 @@
   });
   const actions = document.getElementById('memory-actions');
   const send = document.getElementById('memory-send');
+  const example = document.getElementById('memory-example');
+  const exampleQuery = document.getElementById('memory-example-query');
+  const practiceLink = document.getElementById('memory-practice-link');
   const consent = document.getElementById('memory-server-consent');
   const serverOrigin = form.dataset.assistantOrigin || '';
   const rows = Array.from(list.children);
@@ -290,6 +293,8 @@
 
   function show(visible) {
     const selected = new Set(visible);
+    if (example) example.hidden = work !== null;
+    if (practiceLink) practiceLink.hidden = work !== null || visible.some(i => rows[i].querySelector('.memory-practice'));
     rows.forEach((row, i) => { row.hidden = !selected.has(i); });
     for (const i of visible) list.appendChild(rows[i]);
   }
@@ -394,7 +399,7 @@
     }
   }
 
-  async function submit(query) {
+  async function submit(query, {localOnly = false} = {}) {
     const q = query.trim();
     if (!q) return;
     if (work !== null && asksForSafeMode(q)) {
@@ -424,8 +429,14 @@
     message('Вы', q);
     const local = message('Читательский помощник', result.text, result.links);
     field.value = '';
-    field.focus();
-    if (!serverOrigin || !consent.checked) {serverInSync = false; return;}
+    if (localOnly && candidates.length) {
+      const title = rows[candidates[0]].querySelector('h2');
+      title.tabIndex = -1;
+      title.focus();
+    } else if (!localOnly) {
+      field.focus();
+    }
+    if (localOnly || !serverOrigin || !consent.checked) {serverInSync = false; return;}
     const client = await serverClient();
     if (token !== revision || !consent.checked) return;
     if (!client?.ask || !serverInSync) {serverInSync = false; return;}
@@ -454,6 +465,10 @@
     }
   }
 
+  exampleQuery?.addEventListener('click', () => {
+    firstMode();
+    submit(exampleQuery.textContent, {localOnly: true});
+  });
   form.addEventListener('submit', event => {event.preventDefault(); submit(field.value);});
   form.addEventListener('reset', event => {event.preventDefault(); firstMode(); field.focus();});
   field.addEventListener('input', () => {
@@ -472,6 +487,14 @@
     if (button.id === 'memory-safe') {firstMode([work]); field.focus();}
     else if (button.dataset.question) submit(button.dataset.question);
   });
+  function startReading(i, firstLine = false) {
+    firstMode([i]);
+    form.hidden = true;
+    mode.textContent = 'Читаем фрагмент вместе';
+    status.textContent = '';
+    window.ReaderWorkshop.open({id: cards[i].id, title: cards[i].title}, firstLine ? 'before' : null);
+  }
+
   rows.forEach((row, i) => {
     const button = row.querySelector('.memory-discuss');
     button.hidden = false;
@@ -479,19 +502,28 @@
     const practice = row.querySelector('.memory-practice');
     if (practice && window.ReaderWorkshop) {
       practice.hidden = false;
-      practice.addEventListener('click', () => {
-        firstMode([i]);
-        form.hidden = true;
-        mode.textContent = 'Читаем фрагмент вместе';
-        status.textContent = '';
-        window.ReaderWorkshop.open({id: cards[i].id, title: cards[i].title});
-      });
+      practice.addEventListener('click', () => startReading(i));
     }
   });
-  document.addEventListener('reader-workshop:exit', () => {firstMode(); field.focus();});
+  document.addEventListener('reader-workshop:exit', () => {
+    firstMode();
+    field.focus();
+    const url = new URL(location.href);
+    if (url.searchParams.has('first')) {
+      url.searchParams.delete('first');
+      try { history.replaceState(history.state, '', url.href); } catch { /* restricted history */ }
+    }
+  });
   consent.addEventListener('change', () => {firstMode(); field.focus();});
   document.getElementById('memory-dialogue').hidden = false;
   document.getElementById('memory-transport').hidden = !serverOrigin;
   form.hidden = false;
   firstMode();
+  // Only an explicit first-line link may open a packet automatically.
+  // A normal search and legacy #work-* card links remain spoiler-free.
+  const first = new URL(location.href).searchParams.get('first');
+  if (first && window.ReaderWorkshop) {
+    const i = cards.findIndex(card => card.id === first);
+    if (i >= 0 && rows[i].querySelector('.memory-practice')) startReading(i, true);
+  }
 })();

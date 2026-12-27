@@ -51,7 +51,10 @@ SOURCE_QUESTIONS = {
 
 def unit_questions(grade, unit):
     literary = unit['practice']
-    if grade == 11:
+    if grade == 5 and unit['id'] == 'unit-09':
+        orthodox = ('В чём проявляется милосердие Дины у ямы? '
+                    'По какой просьбе Жилина видно, что и он тревожится за девочку?')
+    elif grade == 11:
         orthodox = SENIOR_QUESTIONS[unit['id']]
     else:
         orthodox = literary + ' ' + SOURCE_QUESTIONS[unit['quote']][0 if grade <= 4 else 1]

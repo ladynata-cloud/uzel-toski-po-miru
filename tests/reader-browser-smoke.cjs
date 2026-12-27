@@ -319,6 +319,8 @@ async function run() {
   } finally {await blocked.close();}
   networkIsLocal();
   check(report.completed_cases.length === 36, 'All four works and all three modes pass at all three widths');
+  activeCase = 'reading-entry-paths';
+  await require('./reading-entry-paths.cjs')(browser, base, artifactDir);
   report.status = 'pass';
 }
 

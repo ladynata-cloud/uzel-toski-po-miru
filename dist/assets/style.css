@@ -70,3 +70,26 @@
 @media screen and (max-width: 400px) {
   .page-title h1 { font-size: clamp(2rem, 10vw, 2.5rem); }
 }
+
+/* Shared entry points for the catalogue and the review guide. */
+.site-head .brand{flex-shrink:0}
+.site-nav a[href$="/katalog/"]{font-weight:700;color:#843b2d}
+.footer-inner .footer-links{gap:.55rem 1.35rem;max-width:44rem}
+.review-guide{padding-top:1.4rem;overflow-wrap:anywhere}
+.review-guide .page-title{padding-bottom:0}
+.review-guide .page-title h1{font-size:clamp(2.25rem,4.8vw,4rem)}
+.review-guide .button{margin:.35rem 0 .8rem}
+.review-guide a[href^="mailto:"]:not(.button){color:#843b2d;font-weight:700}
+.review-guide h2{font-size:clamp(1.7rem,3vw,2.35rem)}
+@media (max-width:1100px){
+  .site-head .head-inner{flex-wrap:wrap;gap:.5rem;padding-block:.8rem}
+  .site-head .site-nav{width:100%;justify-content:flex-start;gap:.18rem 1.05rem}
+}
+@media (max-width:480px){
+  .site-head .site-nav{gap:.08rem .95rem}
+  .site-head .site-nav a{font-size:.875rem;padding:.38rem 0}
+  .site-head .brand{font-size:1.12rem;gap:.55rem}
+  .site-head .brand br{display:none}
+  .site-head .brand span{white-space:normal}
+  .site-head .brand svg{width:27px;height:27px}
+}
