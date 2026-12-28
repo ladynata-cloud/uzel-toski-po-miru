@@ -20,9 +20,10 @@
     jump: alphabet.querySelector('a[href="#' + section.id + '"]'),
     books: Array.from(section.querySelectorAll('.bi-work'), row => {
       const name = Array.from(row.querySelector('.bi-name').children, el => el.textContent).join(' ');
+      const nameIndex = normalize(name + ' ' + (row.dataset.authorName || ''));
       const links = Array.from(row.querySelectorAll('a[data-kind]'), link => ({
         link, kind: link.dataset.kind, grades: link.dataset.grade.split(' '),
-        index: normalize(name + ' ' + link.textContent)
+        index: nameIndex + ' ' + normalize(link.textContent)
       }));
       return {row, links, title: row.querySelector('.bi-name a')};
     })

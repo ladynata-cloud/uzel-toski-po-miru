@@ -109,7 +109,7 @@ jobs:
           }
           run_group essay-entry-browser essay-workshop-browser essay-book-shelf-browser essay-review-quotes-browser &
           essay_jobs=$!
-          run_group reader-browser-smoke essay-workshop-integration exam-reading-lens-browser essay-quote-demo-browser &
+          run_group reader-browser-smoke book-index-browser essay-workshop-integration exam-reading-lens-browser essay-quote-demo-browser &
           reading_jobs=$!
           failed=0
           wait "$essay_jobs" || failed=1
