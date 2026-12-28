@@ -109,7 +109,7 @@
     if (!matches.length) {
       const text = previousIndices.length && !correction
         ? 'По этой детали уточнить пока не получается. Помните имя, место или вещь из эпизода? Для другой книги можно начать заново.'
-        : 'Такой детали я пока не нашёл в подборке. Вспомните имя героя, место или предмет из эпизода.';
+        : 'В этой подборке совпадений нет. Проверьте полный каталог или вспомните ещё одну деталь.';
       return {indices: correction ? [] : previousIndices, matched: false, text, links: []};
     }
     const found = matches.map(i => cards[i]);
@@ -252,6 +252,9 @@
   const send = document.getElementById('memory-send');
   const example = document.getElementById('memory-example');
   const exampleQuery = document.getElementById('memory-example-query');
+  const catalogue = document.getElementById('memory-catalogue');
+  const catalogueHeader = document.getElementById('memory-catalogue-header');
+  const catalogueBase = catalogue?.href;
   const practiceLink = document.getElementById('memory-practice-link');
   const consent = document.getElementById('memory-server-consent');
   const serverOrigin = form.dataset.assistantOrigin || '';
@@ -277,6 +280,17 @@
   let serverInSync = true;
   let timer;
   let clientLoading;
+
+  function offerCatalogue(query = '') {
+    // Keep the deployment prefix. Only a reader's explicit click opens the catalogue.
+    if (!catalogueBase) return;
+    const url = new URL(catalogueBase);
+    const value = work === null ? query.trim() : '';
+    if (value) url.searchParams.set('q', value);
+    if (catalogueHeader) catalogueHeader.href = url.href;
+    catalogue.href = url.href;
+    catalogue.hidden = !value;
+  }
 
   function serverClient() {
     if (!serverOrigin || !consent.checked) return Promise.resolve(null);
@@ -332,6 +346,7 @@
     window.ReaderWorkshop?.close();
     form.hidden = false;
     work = null;
+    offerCatalogue();
     record = null;
     showLensTask();
     paragraph = -1;
@@ -359,6 +374,7 @@
     const token = revision;
     const card = cards[i];
     work = i;
+    offerCatalogue();
     record = null;
     showLensTask();
     paragraph = -1;
@@ -417,10 +433,12 @@
       result = firstReadingReply(cards, indexes, candidates, q);
       candidates = result.indices;
       show(candidates);
-      status.textContent = candidates.length ? 'Карточек ниже: ' + candidates.length + '.' : 'Совпадений пока нет.';
-      label.textContent = 'Какую деталь вы ещё помните?';
-      send.textContent = 'Уточнить';
-      field.placeholder = 'Например, помню горницу';
+      offerCatalogue(localOnly ? '' : q);
+      status.textContent = result.matched ? 'Карточек ниже: ' + candidates.length + '.' :
+        candidates.length ? 'Ниже остались прежние варианты.' : 'В подборке совпадений нет.';
+      label.textContent = candidates.length ? 'Какую деталь вы ещё помните?' : 'Что вам запомнилось?';
+      send.textContent = candidates.length ? 'Уточнить' : 'Найти';
+      field.placeholder = candidates.length ? 'Например, помню горницу' : 'Например, разбирали горницу';
     } else {
       if (!record) return;
       result = afterReadingReply(record, q, paragraph);
@@ -428,7 +446,7 @@
     }
     message('Вы', q);
     const local = message('Читательский помощник', result.text, result.links);
-    field.value = '';
+    field.value = selected === null && !result.matched ? q : '';
     if (localOnly && candidates.length) {
       const title = rows[candidates[0]].querySelector('h2');
       title.tabIndex = -1;
@@ -473,6 +491,7 @@
   form.addEventListener('reset', event => {event.preventDefault(); firstMode(); field.focus();});
   field.addEventListener('input', () => {
     clearTimeout(timer);
+    offerCatalogue(field.value);
     if (work !== null || candidates.length) return;
     timer = setTimeout(() => {
       const q = field.value.trim();

@@ -19,28 +19,35 @@
     section,
     jump: alphabet.querySelector('a[href="#' + section.id + '"]'),
     books: Array.from(section.querySelectorAll('.bi-work'), row => {
+      const title = row.querySelector('.bi-name a');
+      const titleWords = normalize(title.textContent).split(' ');
       const name = Array.from(row.querySelector('.bi-name').children, el => el.textContent).join(' ');
       const nameIndex = normalize(name + ' ' + (row.dataset.authorName || ''));
       const links = Array.from(row.querySelectorAll('a[data-kind]'), link => ({
         link, kind: link.dataset.kind, grades: link.dataset.grade.split(' '),
         index: nameIndex + ' ' + normalize(link.textContent)
       }));
-      return {row, links, title: row.querySelector('.bi-name a')};
+      return {row, links, title, titleWords};
     })
   }));
 
   function render() {
-    const words = normalize(query.value).split(' ').filter(Boolean);
+    // Relax just the final letter of a long Russian word in titles. Names and
+    // lesson filters keep their literal matching, including both Tolstoys.
+    const words = normalize(query.value).split(' ').filter(Boolean).map(word => ({
+      word, stem: /^([а-я]{5,})[ьаяеиоуыю]$/.exec(word)?.[1]
+    }));
     let count = 0;
     let letters = 0;
     for (const {section, jump, books} of groups) {
       const start = count;
-      for (const {row, links, title} of books) {
+      for (const {row, links, title, titleWords} of books) {
         let matched = false;
         for (const record of links) {
           const show = (!grade.value || record.grades.includes(grade.value))
             && (!kind.value || kind.value === record.kind)
-            && words.every(word => record.index.includes(word));
+            && words.every(({word, stem}) => record.index.includes(word)
+              || (stem && titleWords.some(part => part.startsWith(stem))));
           if (show && !matched) {
             matched = true;
             const path = record.link.getAttribute('href');

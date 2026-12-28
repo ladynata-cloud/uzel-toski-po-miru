@@ -26,7 +26,7 @@ def reader_search_body(cards):
     body = '''<div class="wrap memory-search">
 <div class="breadcrumb"><a href="/">Главная</a><span>/</span><a href="/chtenie/">Что читать</a><span>/</span>Поиск по памяти</div>
 <header class="page-title"><h1>Найти произведение по памяти</h1>
-<p class="lead">Вспомните героя, место или поступок. В карточках можно узнать книгу, сохранив развязку для первого чтения.</p><p>Можно сразу начать с одной фразы и прочитать её с подсказками.</p>
+<p class="lead">Вспомните героя, место или поступок. Поиск по памяти охватывает только подборку для первого чтения. Карточки не раскрывают развязку.</p>
 <nav class="first-links" aria-label="Пошаговое чтение">
 <a href="/poisk-po-pamyati/?first=work-student">Чехов. «Студент»</a>
 <a href="/poisk-po-pamyati/?first=work-shinel">Гоголь. «Шинель»</a>
@@ -34,7 +34,7 @@ def reader_search_body(cards):
 <a href="/poisk-po-pamyati/?first=work-vorona-i-lisitsa">Крылов. «Ворона и Лисица»</a>
 </nav>
 <noscript><p>Для пошагового чтения включите JavaScript. Без него доступны <a href="https://ilibrary.ru/text/979/p.1/index.html">рассказ «Студент»</a> и карточки ниже.</p></noscript>
-<p><a href="/katalog/">Каталог по авторам и названиям</a> · <a href="/praktika-chteniya/">Четыре коротких занятия для самостоятельного чтения и для группы</a></p></header>
+<p><a id="memory-catalogue-header" href="/katalog/">Каталог по авторам и названиям</a> · <a href="/praktika-chteniya/">Четыре коротких занятия для самостоятельного чтения и для группы</a></p></header>
 READING_LENS_PICKER
 <section id="memory-dialogue" hidden aria-label="Разговор с читательским помощником">
 <p id="memory-mode">Поиск без спойлеров</p>
@@ -50,6 +50,7 @@ WORKSHOP_MARKUP
 <input type="search" id="memory-query" maxlength="300" placeholder="Например, разбирали горницу">
 <button id="memory-send" class="button" type="submit">Найти</button>
 <button class="button secondary" type="reset">Начать заново</button></div>
+<a id="memory-catalogue" href="/katalog/" hidden>Искать в полном каталоге с тем же запросом</a>
 <p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
 <div class="memory-actions" id="memory-actions" hidden>
 <p id="memory-lens-task" aria-live="polite"></p>
@@ -74,6 +75,7 @@ WORKSHOP_MARKUP
 .memory-controls{display:flex;flex-wrap:wrap;gap:.5rem}
 .memory-controls input{flex:1 1 16rem;min-width:0;padding:.7rem;font:inherit;border:1px solid var(--muted);border-radius:2px;background:var(--white);color:var(--ink)}
 .memory-search button{cursor:pointer}
+#memory-catalogue{display:inline-block;padding:.6rem 0;color:var(--accent)}
 #memory-example{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:.75rem 0}
 #memory-example-query{white-space:normal;text-align:left;min-height:44px}
 .memory-search [hidden]{display:none!important}

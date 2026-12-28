@@ -25,6 +25,12 @@ const {chromium} = require('playwright');
     assert((await paths()).every(p => p.startsWith(base + '/shkola/5/')));
     await matches('Чехов, Лошадиная фамилия', '/shkola/5/unit-11/');
     assert.equal(await links.count(), 1);
+    await matches('лошадь', '/shkola/5/unit-11/');
+    assert.equal(await links.count(), 1);
+    await matches('фамилию лошади', '/shkola/5/unit-11/');
+    await page.locator('#bi-grade').selectOption('7');
+    assert.equal(await links.count(), 0);
+    await page.locator('#bi-grade').selectOption('5');
     await matches('К. Паустовский «Заячьи лапы»', '/shkola/5/unit-12/');
     await matches('Антон Павлович Чехов Лошадиная фамилия', '/shkola/5/unit-11/');
     assert.equal(await links.count(), 1);
@@ -68,13 +74,59 @@ const {chromium} = require('playwright');
     }
     await page.locator('.bi-letters').getByText('Ч', {exact: true}).click();
     assert.equal(await page.locator(':target h2').textContent(), 'Ч');
+
+    // A miss among first-reading cards must lead to the larger catalogue.
+    const memory = page.locator('#memory-query');
+    const transfer = page.locator('#memory-catalogue');
+    const header = page.locator('#memory-catalogue-header');
+    for (const term of ['лошадь', 'фамилию лошади']) {
+      await page.goto(base + '/poisk-po-pamyati/');
+      assert(await transfer.isHidden());
+      await memory.fill(term);
+      assert.equal(new URL(await transfer.getAttribute('href')).searchParams.get('q'), term);
+      await memory.press('Enter');
+      assert.equal(await memory.inputValue(), term);
+      assert.equal(await page.locator('.memory-card:visible').count(), 0);
+      assert.equal(await header.getAttribute('href'), await transfer.getAttribute('href'));
+      await transfer.click();
+      await q.waitFor({state: 'visible'});
+      assert.equal(await q.inputValue(), term);
+      assert((await paths()).includes(base + '/shkola/5/unit-11/'));
+      if (term === 'лошадь') {
+        assert((await paths()).includes(base + '/chtenie/razbory/slepaya-loshad/'));
+      } else {
+        assert.equal(await links.count(), 1);
+        await page.reload();
+        assert.equal(await q.inputValue(), term);
+        await page.locator('.bi-work:visible .bi-name a').click();
+        await page.waitForURL(base + '/shkola/5/unit-11/');
+      }
+    }
+    await page.goto(base + '/poisk-po-pamyati/');
+    const longQuery = 'Заметка '.repeat(17) + '&grade=7#хвост';
+    await memory.fill(longQuery);
+    await header.click();
+    await q.waitFor({state: 'visible'});
+    assert.equal(await q.inputValue(), longQuery);
+    assert.equal(await page.locator('#bi-grade').inputValue(), '');
+    await page.goto(base + '/poisk-po-pamyati/');
+    await memory.fill('лошадь');
+    await page.locator('#memory-form button[type="reset"]').click();
+    assert(await transfer.isHidden());
+    assert.equal(await header.evaluate(a => a.href), url);
+    await page.locator('#work-student .memory-discuss').click();
+    await memory.fill('Моя реплика об этом рассказе');
+    assert(await transfer.isHidden());
+    assert.equal(await header.evaluate(a => a.href), url);
     assert.deepEqual(errors, []);
     const plain = await browser.newPage({javaScriptEnabled: false});
     await plain.goto(url);
     assert(await plain.locator('.bi-filters').isHidden());
     assert(await plain.locator('a[href$="/shkola/5/unit-11/"]').first().isVisible());
     assert(await plain.locator('.bi-links a[href$="/chtenie/razbory/middle-014/"]').isVisible());
-    console.log('Catalogue: course and reading links, author, theme, ё/е, grade filters, navigation, 6 widths, no JS passed.');
+    await plain.goto(base + '/poisk-po-pamyati/');
+    assert.equal(await plain.locator('#memory-catalogue-header').evaluate(a => a.href), url);
+    console.log('Catalogue: memory search, word forms, courses, authors, themes, ё/е, grade filters, navigation, 6 widths, no JS passed.');
   } finally {
     await browser.close();
   }
