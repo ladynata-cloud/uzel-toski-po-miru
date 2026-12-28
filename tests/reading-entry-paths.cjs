@@ -11,7 +11,7 @@ async function readingPaths(browser, root, output) {
   if (!base.pathname.endsWith('/')) base.pathname += '/';
   assert.ok(['localhost','127.0.0.1','[::1]'].includes(base.hostname));
   if (output) await fs.mkdir(output, {recursive:true});
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 360, 390, 768, 1280]) {
     const errors = [];
     const context = await browser.newContext({viewport: {width, height: 860}, reducedMotion:'reduce'});
     try {
@@ -141,6 +141,33 @@ async function readingPaths(browser, root, output) {
       const href = await by('[data-email-draft]').getAttribute('href');
       assert.equal(new URL(href).protocol, 'mailto:');
       assert.ok(new URL(href).searchParams.get('body').includes(draft));
+      // A saved school answer stays available while a longer response is in progress.
+      await visit('shkola/6/unit-12/');
+      const first = 'Доктор выслушал Мерцалова.';
+      const paragraph = 'После разговора в саду доктор идёт к больной девочке.';
+      await by('#draft').fill(first);
+      await by('[data-save-draft]').click();
+      assert.match(await by('#workshop-note').innerText(), /отдельный черновик/);
+      await by('#revision a[aria-describedby="workshop-note"]').click();
+      assert.ok(page.url().endsWith('/masterskaya/chudesnyy-doktor-pomoshch/'));
+      await by('a[href="#writing"]').click();
+      assert.equal(await by('#draft').inputValue(), '');
+      await by('#draft').fill(paragraph);
+      await checkFit('workshop-writing');
+      const [original] = await Promise.all([
+        context.waitForEvent('page'),
+        by('#writing .school-draft-links a').click(),
+      ]);
+      await original.waitForURL('**/shkola/6/unit-12/#draft');
+      await original.waitForLoadState();
+      assert.equal(await original.locator('#draft').inputValue(), first);
+      await original.close();
+      assert.equal(await by('#draft').inputValue(), paragraph);
+      await by('[data-save-draft]').click();
+      await page.reload();
+      assert.equal(await by('#draft').inputValue(), paragraph);
+      await visit('shkola/6/unit-12/');
+      assert.equal(await by('#draft').inputValue(), first);
       await visit('proverka/');
       assert.ok(await by('#privacy').isVisible());
       await checkFit('review');
@@ -157,6 +184,6 @@ if (require.main === module) (async () => {
   });
   try {
     await readingPaths(browser, process.env.READER_BASE_URL || 'http://127.0.0.1:8074/', process.env.READER_ARTIFACT_DIR);
-    console.log('Reader journey passed at 320, 390, 768 and 1280 px.');
+    console.log('Reader journey passed at 320, 360, 390, 768 and 1280 px.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e); process.exitCode=1;});

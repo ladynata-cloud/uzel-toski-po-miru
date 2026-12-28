@@ -268,12 +268,27 @@ page('/', TITLE, 'Литературная мастерская для 1–11 к
 
 for index,d in enumerate(LESSONS):
     school_topics = [
-        f'<li><a href="{reading_path(n, unit)}">{n} класс · {esc(unit["title"])}</a></li>'
+        (n, unit, reading_path(n, unit))
         for n, grade in GRADES.items()
         for unit in grade['units']
         if unit['lesson'] == d['slug']
     ]
-    school_links = f'<ul>{"".join(school_topics)}</ul>' if school_topics else ''
+    school_links = draft_links = ''
+    if school_topics:
+        topics = ''.join(
+            f'<li><a href="{path}">{n} класс · {esc(unit["title"])}</a></li>'
+            for n, unit, path in school_topics
+        )
+        school_links = f'<ul>{topics}</ul>'
+        # The pupil can look up a saved answer without leaving an unfinished paragraph.
+        answers = ' · '.join(
+            f'<a href="{path}#draft" target="_blank" rel="noopener">{n} класс, тема {unit["id"][5:]}</a>'
+            for n, unit, path in school_topics
+        )
+        draft_links = (
+            '<p class="fine school-draft-links">Сохранили первый ответ в этом браузере? '
+            f'Откройте школьную запись в новой вкладке. {answers}</p>'
+        )
     options=''.join(f'<option value="{i}" data-prompt="{esc(p,quote=True)}">{esc(t)}</option>' for i,(t,p) in enumerate(d['prompts']))
     choices=''.join(f'<label class="choice"><input type="radio" name="answer" value="{i}" data-correct="{str(ok).lower()}" data-explanation="{esc(exp,quote=True)}"><span>{esc(text)}</span></label>' for i,(text,ok,exp) in enumerate(d['choices']))
     checklist=''.join(f'<li><label><input type="checkbox"><span>{esc(c)}</span></label></li>' for c in d['checks'])
@@ -292,7 +307,7 @@ for index,d in enumerate(LESSONS):
 {d.get('village', '')}
 {d.get('reception', '')}
 <section id="tradition"><span class="section-no">04 · Встреча с традицией</span><h2>Христианский вопрос к тексту</h2><details><summary>Открыть сопоставление с традицией</summary>{d['tradition']}{additional_dialogue(d['slug'])}<div class="prompt-box"><h3>Для обсуждения</h3><p>{d['bridge']}</p></div></details></section>
-<section id="writing"><span class="section-no">05 · Напишите</span><h2>Теперь — ваша мысль</h2><p>Выберите задачу и напишите свой ответ. Это учебное упражнение, не официальный экзаменационный вариант.</p><div class="practice" data-lesson="{d['slug']}"><label for="writing-mode">Над чем работаем</label><select id="writing-mode">{options}</select><p class="writing-prompt">{esc(d['prompts'][0][1])}</p>{reading_question}<label for="draft">Ваш черновик</label><textarea id="draft" maxlength="50000" placeholder="Сформулируйте мысль. Найдите ей подтверждение в тексте. Объясните, почему оно убедительно…" spellcheck="true" aria-describedby="draft-note"></textarea><div class="print-draft"></div><div class="draft-bar"><span class="word-count">Слов в черновике: 0</span><button type="button" class="button secondary" data-download disabled>Скачать черновик .txt</button><a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Подготовить письмо учителю</a><button class="button secondary" type="button" data-save-draft disabled>Сохранить в браузере</button><button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённый черновик</button></div><p class="fine" id="draft-note">Проверка бесплатная. Кнопка откроет письмо на ladynata3000@gmail.com. Проверьте текст, приложите скачанный файл, если ответ длинный, и отправьте письмо из своей почты. Сохранённая копия доступна другим пользователям этого браузера. На общем устройстве удалите её и закройте страницу. <a href="/proverka/" target="_blank" rel="noopener">Как отправить работу и сохранить черновик</a>. Счётчик слов ориентировочный.</p><p class="fine draft-status" role="status" aria-live="polite"></p></div>
+<section id="writing"><span class="section-no">05 · Напишите</span><h2>Теперь — ваша мысль</h2><p>Выберите задачу и напишите свой ответ. Это учебное упражнение, не официальный экзаменационный вариант.</p><div class="practice" data-lesson="{d['slug']}"><label for="writing-mode">Над чем работаем</label><select id="writing-mode">{options}</select><p class="writing-prompt">{esc(d['prompts'][0][1])}</p>{reading_question}{draft_links}<label for="draft">Ваш черновик</label><textarea id="draft" maxlength="50000" placeholder="Сформулируйте мысль. Найдите ей подтверждение в тексте. Объясните, почему оно убедительно…" spellcheck="true" aria-describedby="draft-note"></textarea><div class="print-draft"></div><div class="draft-bar"><span class="word-count">Слов в черновике: 0</span><button type="button" class="button secondary" data-download disabled>Скачать черновик .txt</button><a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Подготовить письмо учителю</a><button class="button secondary" type="button" data-save-draft disabled>Сохранить в браузере</button><button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённый черновик</button></div><p class="fine" id="draft-note">Проверка бесплатная. Кнопка откроет письмо на ladynata3000@gmail.com. Проверьте текст, приложите скачанный файл, если ответ длинный, и отправьте письмо из своей почты. Сохранённая копия доступна другим пользователям этого браузера. На общем устройстве удалите её и закройте страницу. <a href="/proverka/" target="_blank" rel="noopener">Как отправить работу и сохранить черновик</a>. Счётчик слов ориентировочный.</p><p class="fine draft-status" role="status" aria-live="polite"></p></div>
 <noscript><p class="noscript">Для скачивания черновика включите JavaScript. Тексты и вопросы доступны без него; письменное задание можно выполнить в тетради.</p></noscript>
 <details><summary>Нужна опора для первого абзаца?</summary><p>{d['hint']}</p></details><details><summary>Самопроверка перед завершением</summary><ul class="checklist">{checklist}</ul><p>Прочитайте ответ вслух. В каком месте читателю может не хватить объяснения? Допишите его одним предложением.</p></details><details><summary>Учителю и родителям</summary><p>{d['teacher']}</p><p>После обсуждения попросите ученика переписать одно неточное предложение. Сравните две версии: стало ли яснее, на каком основании сделан вывод?</p></details></section>
 <section id="sources"><span class="section-no">06 · Источники</span><h2>Вернуться к первоисточникам</h2><ol class="sources">{sources}</ol><p class="fine">Цитаты отделены от учебного комментария. Сопоставления с христианской традицией — интерпретации мастерской, а не утверждения о прямом влиянии одного текста на другой.</p><p class="fine">Как применять навыки на экзамене: <a href="/k-sochineniyu/">шесть маршрутов творческой подготовки</a>.</p></section>
