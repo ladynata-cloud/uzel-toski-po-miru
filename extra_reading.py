@@ -175,6 +175,17 @@ def catalogue(band, data):
     body += '<h2>От списка к собственной работе</h2><ol><li>Выберите посильный объём вместе с учителем или взрослым, если это нужно.</li><li>Зафиксируйте автора, точное название, переводчика и прочитанный объём.</li><li>Сформулируйте вопрос, на который книга позволяет ответить конкретной сценой.</li><li>Напишите тезис, приведите деталь и объясните связь. Отметьте, что остаётся спорным.</li></ol>'
     return body + '<p><a href="/chtenie/iz-uchebnikov/">Карточки по учебникам</a> · <a href="/chtenie/vneklassnoe/#routes">Маршруты для каждого класса</a> · <a href="/shkola/">Подготовленные школьные разборы</a></p>'
 
+# The reader can compare both tellings before revealing the explanation.
+READING_PAUSES = {
+    'senior-059': (
+        3,
+        'Вернитесь к первой встрече с псом. Где сидит рассказчик, пока Легран рисует? '
+        'Представьте, как он встречает пса. Куда в эту минуту могла опуститься рука с пергаментом?',
+        'Сравнить свою догадку с рассказом Леграна',
+    ),
+}
+
+
 def essay_body(x):
     if 'catalogue' in x:
         band = x['catalogue'].rsplit('-', 1)[0]
@@ -201,10 +212,17 @@ def essay_body(x):
     headings = {h['before']: h['title'] for h in x.get('section_headings', [])}
     if not headings:
         body += '<h2>Литературный разбор</h2>'
+    pause = READING_PAUSES.get(x['slug'])
+    if pause and not 0 < pause[0] < len(x['paragraphs']):
+        raise ValueError(f"Missing passage after reading pause for {x['slug']}")
     for i, paragraph in enumerate(x['paragraphs']):
+        if pause and i == pause[0]:
+            body += f'<p class="reading-prompt">{e(pause[1])}</p><details class="reading-pause"><summary>{e(pause[2])}</summary>'
         if i in headings:
             body += f'<h2>{e(headings[i])}</h2>'
         body += f'<p>{e(paragraph)}</p>'
+    if pause:
+        body += '</details>'
     body += textual_basis(x.get('textual_basis', []))
     body += film_companions(x['slug'])
     body += '<section data-reading-lens-only="orthodox" hidden><h2>Встреча с православной мыслью</h2>'
