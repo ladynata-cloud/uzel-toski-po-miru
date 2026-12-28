@@ -56,7 +56,14 @@ def publish_reading_pages(page, lessons, art_library):
                 if url.startswith('http') and 'biblioteka3' not in url:
                     source_items.append(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>')
         sources = f'<ul class="sources">{"".join(source_items)}</ul>' if source_items else ''
-        workshop = f'<p><a class="button secondary" href="/masterskaya/{u["lesson"]}/">Занятие с вопросами и черновиком</a></p>' if lesson else ''
+        workshop = ''
+        if lesson:
+            workshop = (
+                '<p id="workshop-note">В мастерской отдельный черновик. Перед переходом сохраните ответ '
+                'в этом уроке или скопируйте его.</p>'
+                f'<p><a class="button secondary" href="/masterskaya/{u["lesson"]}/" '
+                'aria-describedby="workshop-note">Занятие с вопросами и черновиком</a></p>'
+            )
         if n < 5:
             writing = 'Прочитайте запись вслух или повторите свой ответ. Попросите взрослого пересказать вашу мысль. Что вы хотите уточнить?'
             bridge = '/k-sochineniyu/sobesedovanie/'
