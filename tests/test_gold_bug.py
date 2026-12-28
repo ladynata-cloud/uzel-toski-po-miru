@@ -21,6 +21,23 @@ class GoldBugTests(unittest.TestCase):
         self.assertLess(pairs.index('нарисовал у жука усики'), pairs.index('на другой от тепла'))
         self.assertIn('на другой от тепла камина проступил череп', pairs)
 
+    def test_reader_can_pause_before_the_explanation(self):
+        article = (SITE / 'chtenie/razbory/senior-059/index.html').read_text(encoding='utf-8')
+        before, after = article.split('<details class="reading-pause">')
+        hidden, rest = after.split('</details>', 1)
+        self.assertIn('Вернитесь к первой встрече с псом', before)
+        self.assertNotIn('От тепла камина', before)
+        self.assertIn('От тепла камина', hidden)
+        self.assertIn('При первом чтении пёс', hidden)
+        self.assertIn('Собственный ответ', rest)
+        self.assertNotIn('reading-pause', (SITE / 'chtenie/razbory/senior-060/index.html').read_text(encoding='utf-8'))
+
+    def test_yushka_leaves_the_verdict_to_the_reader(self):
+        article = (SITE / 'masterskaya/yushka-nevidimoe-dobro/index.html').read_text(encoding='utf-8')
+        self.assertLess(article.index('Как горожане называют врача?'), article.index('id="analysis"'))
+        self.assertIn('Найдите в рассказе доводы за и против', article)
+        self.assertIn('Что они уже забыли?', article)
+
     def test_school_and_family_edition_use_same_episode(self):
         base = SITE / 'k-sochineniyu/itogovoe/pomoshchnik'
         with ZipFile(base / 'proverka-gigachat.zip') as archive:
