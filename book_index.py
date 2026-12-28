@@ -298,7 +298,7 @@ def publish_catalogue(page, lessons):
     <p>Забыли название? <a href="/poisk-po-pamyati/">Найдите книгу по герою или событию</a>.</p></header>
     <div class="bi-filters" role="search" aria-label="Искать в каталоге" hidden>
     <label>Название, автор или тема
-    <input type="search" id="bi-query" autocomplete="off" maxlength="120" placeholder="Например, Заячьи лапы"></label>
+    <input type="search" id="bi-query" autocomplete="off" maxlength="300" placeholder="Например, Заячьи лапы"></label>
     <label>Класс<select id="bi-grade"><option value="">Все классы</option>{options}</select></label>
     <label>Материалы<select id="bi-kind"><option value="">Все материалы</option>
     <option value="school">Школьный курс</option><option value="first">Чтение по шагам</option>
@@ -307,6 +307,7 @@ def publish_catalogue(page, lessons):
     <button type="button" id="bi-reset">Сбросить</button>
     </div>
     <details class="bi-info"><summary>Как устроен каталог</summary>
+    <p>Можно ввести часть названия. По слову «лошадь» найдутся и «Лошадиная фамилия», и «О чём плачут лошади». Добавьте фамилию автора, чтобы сузить поиск.</p>
     <p>Выберите «Школьный курс» для своего класса или «Чтение по шагам» для первой пробы.
     Списки книг охватывают целую ступень. В некоторых статьях разбираем одну главу или рассказ из сборника.</p>
     <p>В алфавите буквы Е и Ё стоят вместе. Если у книги несколько ссылок, название ведёт к первой из них.</p></details>
