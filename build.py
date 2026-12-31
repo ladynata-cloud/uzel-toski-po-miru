@@ -31,6 +31,9 @@ from reading_lists import publish_reading_lists
 from extra_reading import publish_extra_reading
 from reader_catalogue import DATA_PATH, SEARCH_PATH, publish_reader_catalogue
 from reading_practice import publish_reading_practice
+from practice_index import publish_practice_index
+from pair_practice import publish_pair_practice
+from retelling import publish_retelling
 from articles import home_articles, load_articles, publish_articles
 from caucasus_reading import home_card as caucasus_home, navigation as caucasus_nav
 from site_config import SITE_URL, deployment_links, write_domain_file
@@ -208,13 +211,15 @@ def page(path, title, description, body, active='', structured=None):
     lens_script = '<script defer src="/assets/reading-lens.js"></script>' if 'data-reading-lens-picker' in body else ''
     home_class = ' class="literary-home"' if path == '/' else ''
     main_focus = ' tabindex="-1"'
-    nav = ''.join(f'<a href="{href}"'+(' aria-current="page"' if key==active else '')+f'>{label}</a>' for key,href,label in [('catalogue','/katalog/','Каталог'),('school','/shkola/','1–11 классы'),('reading','/chtenie/','Что читать'),('workshop','/masterskaya/','Занятия'),('philosophy','/filosofiya/','Философия'),('art','/iskusstvo/','Искусство'),('music','/muzyka/','Музыка'),('exam','/k-sochineniyu/','К экзаменам'),('about','/o-proekte/','О проекте')])
+    if path.startswith('/trenazhery/'):
+        active = 'practice'
+    nav = ''.join(f'<a href="{href}"'+(' aria-current="page"' if key==active else '')+f'>{label}</a>' for key,href,label in [('catalogue','/katalog/','Каталог'),('school','/shkola/','1–11 классы'),('practice','/trenazhery/','Тренажёры'),('reading','/chtenie/','Что читать'),('workshop','/masterskaya/','Занятия'),('philosophy','/filosofiya/','Философия'),('art','/iskusstvo/','Искусство'),('music','/muzyka/','Музыка'),('exam','/k-sochineniyu/','К экзаменам'),('about','/o-proekte/','О проекте')])
     html=f'''<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)}</title>
 <meta name="description" content="{esc(description,quote=True)}"><meta name="theme-color" content="#132b40"><link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{esc(name,quote=True)}"><meta property="og:description" content="{esc(description,quote=True)}"><meta property="og:type" content="{'website' if path=='/' else 'article'}"><meta property="og:url" content="{canonical}"><meta property="og:locale" content="ru_RU">
 {image_tag}{verification_tags}<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css">{page_style}{reader_data}{lens_script}<script defer src="/assets/app.js"></script><script type="application/ld+json">{schema_json}</script></head>
-<body{home_class}><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная">{LOGO}<span>Узел тоски <br>по миру</span></a><nav class="site-nav" aria-label="Главная навигация">{nav}</nav></div></header>
+<body{home_class}><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная">{LOGO}<span>Узел тоски <br>по миру</span></a><button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Меню</button><nav id="site-nav" class="site-nav" aria-label="Главная навигация">{nav}</nav></div></header>
 <main id="main"{main_focus}>{body}</main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/proverka/">Проверка работ и контакты</a><a href="/proverka/#privacy">Конфиденциальность</a><a href="/o-proekte/#authors">Авторы</a><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>'''
     destination=OUT / path.strip('/') / 'index.html' if path!='/' else OUT / 'index.html'
     destination.parent.mkdir(parents=True,exist_ok=True)
@@ -371,6 +376,9 @@ paths.append(publish_review(page))
 paths.append(publish_quote_history(page))
 paths.extend(article_paths)
 paths.extend(publish_reading_pairs(page))
+paths.append(publish_practice_index(page))
+paths.append(publish_pair_practice(page))
+paths.append(publish_retelling(page))
 paths.append(publish_reader_catalogue(page, OUT, LESSONS))
 paths.append(publish_reading_practice(page, OUT))
 write_sitemap(OUT/'sitemap.xml', paths, sitemap_dates(ARTICLES, HISTORY_PATH))

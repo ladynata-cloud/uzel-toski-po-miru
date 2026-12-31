@@ -327,3 +327,13 @@
   .sample-next { display: none; }
   .home-opening .hero-figure.artwork { margin-top: 1rem; }
 }
+
+.home-training { display:flex; align-items:center; flex-wrap:wrap; gap:0 1.25rem; margin:-.75rem 0 .75rem }
+.home-training a { display:inline-flex; gap:.3em; align-items:center; min-height:44px; color:#154b40; font-weight:bold; font-size:1rem }
+@media (max-width:440px) {
+  .home-training { justify-content:space-between; gap:0 .45rem; margin-bottom:.45rem }
+  .home-training a { font-size:.875rem }
+  .home-opening { padding-top:1rem }
+  .home-opening h1 { margin-bottom:.65rem }
+  .home-opening .home-kicker { margin-bottom:.45rem }
+}

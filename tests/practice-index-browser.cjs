@@ -1,0 +1,177 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const pw = require('playwright');
+const base = (process.env.READER_BASE_URL || 'http://127.0.0.1:8074').replace(/\/?$/, '/');
+const hub = base + 'trenazhery/';
+const workshop = base + 'k-sochineniyu/itogovoe/pomoshchnik/';
+const engine = process.env.PRACTICE_ENGINE || 'chromium';
+const topic = 'Может ли благодарность помешать свободному выбору?';
+const thesis = 'Можно быть признательным человеку и всё же отказать ему.';
+const episode = 'Гринёв отказывается служить Пугачёву.';
+const explanation = 'Его благодарность не отменяет присягу.';
+const first = 'В этом поступке видна верность присяге.';
+const final = 'Гринёв обязан Пугачёву жизнью. И всё же он не готов ради него нарушить присягу.';
+const before = 'Мой первый абзац.\nЕщё одна мысль.';
+const entry = name => '[data-entry-situation="'+name+'"]';
+const action = name => '#ew-current [data-act="'+name+'"]';
+
+(async () => {
+  const browser = await pw[engine].launch({executablePath:process.env.PRACTICE_EXECUTABLE});
+  try {
+    const context = await browser.newContext({viewport:{width:320,height:568}, reducedMotion:'reduce'});
+    const page = await context.newPage();
+    const errors = [];
+    const by = s => page.locator(s);
+    const click = s => by(s).click();
+    const step = id => click('#ew-steps [data-act="page-'+id+'"]');
+    const doAct = id => click(action(id));
+    const visit = async url => {
+      const response = await page.goto(url);
+      assert(response.ok() || response.status() === 304, url + ' ' + response.status());
+    };
+    const type = (key,value) => by('#ew-write-'+key).fill(value);
+    const fits = async () => assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), page.url());
+    page.setDefaultTimeout(8000);
+    context.on('request', req => {
+      if (/^https?:/.test(req.url()) && (!req.url().startsWith(base) || req.method()!=='GET')) errors.push(req.url());
+    });
+    page.on('pageerror', err => errors.push(err.message));
+    await visit(base);
+    const short = by('.home-training a').first();
+    assert((await short.boundingBox()).y < 500);
+    await by('.nav-toggle').press('Enter');
+    await by('#site-nav a').first().press('Escape');
+    assert(await by('.nav-toggle').evaluate(el=>el===document.activeElement));
+    await short.click();
+    await by(entry('topic')).waitFor();
+    for (const name of ['topic','empty','paragraph']) {
+      const box = await by(entry(name)).boundingBox();
+      assert(box.y>=0 && box.y+box.height<=568, name + ' is visible on a small phone');
+    }
+    await by('.ew-date a').focus();
+    await page.keyboard.press('Tab');
+    assert(await by(entry('topic')).evaluate(el=>el===document.activeElement));
+    await visit(hub);
+    assert.equal(await by('.training-resume:visible').count(),0);
+    await click('.training a[href$="?start=topic"]');
+    assert.equal(await by('#ew-topic').count(),0);
+    await by('#ew-custom').fill(topic);
+    await by('#ew-custom').press('Enter');
+    await type('thesis',thesis);
+    await doAct('page-episode');
+    await by('#ew-work').selectOption('own');
+    await by('#ew-own').fill('А. С. Пушкин. «Капитанская дочка»');
+    await type('episode',episode);
+    await doAct('page-link');
+    await type('link',explanation);
+    await doAct('finish-argument');
+    await by(action('toggle-scene')).press('Enter');
+    assert(await by('#ew-episode-note').isHidden());
+    for(const text of [thesis,explanation]) assert((await by('.ew-proof').innerText()).includes(text));
+    await doAct('toggle-scene');
+    assert((await by('#ew-episode-note').innerText()).includes(episode));
+    await type('paragraph',first);
+    await doAct('pin-paragraph');
+    await type('paragraph',final);
+    await step('episode');
+    assert(await by('#ew-own').evaluate(el=>el.readOnly));
+    await doAct('new-own-record');
+    assert.equal(await by('#ew-own').inputValue(),'');
+    assert.equal(await by('#ew-write-episode').inputValue(),'');
+    await visit(hub);
+    assert(!(await by('body').innerText()).includes(topic));
+    await click('[data-essay-resume]');
+    assert.equal(await by('#ew-write-paragraph').inputValue(),final);
+    assert((await by('.ew-join').textContent()).includes(first));
+    await step('episode');
+    await doAct('new-own-record');
+    await by('#ew-own').fill('Чехов. «Студент»');
+    await type('episode','Василиса заплакала.');
+    await doAct('page-link');
+    assert.equal(await by('#ew-write-link').inputValue(),'');
+    await step('episode');
+    await by('details').filter({hasText:'Мои другие книги к этой теме'}).locator('summary').first().click();
+    await by(action('choose-own-record')).filter({hasText:'Капитанская дочка'}).click();
+    assert.equal(await by('#ew-write-episode').inputValue(),episode);
+    await step('draft');
+    await type('draft',before);
+    await doAct('finish-argument');
+    await doAct('append-paragraph');
+    const combined=before+'\n\n'+final;
+    assert.equal(await by('#ew-write-draft').inputValue(),combined);
+    await doAct('finish-argument');
+    await doAct('append-paragraph');
+    assert.match(await by('#ew-join-status').innerText(),/уже есть/);
+    const [file] = await Promise.all([page.waitForEvent('download'),doAct('download')]);
+    const text = await fs.readFile(await file.path(),'utf8');
+    for(const item of [topic,first,combined]) assert(text.includes(item));
+    await fits();
+
+    await visit(workshop+'?start=essay');
+    await by('#ew-finished-topic').fill(topic);
+    await type('draft','Первая работа');
+    await visit(workshop+'?start=essay');
+    await doAct('another-essay');
+    assert.equal(await by('#ew-write-draft').inputValue(),'');
+    await by('#ew-finished-topic').fill('Другой вопрос');
+    await type('draft','Вторая работа');
+    await page.reload();
+    await click('#ew-saved-essay summary');
+    await doAct('open-essay');
+    assert.equal(await by('#ew-write-draft').inputValue(),'Первая работа');
+    await visit(workshop+'?start=paragraph');
+    const fragment='Вторая сцена меняет моё впечатление о первой.';
+    assert(!(await by('#ew-current').innerText()).includes(topic));
+    await by('#dr-source').fill(fragment);
+    await click('[data-dr-action="next"]');
+    assert((await by('#ew-title').boundingBox()).y>=0);
+    await visit(hub);
+    await click('[data-essay-resume]');
+    assert.equal(await by('#dr-original').inputValue(),fragment);
+    await visit(hub);
+    await click('.training a[href$="?start=thesis"]');
+    await by('#tl-phrase').fill(thesis);
+    await click('#ew-back-start');
+    await visit(hub);
+    await click('[data-essay-resume]');
+    assert.equal(await by('#tl-phrase').inputValue(),thesis);
+
+    const old=await context.newPage();
+    await old.goto(workshop);
+    await by('#tl-phrase').fill('Изменение в первой вкладке.');
+    await old.locator('#tl-phrase').fill('Вторая вкладка.');
+    assert.match(await old.locator('#ew-save').textContent(), /другой вкладке/);
+    await page.reload();
+    assert.equal(await by('#tl-phrase').inputValue(),'Изменение в первой вкладке.');
+    await old.close();
+
+    await visit(hub);
+    await click('.training a[href$="?mode=oral"]');
+    await click('#rt-speak');
+    await click('#rt-oral');
+    await by('#rt-recall input').first().check();
+    await click('#rt-again');
+    await click('#rt-oral');
+    assert.equal(await by('#rt-recall input:checked').count(),0);
+    await visit(hub);
+    await click('.training .practice-links a[href$="?para=chekhov"]');
+    await by('#pp-left').fill('Иона рассказывает лошадёнке о сыне.');
+    await visit(hub);
+    await click('[data-record="uzel-pair-v1:chekhov"]');
+    assert.match(await by('#pp-left').inputValue(),/Иона/);
+
+    for (const width of [320,390,768,1101,1280]) {
+      await page.setViewportSize({width,height:800});
+      for (const url of [base,hub,hub+'sopostavlenie/',hub+'izlozhenie/',workshop]) {
+        await visit(url);
+        await fits();
+      }
+    }
+    const offlineMenu = await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
+    await offlineMenu.goto(base);
+    assert(await offlineMenu.locator('#site-nav a[href$="/trenazhery/"]').isVisible());
+    assert.deepEqual(errors,[]);
+    console.log(engine+': phone entry, independent writing, draft/paragraph recovery, downloads, conflict, practice links and 5 widths passed.');
+  } finally { await browser.close(); }
+})().catch(error=>{console.error(error); process.exitCode=1;});

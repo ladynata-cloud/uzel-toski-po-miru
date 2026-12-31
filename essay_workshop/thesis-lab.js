@@ -89,8 +89,9 @@ const EssayThesisLab = (() => {
     function draw(focus) {
       root.innerHTML=screen(r);
       save();
-      (root.querySelector(focus||'#ew-title'))?.focus({preventScroll:true});
-      if (!focus) root.scrollIntoView({block:'nearest'});
+      const target=root.querySelector(focus||'#ew-title');
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:focus?'nearest':'start',behavior:'instant'});
     }
     function warn(message,key) {
       root.querySelector('[data-tl-status]').textContent=message;

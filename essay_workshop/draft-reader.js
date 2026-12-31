@@ -137,7 +137,9 @@ const EssayDraftReader = (() => {
     }
     function draw(focus,notice) {
       root.innerHTML=screen(r,ctx);ctx.save();
-      root.querySelector(focus||'#ew-title')?.focus({preventScroll:true});
+      const target=root.querySelector(focus||'#ew-title');
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:focus?'nearest':'start',behavior:'instant'});
       if(notice) status(notice);
     }
     function page(step) {

@@ -48,6 +48,8 @@ def essay_workshop_body(personal=False):
     catalog = load_catalog()
     catalog['drills'] = json.loads(read('drills.json'))
     assets = {
+        'HUB': ('https://usel-toski-po-miru.art' if personal else '') + '/trenazhery/',
+        'GUIDE': ('https://usel-toski-po-miru.art' + ESSAY_WORKSHOP if personal else '') + 'pamyatka-2026-27.pdf',
         'CSS': read('workshop.css') + '\n' + read('rehearsal.css'),
         'CATALOG': script_json(catalog),
         'SYSTEM': script_json(read('assistant/system.ru.md')),
@@ -142,8 +144,16 @@ def route_body(route, track):
     weak = (lens_questions(repair['weak'], repair['weak_orthodox'])
             if 'weak_orthodox' in repair else f"<p>{e(repair['weak'])}</p>")
     prayer_note = '<p class="fine">Слова святителя относятся к молитве. С вниманием к тексту мы сопоставляем их по аналогии; это толкование мастерской.</p>' if route['quote'] == 'vnimanie' else ''
-    workshop_link = (f'<p><a class="button" href="{ESSAY_WORKSHOP}">Открыть тренажёр итогового сочинения</a></p>'
-                     if slug == 'itogovoe' else '')
+    exercises = {
+        'itogovoe': (ESSAY_WORKSHOP, 'Открыть тренажёр итогового сочинения'),
+        'sobesedovanie': ('/trenazhery/izlozhenie/?mode=oral', 'Устно пересказать текст по плану'),
+        'oge-russkiy': ('/trenazhery/izlozhenie/', 'Попробовать сжатое изложение'),
+        'ege-russkiy': ('/trenazhery/', 'Выбрать упражнение по работе с текстом'),
+        'oge-literatura': ('/trenazhery/sopostavlenie/', 'Сопоставить два эпизода'),
+        'ege-literatura': ('/trenazhery/sopostavlenie/', 'Написать сопоставительный абзац'),
+    }
+    href, label = exercises[slug]
+    workshop_link = f'<p><a class="button" href="{href}">{label}</a></p>'
     return f'''<div class="wrap"><div class="breadcrumb"><a href="/k-sochineniyu/">К экзаменам</a><span>/</span>{e(route['stage'])}</div><header class="page-title"><p class="eyebrow">{e(route['stage'])} · 6 занятий и итоговая тренировка</p><h1>{e(route['title'])}</h1><p class="lead">{e(track['summary'])}</p>{lens_picker()}{workshop_link}</header>{nav(slug)}<div class="reading-layout"><nav class="reading-nav" aria-label="В этой ветке"><p class="eyebrow">Подготовка</p><a href="#format">Что требуется</a><a href="#materials">Документы и задания</a><a href="#lessons">Шесть занятий</a><a href="#lens">Как читать в выбранном ракурсе</a><a href="#repair">Как улучшить ответ</a><a href="#worked-case">Развёрнутый пример</a><a href="#practice">Мой черновик</a><a href="#sources">Источники</a></nav><article class="article exam-article">
 <section id="format"><h2>Что предстоит сделать</h2><p>{e(track['format'])}</p><div class="context-note">{e(track['version_note'])}</div><dl class="exam-facts">{facts}</dl><p><strong>Начните с короткой попытки:</strong> {e(track['lessons'][0]['task'])} Сохраните её и сравните со своей работой после шестого занятия.</p></section>
 {route_box(slug)}
@@ -184,7 +194,17 @@ def publish(page, routes):
 
 
 def hub():
-    return '''<div class="wrap"><header class="page-title"><p class="eyebrow">9 и 11 классы · Устная речь и письменная работа</p><h1>К экзаменам —<br>через понимание текста</h1><p class="lead">Научиться отвечать по существу, находить доказательства, говорить понятно и редактировать написанное. Выберите свой экзамен: у каждого свой порядок подготовки.</p></header><div class="catalogue-intro"><p>Не нужно начинать с большого сочинения. Сначала попробуем ответить на один вопрос, потом объясним один эпизод и свяжем два наблюдения. Так постепенно появится целая работа, которую вы умеете написать самостоятельно.</p><div class="context-note"><strong>Требования проверены 9 октября 2026 года.</strong> ОГЭ, ЕГЭ и собеседование — по опубликованным ФИПИ проектам 2027 года. Итоговое сочинение — по материалам 2026/27 учебного года. Статус проекта сохранён; после утверждения инструкции могут уточняться.</div></div>''' + f'<p><a class="button" href="{ESSAY_WORKSHOP}">Начать тренировку итогового сочинения</a></p>' + hub_callout() + cards() + '''<article class="prose"><section><h2>Где нужно писать сочинение?</h2><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Испытание</th><th>Устная или письменная работа</th></tr></thead><tbody>
+    return f'''<div class="wrap"><header class="page-title exam-start">
+<p class="eyebrow">9 и 11 классы · Устная речь и письменная работа</p>
+<h1>Подготовка к экзаменам</h1>
+<nav class="practice-links" aria-label="Начать тренировку">
+<a href="{ESSAY_WORKSHOP}">Итоговое сочинение</a>
+<a href="/trenazhery/izlozhenie/">Сжатое изложение</a>
+<a href="/trenazhery/sopostavlenie/">Сопоставление</a>
+<a href="/trenazhery/">Все тренажёры</a>
+</nav>
+<p class="lead">Для короткой тренировки выберите задание выше. Для систематической подготовки найдите свой экзамен ниже. В каждом разделе шесть занятий и самостоятельная работа.</p></header>
+<details class="exam-sources"><summary>По каким документам составлены занятия</summary><p>Требования проверены 9 октября 2026 года. ОГЭ, ЕГЭ и собеседование — по опубликованным ФИПИ проектам 2027 года. Итоговое сочинение — по материалам 2026/27 учебного года. После утверждения проектов инструкции могут уточняться.</p></details>'''  + hub_callout() + cards() + '''<article class="prose"><section><h2>Где нужно писать сочинение?</h2><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Испытание</th><th>Устная или письменная работа</th></tr></thead><tbody>
 <tr><th>Собеседование</th><td>Устно: чтение, беседа по тексту и самостоятельный монолог.</td></tr><tr><th>ОГЭ по русскому</th><td>Сжатое изложение и одно сочинение из трёх предложенных вариантов. Здесь готовимся к этим двум частям.</td></tr><tr><th>ОГЭ по литературе</th><td>Развёрнутые ответы, сопоставление и сочинение на выбранную литературную тему.</td></tr><tr><th>Итоговое сочинение</th><td>Самостоятельное рассуждение с литературной аргументацией. Это отдельная работа, не задание ЕГЭ.</td></tr><tr><th>ЕГЭ по русскому</th><td>Сочинение по исходному тексту: позиция автора, комментарий, своё обоснованное отношение.</td></tr><tr><th>ЕГЭ по литературе</th><td>Анализ, сопоставительные ответы и большое сочинение на литературную тему.</td></tr></tbody></table></div></section>
 <section><h2>Как мы помогаем пройти этот путь</h2><ol><li><strong>Короткая первая попытка.</strong> Она покажет конкретную трудность: найти мысль, выбрать пример, объяснить связь или связно произнести ответ.</li><li><strong>Шесть занятий.</strong> У каждого — задача, материал, подсказка и понятный признак готовности. Можно остановиться на трудном шаге.</li><li><strong>Разбор и редактура.</strong> Сравниваем слабый и улучшенный ответ, затем проверяем развёрнутый пример. Переписываем собственный неудачный фрагмент.</li><li><strong>Целая работа.</strong> Выполняем итоговую тренировку и проверяем её вместе с учителем. Сохраняем черновик, чтобы видеть своё продвижение.</li></ol><p>За один подход достаточно одного занятия. Когда основные действия станут понятны, переходите к полной официальной демоверсии своей дисциплины. Эта мастерская не обещает автоматического балла и не заменяет тестовую подготовку по русскому языку.</p></section>
 <section id="tradition"><h2>Где здесь православная мысль?</h2><p>Она помогает задавать вопросы о совести, свободе, милосердии и ответственности. Экзаменационное доказательство строится на тексте: что человек сделал, как это показано, почему эпизод подтверждает наш вывод. В изложение нельзя добавлять собственное толкование; в сочинении важно понимать, где говорит автор, а где вы.</p><p><a class="button secondary" href="''' + GUIDE + '''">Как обосновать вывод через православное прочтение</a></p><p>Духовную цитату не требуется вставлять в каждый ответ. Религиозное согласие не является критерием оценки. Уместная, точная и объяснённая мысль ценнее формулы, которой пытаются закрыть любой вопрос.</p></section>

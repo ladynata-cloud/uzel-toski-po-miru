@@ -4,31 +4,38 @@
 <script>{{ESSAY_LENS}}</script>
 <div class="ew" id="essay-workshop" data-essay-assistant-origin="{{ESSAY_ORIGIN}}">
   <header class="ew-head">
-    <div><p class="ew-kicker">Узел тоски по миру <span> / </span> 11 класс</p><h1>Итоговое сочинение</h1>
+    <div><p class="ew-kicker"><a href="{{ESSAY_HUB}}">Тренажёры</a> <span> / </span> 11 класс</p><h1>Итоговое сочинение</h1>
 
     </div>
-    <aside class="ew-date"><strong>2 декабря 2026</strong><span>Основной день · 3 ч 55 мин</span><a href="#ew-exam-guide">Памятка выпускнику</a></aside>
+    <aside class="ew-date"><a href="#ew-exam-guide">Даты и правила</a><span>2026/27 · 3 ч 55 мин</span></aside>
   </header>
-  <div class="ew-mode"><label for="ew-mode">Ракурс вопросов к тексту</label>
+  <div class="ew-mode"><label for="ew-mode">Ракурс вопросов</label>
     <select id="ew-mode" aria-describedby="ew-mode-help"><option value="secular">Общелитературный разбор</option><option value="orthodox">Православный ракурс</option></select>
-    <p id="ew-mode-help" class="ew-small">В обоих ракурсах свой вывод нужно обосновать текстом. Критерии сочинения общие.</p>
+    <p id="ew-mode-help" class="ew-small">В обоих случаях опирайся на текст. Критерии общие.</p>
   </div>
   <noscript>Для работы с черновиком включи JavaScript. <a href="https://fipi.ru/itogovoe-sochinenie">Материалы ФИПИ</a> доступны отдельно.</noscript>
   <div class="ew-layout">
     <aside class="ew-sidenav">
       <h2>Моя работа</h2>
       <nav id="ew-steps" aria-label="Шаги сочинения"></nav>
-      <p id="ew-save" class="ew-save" role="status"></p>
+
     </aside>
     <div class="ew-sheet" id="knizhnaya-polka">
       <button type="button" class="ew-back-start" id="ew-back-start" data-act="entry-navigator" hidden>Выбрать по своей ситуации</button>
+      <div id="ew-storage">
+        <p id="ew-save" class="ew-save" role="status"></p>
+        <div id="ew-backup" hidden>
+          <button type="button" data-act="backup">Скачать личную копию записей (.json)</button>
+          <p class="ew-small">В файле все темы, черновики и вопросы этой мастерской. Открой его в текстовом редакторе. Храни файл у себя.</p>
+        </div>
+      </div>
       <div id="ew-current"></div>
       <div id="ew-practice-screen" hidden>{{ESSAY_WRITING_PRACTICE}}</div>
     </div>
   </div>
   <section class="ew-text-card ew-home-trainer" aria-labelledby="ew-home-title">
           <h2 id="ew-home-title">Домашний тренажёр</h2>
-          <p>Напиши сочинение по шагам или вставь готовое для проверки в бесплатном ГигаЧате. Для занятий без интернета скачай файл и открой его двойным щелчком.</p>
+          <p>Это отдельная тетрадь со своим черновиком. Скачай файл и открой его в браузере. Писать и сверять свои версии можно без интернета. Для проверки в ГигаЧате нужен интернет.</p>
           <div class="ew-entry-return">
             <a href="domashniy-trenazher.html"><strong>Начать занятие</strong></a>
             <a href="domashniy-trenazher.html" download="domashniy-trenazher.html">Скачать для занятий без интернета</a>
@@ -37,7 +44,7 @@
         </section>
   <section class="ew-exam-guide" id="ew-exam-guide" aria-labelledby="ew-guide-title">
     <h2 id="ew-guide-title">Памятка выпускнику на 2026/27 год</h2>
-    <p><a href="https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/pamyatka-2026-27.pdf">Скачать памятку для печати (PDF, 3 страницы)</a></p>
+    <p><a href="{{ESSAY_GUIDE}}">Скачать памятку для печати (PDF, 3 страницы)</a></p>
     <details class="ew-rules"><summary>Что проверяют на итоговом сочинении</summary><div>
       <p>Сначала проверяют объём. При 249 словах и меньше работу дальше не проверяют. При 250 словах переходят к самостоятельности. ФИПИ рекомендует писать от 350 слов. Верхнего предела нет.</p>
       <p>Пиши своими словами. Цитату можно привести дословно или передать косвенно, указав источник в свободной форме. Цитирование может занимать не больше места, чем собственный текст. Выученный чужой абзац тоже считается заимствованием.</p>
@@ -50,7 +57,7 @@
       <p>Достаточно одного подходящего эпизода из опубликованного текста. Подойдут, например, рассказ, мемуары или научно-популярная книга. ФИПИ отдельно допускает пример из Библии или другой священной книги. Объясни, что именно этот эпизод помогает понять в теме. Фильм или случай из жизни могут дополнить литературный пример. Одной пословицы для литературной опоры недостаточно.</p>
       <p><a href="https://doc.fipi.ru/itogovoe-sochinenie/2026/01_Struktura_banka_tem_sochineniy.pdf">Разделы банка</a> · <a href="https://doc.fipi.ru/itogovoe-sochinenie/2026/02_Kommentarii_k_razdelam_banka_tem_sochineniy.pdf">Комментарии к разделам</a> · <a href="https://doc.fipi.ru/itogovoe-sochinenie/2026/03_Obrazec_komplekta_tem.pdf">Официальный образец шести тем</a> · <a href="https://doc.fipi.ru/itogovoe-sochinenie/2026/05_Primery_lit_tem.pdf">Примеры исторических тем</a> · <a href="https://doc.fipi.ru/itogovoe-sochinenie/2026/06_Metodicheskie_rekomendazii_itogovoe_sochinenie.pdf#page=3">Рекомендации выпускнику, с. 3–4</a></p>
     </div></details>
-    <details><summary>Когда приходить, что взять и как заполнить бланки</summary><div>
+    <details><summary>Даты, время и заполнение бланков</summary><div>
       <p>Основной день — 2 декабря 2026 года. Дополнительные даты — 3 февраля и 14 апреля 2027 года. Заявление в свою школу подают как минимум за две недели, к основной дате — до 18 ноября включительно. Адрес и время сбора уточни в школе. Начало в 10:00 по местному времени. На письмо отводится 3 часа 55 минут. Для участников с ОВЗ, детей-инвалидов и инвалидов предусмотрены дополнительные 90 минут.</p>
       <p>Возьми документ, удостоверяющий личность, и чёрную гелевую или капиллярную ручку. В школе выдадут орфографический словарь и черновики. Телефоны, заметки, книги и личные словари в аудитории запрещены. Оставь время перенести работу из черновика: проверяют записи в бланке.</p>
       <p>Впиши номер темы в бланк регистрации и бланк записи. В бланке записи перепиши и название темы. Если бланк двусторонний, при переходе на оборот сделай внизу помету «смотри на обороте». У одностороннего бланка пиши на следующем листе комплекта. Когда место закончится, попроси дополнительный бланк.</p>
