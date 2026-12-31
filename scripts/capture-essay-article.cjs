@@ -115,8 +115,8 @@ async function main() {
   const study = registerPage(await context.newPage());
   await study.goto(workshop, {waitUntil:'load'});
   await study.locator('#ew-situations').waitFor();
-  assert.deepEqual(await study.locator('#ew-situations [data-entry-situation]:visible').evaluateAll(nodes => nodes.map(n => n.dataset.entrySituation)), ['empty','paragraph']);
-  await capture(study, '#ew-situations', '01-start.png', 'Два понятных входа: начать с короткого отрывка или поработать со своим текстом.');
+  assert.deepEqual(await study.locator('#ew-situations [data-entry-situation]:visible').evaluateAll(nodes => nodes.map(n => n.dataset.entrySituation)), ['topic','empty','paragraph']);
+  await capture(study, '#ew-situations', '01-start.png', 'На первом экране можно выбрать свою тему, отрывок или свой абзац.');
 
   await shortExercise(study, false);
   await capture(study, '#ot-temy-do-vyvoda', '02-exercise.png', 'Авторский учебный пример: один вопрос помогает уточнить собственную фразу.');

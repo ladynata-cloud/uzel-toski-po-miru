@@ -1,0 +1,52 @@
+.rt {max-width: 1024px; padding-bottom: 3rem; overflow-wrap: anywhere}
+.rt:not(.rt-ready) .rt-js, .rt [hidden] {display: none !important}
+.rt .breadcrumb {padding: 1.2rem 0}
+.rt h1 {font-size: clamp(2rem, 4.2vw, 3.6rem); margin: 0 0 .5rem}
+.rt h2 {font-size: clamp(1.65rem, 3vw, 2.3rem); margin: 0 0 .6rem}
+.rt h3 {font-size: 1.45rem; margin: 0 0 .75rem}
+.rt p {margin: 0 0 .8rem; line-height: 1.5}
+.rt #rt-intro {color: var(--muted)}
+.rt .rt-toolbar, .rt .rt-actions {display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin: .8rem 0}
+.rt label, .rt .rt-step {display: block; font: bold .9rem/1.4 var(--sans)}
+.rt .rt-step {margin: 1rem 0 .6rem; color: var(--accent); border-top: 1px solid var(--line); padding-top: 1rem}
+.rt select, .rt textarea {width: 100%; display: block; max-width: 100%; min-width: 0; font: 1rem/1.5 var(--sans); color: var(--ink); background: var(--white); padding: .55rem .7rem; border: 1px solid #83949d; border-radius: 2px}
+.rt textarea {margin: .45rem 0 .8rem; resize: vertical}
+.rt select {width: auto; min-height: 44px}
+.rt.rt-ready [data-story] h2 {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+.rt .rt-row {margin-bottom: 1.2rem; padding: 1rem 0 .5rem; border-top: 1px solid var(--line)}
+.rt .rt-source {font: 1.23rem/1.52 var(--serif)}
+.rt .rt-small {font-size: .9rem; color: var(--muted)}
+.rt .rt-files {border-top: 1px solid var(--line); padding-top: 1rem}
+.rt .rt-end {margin-top: 1rem; font-size: .95rem}
+.rt #rt-clear {padding: .5rem; background: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: .18rem; min-height: 44px}
+.rt button:disabled {opacity: .6; cursor: default}
+.rt #rt-plan, .rt #rt-overlap:not(:empty) {background: #e8edee; padding: 1rem; margin: 1rem 0; border-left: 3px solid var(--gold); white-space: pre-wrap}
+.rt #rt-plan ol {margin: 0}
+.rt .rt-checks {margin: 0}
+.rt .rt-checks li::marker, .rt #rt-plan li::marker {color: var(--accent); font-weight: bold}
+.rt details {margin: .35rem 0 1rem; padding: 0; border-top: none}
+.rt summary {min-height: 44px; padding: .6rem 0; line-height: 1.45}
+.rt #rt-first p {white-space: pre-wrap}
+.rt[data-stage="tell"], .rt.rt-speaking[data-stage="check"] {max-width: 760px}
+.rt.rt-speaking #rt-speak, .rt.rt-speaking #rt-speak:hover {background: var(--navy); color: white}
+.rt.rt-speaking #rt-tell {background: transparent; color: var(--navy)}
+@media (min-width: 800px) {
+  .rt.rt-ready .rt-row, .rt[data-stage="check"]:not(.rt-speaking) .rt-work {display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.4rem}
+  .rt[data-stage="check"]:not(.rt-speaking) .rt-work {grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr)}
+}
+@media (max-width: 600px) {
+  .rt {font-size: 1rem}
+  .rt .breadcrumb {padding: .65rem 0}
+  .rt h1 {font-size: 1.9rem; margin-bottom: .3rem}
+  .rt .rt-toolbar, .rt .rt-actions {gap: .4rem}
+  .rt.rt-ready .rt-toolbar label {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+  .rt .rt-source {font-size: 1.13rem}
+  .rt .rt-row, .rt .rt-step {margin-top: .5rem; padding-top: .5rem}
+  .rt p {margin-bottom: .5rem; line-height: 1.4}
+  .rt select, .rt button {width: 100%}
+  .rt .button {line-height: 1.35; padding: .65rem}
+}
+.rt #rt-recall {border:0; border-left:3px solid var(--gold); padding:0 1rem; margin:1.2rem 0; min-width:0}
+.rt #rt-recall legend {font:bold 1rem/1.35 var(--sans); padding:0}
+.rt #rt-recall label {display:flex; align-items:baseline; gap:.5rem; min-height:44px; padding-block:.55rem; font:1rem/1.45 var(--sans); cursor:pointer}
+.rt #rt-recall input {flex:none; width:1.05rem; height:1.05rem; margin:0; accent-color:var(--navy)}

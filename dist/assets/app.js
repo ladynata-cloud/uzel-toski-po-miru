@@ -1,5 +1,18 @@
 (() => {
   'use strict';
+  const toggle = document.querySelector('.nav-toggle');
+  if (toggle) {
+    const header = toggle.closest('.site-head');
+    const expand = open => toggle.setAttribute('aria-expanded', String(open));
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => expand(toggle.getAttribute('aria-expanded') !== 'true'));
+    header.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        expand(false);
+        toggle.focus();
+      }
+    });
+  }
   const countWords = text => (text.trim().match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu) || []).length;
   const practice = document.querySelector('.practice');
   if (!practice) return;

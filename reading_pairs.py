@@ -6,6 +6,7 @@ from site_config import SITE_URL
 
 
 PAIRS_PATH = '/chtenie/sopostavleniya/'
+PAIR_PRACTICE_PATH = '/trenazhery/sopostavlenie/'
 TITLE = 'Как сопоставить два произведения'
 DESCRIPTION = (
     '14 пар для сочинения и разговора о книгах. Сравните «Метель» и «Золотого жука», '
@@ -164,7 +165,7 @@ THEMES = (
             reading('klimanova4a-02', 'А. С. Пушкин. «Сказка о золотом петушке»',
                     'Вспомните обещание Дадона. Что делает царь, когда звездочёт приходит за наградой?'),
             'Оба нарушили слово. Можно ли судить одинаково о мальчике перед наказанием и о царе перед просителем?',
-            'В пансионе взрослые требуют от ребёнка ответа. В другой взрослый человек сам распоряжается чужой судьбой. '
+            'В пансионе взрослые требуют от ребёнка ответа. А царь сам распоряжается чужой судьбой. '
             'Сравните, у кого в каждой сцене есть власть наказывать.',
         ),
     )),
@@ -246,6 +247,7 @@ def _pair_body(pair):
         f'<div class="step-grid">{column(pair.left)}{column(pair.right)}</div>'
         f'<div class="course-outcome"><strong>Сопоставьте</strong><p>{escape(pair.task)}</p></div>'
         f'<details><summary>Если трудно начать</summary><p>{escape(pair.hint)}</p></details>'
+        f'<p><a href="{PAIR_PRACTICE_PATH}?para={pair.anchor}">Написать абзац об этой паре</a></p>'
         '</section>'
     )
 

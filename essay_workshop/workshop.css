@@ -80,3 +80,62 @@
 .ew .ew-comparison-pair .ew-text-card{margin:0;min-width:0}.ew .ew-comparison-pair h4{margin:0 0 .5rem;font-size:1.05rem}
 .ew .ew-comparison-pair .ew-actions{margin-bottom:0}
 @media(max-width:620px){.ew .ew-comparison-pair{grid-template-columns:1fr}.ew .ew-evidence-comparison{padding:.75rem}}
+
+/* Start with the task. The calendar stays one tap away in the guide. */
+.ew .ew-head{padding-bottom:1rem;margin-bottom:.85rem}
+.ew .ew-head h1{margin-bottom:0}
+.ew .ew-date a{font-size:1rem;font-weight:650}
+.ew .ew-entry-links{display:flex;flex-wrap:wrap;gap:0 1.3rem}
+.ew .ew-entry-links button{min-height:44px;padding:0;border:0;color:var(--deep);text-decoration:underline;text-underline-offset:.24em}
+.ew .ew-entry-primary{grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.ew .ew-entry-primary .ew-route{padding:.95rem .85rem}
+.ew .ew-entry-primary .ew-route:first-child{background:var(--deep)}
+.ew .ew-entry-primary .ew-route:first-child :is(b,small){color:white}
+.ew .ew-entry-primary .ew-route:first-child:hover{background:#0a382f}
+.ew .ew-entry-choices .ew-route b{font-size:1.12rem}
+.ew .ew-entry-choices .ew-route small{font-weight:400}
+.ew .ew-sidenav{max-height:calc(100vh - 36px);overflow:auto;scrollbar-width:thin}
+.ew #ew-steps button:nth-child(8){border-top:1px solid var(--rule);margin-top:.75rem;padding-top:.75rem}
+.ew .ew-save:not(:empty){border-top:1px solid var(--rule);margin-top:1.25rem;padding-top:.8rem}
+.ew :is(#ew-title,#ew-custom,#ew-write-thesis){scroll-margin-top:1rem}
+.ew #ew-custom-form{margin-top:.65rem}
+.ew #ew-custom-form .ew-actions{margin:.8rem 0}
+@media(max-width:1000px){
+  .ew .ew-entry-primary{grid-template-columns:minmax(0,1fr)}
+  .ew .ew-entry-primary .ew-route{padding:.55rem .8rem}
+  .ew .ew-entry-primary .ew-route small{margin-top:.15rem}
+}
+@media(max-width:760px){
+  .ew .ew-head{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;padding-bottom:.6rem}
+  .ew .ew-date{border:none;padding:0;margin:0;gap:.25rem 1rem}
+  .ew .ew-date a{font-size:.94rem;min-height:32px;line-height:32px}
+  .ew .ew-kicker{margin-bottom:.2rem}
+  .ew .ew-sidenav{max-height:none;overflow:visible}
+  .ew .ew-head h1{font-size:clamp(1.8rem,7.5vw,2.3rem)}
+  .ew.ew-starting>.ew-sidenav h2{display:block;margin-top:.7rem}
+  .ew .ew-entry-primary{margin:.65rem 0 .35rem;gap:.45rem}
+  .ew.ew-starting>.ew-mode{margin:1rem 0 0}
+  .ew #ew-steps button:nth-child(8){margin-top:0;padding-top:5px;border-top:0}
+  .ew.ew-starting .ew-sheet h2{font-size:1.55rem}
+  .ew .ew-entry-primary .ew-route{padding:.55rem .65rem}
+  .ew .ew-entry-links{gap:0 .9rem;font-size:.93rem}
+}
+
+.ew-proof{margin:.8rem 0;border-inline-start:3px solid var(--deep);background:#f2f5ef;padding:.3rem 1rem;scroll-margin-top:1rem}
+.ew-proof>div{padding-block:.7rem}
+.ew-proof>div+div{border-top:1px solid var(--rule)}
+.ew-proof strong{display:block;font-size:.92rem;color:var(--deep)}
+.ew-proof button{margin-top:.4rem}
+.ew .ew-join{margin-top:1.3rem;padding-block:1.1rem;border-block:1px solid var(--rule)}
+.ew .ew-join h3,.ew .ew-join .ew-small{margin-bottom:.7rem}
+.ew .ew-join h4{margin:.25rem 0}
+.ew #ew-scene-question{margin-top:.55rem}
+.ew .ew-note{white-space:pre-wrap}
+.ew .ew-sheet{display:flex;flex-direction:column}
+.ew .ew-sheet>*{min-width:0}
+.ew #ew-storage{order:1}
+.ew.ew-unsaved #ew-storage{order:0;background:#fff4e7;padding:.75rem;margin-bottom:1rem}
+.ew.ew-unsaved #ew-save{color:#853722;font-weight:650;border:0;margin:0;padding:0 0 .55rem}
+.ew #ew-backup button{margin-bottom:.4rem}
+.ew #ew-paragraph-placed{padding:.6rem .8rem;background:var(--pale);border-left:3px solid var(--deep)}
+.ew #ew-saved-essay:empty{display:none}

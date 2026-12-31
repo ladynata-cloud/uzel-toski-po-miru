@@ -13,8 +13,8 @@ const base = (process.env.READER_BASE_URL || 'http://127.0.0.1:8074').replace(/\
 const workshop = new URL('k-sochineniyu/itogovoe/pomoshchnik/', base).href;
 const release = path.resolve(__dirname, '../dist/k-sochineniyu/itogovoe/pomoshchnik');
 const actions = ['empty', 'topic', 'scene', 'paragraph', 'essay', 'rehearsal', 'quick'];
-const primary = ['empty', 'paragraph'];
-const secondary = ['topic', 'scene', 'essay', 'rehearsal', 'quick'];
+const primary = ['topic', 'empty', 'paragraph'];
+const secondary = ['scene', 'essay', 'rehearsal', 'quick'];
 const targets = {
   empty:'#ew-write-reading', topic:'#ew-custom', scene:'#ew-library-search', paragraph:'#dr-source',
   essay:'#ew-write-draft', rehearsal:'[data-rehearsal-body]', quick:'#wp-response',
@@ -137,9 +137,9 @@ async function routes(page, url) {
   assert.deepEqual(await page.locator('[data-entry-primary] [data-entry-situation]').evaluateAll(nodes =>
     nodes.map(n => n.dataset.entrySituation)), primary);
   assert.deepEqual(await page.locator('[data-entry-primary] b').allTextContents(),
-    ['Начать с короткого отрывка', 'Поработать с моим текстом']);
+    ['Есть своя тема', 'Прочитать отрывок', 'Разобрать свой абзац']);
   const more = page.locator('#ew-situations [data-entry-more]');
-  assert.equal(await more.evaluate(el => el.open), false, 'Only the two main starting choices are expanded initially');
+  assert.equal(await more.evaluate(el => el.open), false, 'Only the three main starting choices are expanded initially');
   assert.deepEqual(await more.locator('[data-entry-situation]').evaluateAll(nodes => nodes.map(n => n.dataset.entrySituation)), secondary);
   assert.deepEqual(await page.locator('#ew-situations [data-entry-situation]:visible').evaluateAll(nodes => nodes.map(n => n.dataset.entrySituation)), primary);
   assert.ok(await page.locator('#ew-situations [data-act="page-themeAtlas"]').isVisible(), 'Topic selection remains directly available');
@@ -179,7 +179,7 @@ async function routes(page, url) {
   const resume = page.locator('#ew-situations .ew-resume button');
   assert.ok(await resume.isVisible());
   assert.ok(await resume.evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('[data-entry-primary]')) & Node.DOCUMENT_POSITION_FOLLOWING)),
-    'Saved work is offered before the two starting cards');
+    'Saved work is offered before the three starting cards');
   await resume.focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('#dr-source').inputValue(), myParagraph, 'Resume reopens the exact saved paragraph');

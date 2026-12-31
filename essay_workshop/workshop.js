@@ -29,11 +29,16 @@
     return {version:1,mode:'secular',page:'start',route:'quick',active:catalog.topics[0].id,custom:[],notes:{},exercises:{},exercise:catalog.drills[0].id,reading:catalog.readings[0].id,readingNotes:{}};
   }
   let state = fresh();
-  let storageOK = true;
+  let persisted;
   try {
-    const data = JSON.parse(localStorage.getItem(storageKey));
-    if (data && data.version === 1 && Array.isArray(data.custom) && data.notes && data.exercises) state = {...state,...data};
-  } catch { storageOK = false; }
+    const raw=localStorage.getItem(storageKey);
+    const data=JSON.parse(raw);
+    if (raw===null) persisted=null;
+    else if (data && data.version===1 && Array.isArray(data.custom) && data.notes && data.exercises) {
+      state={...state,...data};
+      persisted=raw;
+    }
+  } catch { /* Do not write over a record we could not read. */ }
   state.mode = EssayReadingLens.restore(state.mode);
   function changeLens(next, publish) {
     if (!EssayReadingLens.valid(next)) return;
@@ -99,6 +104,7 @@
   function argumentKey(n=note()) {
     if(n.shelfChoice)return 'shelf:'+n.shelfChoice.id;
     if(selectedReading(n))return 'reading:'+n.work;
+    if(n.work==='own')return n.ownBook || 'own';
     return n.work && n.sceneBook===n.work?'topic:'+n.work:n.work;
   }
   function leaveShelf(n) {
@@ -177,8 +183,24 @@
     return note().work==='own'?'readerQuestion:'+(ownTitle()||'').trim().toLowerCase():'readerQuestion';
   }
   function save() {
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); storageOK = true; } catch { storageOK = false; }
-    root.querySelector('#ew-save').textContent = storageOK ? 'Записи сохраняются в этом браузере.' : 'Пока записи только на экране. Скачай их перед закрытием.';
+    const status=root.querySelector('#ew-save');
+    let message;
+    try {
+      if (persisted===undefined) throw new Error('Unreadable record');
+      if (localStorage.getItem(storageKey)!==persisted) {
+        message='Запись в браузере изменилась в другой вкладке. Эти правки только на экране. Скачай их до перезагрузки.';
+      } else {
+        const next=JSON.stringify(state);
+        if (next!==persisted) localStorage.setItem(storageKey,next);
+        persisted=next;
+      }
+    } catch {
+      message='Пока записи только на экране. Скачай их перед закрытием.';
+    }
+    const label=message || 'Записи сохраняются в этом браузере. На общем устройстве их могут увидеть другие.';
+    if (status.textContent!==label) status.textContent=label;
+    root.querySelector('#ew-backup').hidden=!message;
+    root.classList.toggle('ew-unsaved', Boolean(message));
   }
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -197,15 +219,17 @@
   }
   function go(page,fromLibrary=false) {
     if(page==='read')state.readingFromLibrary=fromLibrary;
+    if(page!=='topic' && page!=='start') delete state.enterOwnTopic;
     if (!steps.some(([id])=>id===page)) page = 'start';
     if(location.hash.startsWith('#tema-') && (page!=='library' || state.shelfTopic!==state.active ||
         location.hash!=='#tema-'+state.active.replace(/^public-topic-/,''))){
       try { window.history.replaceState(window.history.state,'',location.href.split('#')[0]); } catch {}
     }
     if (page==='draftReader') state.route='draftReader';
+    else if (state.route==='draftReader' && ['thesis','episode','link'].includes(page)) state.route='quick';
     if (page === 'start' && state.page !== 'start') {
       state.previousPage = state.page;
-      state.resumeFinished = state.active === finishedEssayId;
+      state.resumeFinished = isFinished(state.active) ? state.active : null;
       if (state.resumeFinished && state.beforeFinishedEssay && allTopics().some(t=>t.id===state.beforeFinishedEssay.topic)) {
         state.active = state.beforeFinishedEssay.topic;
         state.route = state.beforeFinishedEssay.route;
@@ -223,15 +247,36 @@
     const title = currentScreen.querySelector('h2');
     title?.focus({preventScroll:true});
     const scrollTarget = page === 'writingPractice' ? root.querySelector('#ew-back-start') : title;
-    (scrollTarget || currentScreen).scrollIntoView({block:'nearest'});
+    (scrollTarget || currentScreen).scrollIntoView({block:'start', behavior:'instant'});
   }
   const finishedEssayId = 'finished-essay';
   const unnamedEssay = 'Моё готовое сочинение';
+  const isFinished = id => id===finishedEssayId || id.startsWith(finishedEssayId+'-');
+  function openEssay(id) {
+    if (!isFinished(state.active)) state.beforeFinishedEssay={topic:state.active,route:state.route};
+    if (!state.custom.some(item=>item.id===id)) {
+      state.custom.push({id, title:unnamedEssay, ownEssayTopic:'', work:'own'});
+    }
+    state.active=state.currentEssay=id;
+    state.route='edit';
+    go('draft');
+    if (note().draft.trim()) panel.querySelector('#ew-saved-essay').focus();
+    else panel.querySelector('#ew-finished-topic').focus();
+  }
+  function essayPicker() {
+    const others=state.custom.filter(t=>isFinished(t.id) && t.id!==state.active);
+    const options=others.map(t=>'<button type="button" data-act="open-essay" data-id="'+h(t.id)+'">'+
+      h(t.ownEssayTopic || state.notes[t.id]?.draft?.trim().slice(0,64) || unnamedEssay)+'</button>');
+    return '<div id="ew-saved-essay" tabindex="-1">'+
+      '<div data-essay-switch'+(note().draft.trim()?'':' hidden')+'><p>Здесь уже есть твой текст. Можно продолжить его или открыть отдельный лист.</p>'+
+        actions(button('continue-essay','Продолжить работу'),button('another-essay','Другое сочинение'))+'</div>'+
+      (options.length?'<details><summary>Другие сочинения в этом браузере</summary>'+actions(...options)+'</details>':'')+'</div>';
+  }
   const entrySituations = [
-    ['empty', 'route-read', 'Начать с короткого отрывка', 'Подойдёт, если текста пока нет или трудно вспомнить книгу. Прочитай и запиши одну свою мысль.'],
-    ['topic', 'entry-topic', 'Есть тема', 'Введи свой вопрос и попробуй ответить одной фразой.'],
+    ['topic', 'entry-topic', 'Есть своя тема', 'Начни с ответа в одну фразу.'],
+    ['empty', 'route-read', 'Прочитать отрывок', 'Найди в тексте важную деталь.'],
     ['scene', 'entry-scene', 'Помню книгу или эпизод', 'Найди знакомую книгу по названию или автору.'],
-    ['paragraph', 'route-draftReader', 'Поработать с моим текстом', 'Вставь абзац или черновик и выбери одну правку.'],
+    ['paragraph', 'route-draftReader', 'Разобрать свой абзац', 'Выбери, что изменить.'],
     ['essay', 'entry-essay', 'Сочинение готово', 'Вставь свой текст и открой самопроверку.'],
     ['rehearsal', 'route-rehearsal', 'Хочу репетицию целиком', 'Открой комплект тем и напиши работу самостоятельно.'],
     ['quick', 'page-writingPractice', 'Начать с одной фразы', 'Выбери короткое упражнение на пять минут.']
@@ -252,8 +297,8 @@
       window.history.pushState(entry, '');
     } catch { /* Some browsers disable history updates for local files. */ }
   }
-  function openSituation(id) {
-    rememberNavigation();
+  function openSituation(id, remember=true) {
+    if (remember) rememberNavigation();
     switch (id) {
       case 'empty': go('read'); break;
       case 'topic': {
@@ -269,41 +314,42 @@
         panel.querySelector('#ew-library-search').focus();
         break;
       case 'paragraph':
+        // A paragraph brought from another trainer has no assigned exam topic.
+        if (!remember || (state.active===catalog.topics[0].id && !state.notes[state.active])) {
+          const id='independent-paragraph';
+          if (!state.custom.some(t=>t.id===id)) state.custom.push({id,title:'Свой текст без заданной темы',work:'own'});
+          state.active=id;
+        }
         go('draftReader');
         panel.querySelector('[data-dr-field="source"]')?.focus();
         break;
       case 'essay':
-        state.beforeFinishedEssay = {topic:state.active, route:state.route};
-        if (!state.custom.some(item=>item.id===finishedEssayId)) {
-          state.custom.push({id:finishedEssayId, title:unnamedEssay, ownEssayTopic:'', work:'own'});
-        }
-        state.active = finishedEssayId;
-        state.route = 'edit';
-        go('draft');
-        sourceField('draft').focus();
+        openEssay(state.currentEssay||finishedEssayId);
         break;
       case 'rehearsal': go('rehearsal'); break;
       case 'quick': go('writingPractice'); break;
     }
   }
+  const downloadBase = root.dataset.essayAssistantOrigin === 'personal'
+    ? 'https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/' : '';
   function start() {
     const previous = steps.find(([id]) => id !== 'start' && id === state.previousPage);
     const resumeAction=previous?.[0]==='library'?(state.shelfTopic===state.active?'topic-books':'library-all'):'page-'+previous?.[0];
     const resume = previous ? '<div class="ew-resume">'+button(state.resumeFinished?'resume-finished':resumeAction, 'Вернуться к занятию «'+previous[1]+'»')+'</div>' : '';
-    const primary = entrySituations.filter(([id]) => id === 'empty' || id === 'paragraph');
-    const other = entrySituations.filter(([id]) => id !== 'empty' && id !== 'paragraph');
+    const primary = entrySituations.filter(([id]) => ['topic','empty','paragraph'].includes(id));
+    const other = entrySituations.filter(item => !primary.includes(item));
     return '<section data-ew-entry id="ew-situations" aria-labelledby="ew-title">'+heading('С чего ты начинаешь?')+resume+
       '<div class="ew-entry-choices ew-entry-primary" data-entry-primary>'+primary.map(entryCard).join('')+'</div>'+
-      '<div class="ew-actions">'+button('page-themeAtlas','Помоги выбрать тему сочинения')+'</div>'+
+      '<div class="ew-entry-links">'+button('page-themeAtlas','Выбрать тему')+button('route-full','Написать по шагам')+'</div>'+
       '<details data-entry-more><summary>Другие способы начать</summary><div class="ew-entry-choices">'+other.map(entryCard).join('')+'</div></details>'+
       (window.EssayGigaNavigator?.panel(state.mode) || '')+
       '<div class="ew-entry-return"><a href="#knizhnaya-polka" data-act="library-all">Все книги</a></div>'+
-      '<h3 class="ew-entry-heading">Другие занятия</h3><div class="ew-entry-tools">'+
-      button('page-shelf','Моя полка сцен')+button('route-quick','Подобрать аргумент к теме')+button('route-full','Написать сочинение по шагам')+
+      '<h3 class="ew-entry-heading">Отдельные упражнения</h3><div class="ew-entry-tools">'+
+      button('page-shelf','Моя полка сцен')+button('route-quick','Подобрать аргумент к теме')+
       button('route-thesisLab','Уточнить свой тезис')+button('route-drills','Потренировать отдельную правку')+button('route-edit','Открыть редактор моей работы')+'</div></section>'+
       fullReviewControls(false)+
-      '<p class="ew-small"><a href="https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/proverka-gigachat.zip">Скачать мастерскую для занятий без интернета (ZIP)</a>. Распакуй архив и открой practice.html.</p>'+
-      '<details><summary>Мне нужна подсказка к одной фразе</summary><p><a href="https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/trenazher-gigachat.zip">Скачать домашнюю версию с диалогом по выделенному фрагменту</a></p></details>';
+      '<details><summary>Скачать мастерскую и подсказки</summary><p class="ew-small"><a href="'+downloadBase+'proverka-gigachat.zip">Скачать мастерскую для занятий без интернета (ZIP)</a>. Распакуй архив и открой practice.html.</p>'+
+      '<details><summary>Мне нужна подсказка к одной фразе</summary><p><a href="'+downloadBase+'trenazher-gigachat.zip">Скачать домашнюю версию с диалогом по выделенному фрагменту</a></p></details></details>';
   }
   function pageAfterTopic() {
     if (state.route==='draftReader') return 'draftReader';
@@ -358,7 +404,18 @@
       '<details><summary>Книги и эпизоды к этой теме'+(routes.length?' · '+routes.length:'')+'</summary><div>'+summary+block+'</div></details>':
       (state.page==='library'?'':'<h3>Книги и эпизоды к этой теме</h3>')+summary+block)+'</section>';
   }
+  function customTopicForm() {
+    return '<form id="ew-custom-form"><label for="ew-custom">Формулировка темы</label>'+
+      '<input id="ew-custom" required maxlength="500" value="'+h(state.ownTopicText)+'">'+
+      actions('<button class="ew-primary">'+(pageAfterTopic()==='thesis'?'Перейти к тезису':'Открыть черновик')+'</button>')+'</form>';
+  }
   function topicScreen() {
+    if (state.enterOwnTopic) {
+      return heading('Твоя тема','Запиши вопрос целиком. На следующем шаге попробуй ответить на него одним предложением.')+
+        customTopicForm()+
+        '<p class="ew-small">Затем выберешь сцену и объяснишь, как она подтверждает твой ответ.</p>'+
+        actions(button('choose-topic','Посмотреть готовые темы'));
+    }
     const groups = [...new Set(catalog.topics.map(t=>t.section))];
     const opts = groups.map(g=>'<optgroup label="'+h(g)+'">'+options(catalog.topics.filter(t=>t.section===g),state.active)+'</optgroup>').join('')+
       (state.custom.length?'<optgroup label="Мои темы">'+options(state.custom,state.active)+'</optgroup>':'');
@@ -379,7 +436,7 @@
       '<label for="ew-topic">Тема сочинения</label><select id="ew-topic">'+opts+'</select><p class="ew-topic">'+h(topic().title)+'</p>'+
       topicBookChoices()+(note().shelfChoice?shelfCurrent():note().work==='own'?ownBookField():'')+
       '<details id="ew-browse-by-book"><summary>Вся полка: найти темы по знакомой книге</summary><div><label for="ew-from-book">Какую книгу ты помнишь?</label><select id="ew-from-book"></select><div id="ew-book-topics"></div></div></details>'+
-      '<details'+(state.enterOwnTopic?' open':'')+'><summary>Ввести свою тему</summary><div><form id="ew-custom-form"><label for="ew-custom">Формулировка темы</label><input id="ew-custom" required maxlength="500" value="'+h(state.ownTopicText)+'">'+actions('<button class="ew-primary">Работать с этой темой</button>')+'</form></div></details>'+
+      '<details><summary>Ввести свою тему</summary><div>'+customTopicForm()+'</div></details>'+
       actions(button('forward-topic',pageAfterTopic()==='thesis'?'Перейти к тезису':'Перейти к моему черновику',true));
   }
   const sectionNames = [
@@ -685,6 +742,8 @@
   }
   function updateEditor(stage, value) {
     const current=note();
+    const placed=panel.querySelector('#ew-paragraph-placed');
+    if (placed) placed.hidden=true;
     if (stage==='draft' && value!==current.draft && current.evidence) {
       for (const mark of Object.values(current.evidence)) mark.stale=true;
     }
@@ -694,6 +753,8 @@
     trackAnswerEdit(stage,oldValue,value);
     if (stage==='draft') {
       note().checks={};
+      const picker=panel.querySelector('[data-essay-switch]');
+      if (picker) picker.hidden=!value.trim();
       if (panel.querySelector('#ew-count')) updateCounter();
     }
   }
@@ -759,12 +820,37 @@
     save(); const log=panel.querySelector('#ew-log');
     log.innerHTML=history(stage); log.lastElementChild?.scrollIntoView({block:'nearest'});
   }
+  // 'own' is the original key, so existing notebooks remain usable.
+  function switchOwnBook(key) {
+    const n=note();
+    if (n.work!=='own' || selectedReading() || n.shelfChoice) return;
+    const a=argument();
+    if (key && !Object.hasOwn(n.args,key)) return;
+    a.bookTitle=n.own;
+    n.ownBook=key || 'own:'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36));
+    n.own=argument().bookTitle || '';
+    render(); save();
+    const input=panel.querySelector('#ew-own');
+    const fold=input.closest('details');
+    if(fold)fold.open=true;
+    input.focus();
+  }
   function ownBookField() {
     if(selectedReading()?.ownTitle){
       return '<div class="ew-field"><label for="ew-own">Текст к теме</label><input id="ew-own" readonly value="'+h(ownTitle())+'"></div>'+
         actions(button('library-own','Взять другое произведение'));
     }
-    return '<div class="ew-field"><label for="ew-own">Название произведения и автор, если он известен</label><input id="ew-own" data-field="own" value="'+h(note().own)+'"><p class="ew-small">Подойдёт и текст, которого нет в подборке. Если сомневаешься в детали, сверь эпизод с опубликованным текстом.</p></div>';
+    const n=note(), a=argument();
+    const locked=n.own.trim() && (a.episode || a.link || a.paragraph || a.firstParagraph);
+    const books=Object.keys(n.args).filter(key=>(key==='own' || key.startsWith('own:')) && key!==argumentKey(n));
+    const choices=books.map(key=>'<button type="button" data-act="choose-own-record" data-key="'+h(key)+'">'+
+      h(n.args[key].bookTitle || n.args[key].episode.slice(0,60) || 'Без названия')+'</button>');
+    return '<div class="ew-field"><label for="ew-own">Название произведения и автор, если он известен</label>'+
+      '<input id="ew-own" data-field="own" value="'+h(n.own)+'"'+(locked?' readonly':'')+'>'+
+      '<p class="ew-small">Для другой книги открой отдельную запись. Тезис и общий черновик останутся на месте.</p>'+
+      '<div id="ew-own-actions"'+(n.own.trim() || a.episode || a.link?'':' hidden')+'>'+
+      actions(button('new-own-record','Добавить другую книгу'),locked?button('rename-own','Исправить название этой книги'):'')+'</div>'+
+      (books.length?'<details><summary>Мои другие книги к этой теме</summary>'+actions(...choices)+'</details>':'')+'</div>';
   }
   function workPicker() {
     const w=work();
@@ -794,17 +880,23 @@
     const readerQuestion='<details'+(question?' open':'')+'><summary>Мой вопрос к эпизоду</summary><div>'+field('readerQuestion','Что в этом эпизоде ты хочешь понять?',question,2)+'</div></details>';
     const previous=stage==='link'?'<div class="ew-text-card"><p><strong>Мой тезис</strong><br>'+h(n.thesis||'Тезис можно дописать на шаге выше.')+'</p><p><strong>Мой эпизод</strong><br>'+h(a.episode||'Можно вернуться к сцене после первой попытки.')+'</p>'+(question?'<p><strong>Мой вопрос к эпизоду</strong><br>'+h(question)+'</p>':'')+'</div>':'';
     const nav={thesis:button('page-episode','Выбрать эпизод',true),episode:button('page-link','Объяснить связь',true),link:state.route==='quick'?button('finish-argument','Собрать мои заметки',true):button('page-draft','Написать черновик',true),draft:button('page-review','Проверить работу',true)}[stage];
-    const topicDisplay=stage==='draft' && state.active===finishedEssayId
-      ? '<div class="ew-field"><label for="ew-finished-topic">Тема моего сочинения</label><input id="ew-finished-topic" maxlength="500" placeholder="Впиши свою формулировку" value="'+h(topic().ownEssayTopic)+'"></div>'
+    const topicDisplay=stage==='draft' && isFinished(state.active)
+      ? essayPicker()+'<div class="ew-field"><label for="ew-finished-topic">Тема моего сочинения</label><input id="ew-finished-topic" maxlength="500" placeholder="Впиши свою формулировку" value="'+h(topic().ownEssayTopic)+'"></div>'
       : '<p class="ew-topic">'+h(topic().title)+'</p>';
-    return heading(copy[0],copy[1],routes[state.route])+topicDisplay+
+    const step = ['thesis','episode','link'].indexOf(stage);
+    const progress = state.route==='quick' && step>=0 ? 'Аргумент · шаг '+(step+1)+' из 3' : routes[state.route];
+    return heading(copy[0],copy[1],progress)+topicDisplay+
       (stage==='episode'?workPicker()+readerQuestion:'')+previous+
       (stage==='draft'?'<details><summary>Книга для подсказок · '+h(selectedTitle())+'</summary><div>'+workPicker()+'</div></details>'+outline()+readerQuestion:'')+
       EssayReadingLens.detail(stage)+field(stage,copy[2],copy[3],stage==='draft'?12:4)+
-      answerControls(stage,copy[3])+(stage==='episode'?shelfControls():stage==='link'?shelfCurrent():'')+
+      (stage==='draft'?'<p id="ew-paragraph-placed" role="status" hidden>Абзац добавлен. Перечитай две соседние фразы на стыке абзацев. Как одна мысль ведёт к другой?</p>':'')+
+      answerControls(stage,copy[3])+(stage==='draft'?'':actions(nav))+
+      (stage==='link' && state.route!=='quick'?actions(button('finish-argument','Проверить довод и написать абзац')):'')+
+      (stage==='draft' && (a.paragraph || a.episode || a.link) ? actions(button('finish-argument','Вернуться к заметкам и абзацу')):'')+
+      (stage==='episode'?shelfControls():stage==='link'?shelfCurrent():'')+
       (stage==='thesis'?topicBookChoices()+actions(button('page-thesisLab','Уточнить свой тезис на примере')):'')+
       (stage==='draft'?'<p class="ew-counter" id="ew-count"></p>'+countOptions()+actions(button('snapshot','Сохранить версию перед правкой'))+'<p id="ew-snapshot-status" class="ew-small" role="status">'+(n.before!==null?'Первая версия сохранена. Сравнение доступно в самопроверке.':'')+'</p>':'')+
-      '<div id="ew-revision"></div>'+actions(nav)+(stage==='draft'?fullReviewControls(true):'')+coach(stage);
+      '<div id="ew-revision"></div>'+(stage==='draft'?actions(nav)+fullReviewControls(true):'')+coach(stage);
   }
   const evidenceTasks = {
     position:{title:'Мой ответ на вопрос темы',criterion:'К1',hint:'Что ты сам отвечаешь на вопрос темы? Сформулируй ответ в одном предложении.'},
@@ -941,19 +1033,101 @@
     const message=missing?'Отмечено «Пока не нашёл».':'Отметка «'+task.title+'» добавлена.';
     status.textContent=message+(next?' Следующий шаг — «'+evidenceTasks[next].title+'».':' Перечитай свои отметки и выбери место для правки.');
   }
+  function proofPractice(n) {
+    const a = argument();
+    const rows = [
+      ['thesis','Мой тезис',n.thesis,'Ответить на вопрос темы'],
+      ['episode',selectedTitle(),a.episode,'Записать эпизод'],
+      ['link','Моё объяснение',a.link,'Объяснить связь с тезисом']
+    ];
+    const ready = rows.every(([, , value]) => value?.trim());
+    const notes = rows.map(([step,label,value,action]) =>
+      '<div id="ew-'+step+'-note" data-proof-note="'+step+'"><strong>'+h(label)+'</strong>'+
+      (value?.trim()?'<p class="ew-note">'+h(value)+'</p>':button('page-'+step,action))+'</div>').join('');
+    const exercise = ready ?
+      '<button type="button" data-act="toggle-scene" aria-expanded="true" aria-controls="ew-episode-note">Скрыть эпизод</button>'+
+      '<p class="ew-small" id="ew-scene-question" role="status">Прочитай свои записи ещё раз без средней части. Что изменится?</p>' :
+      '<p class="ew-small">Можно дописать пропущенное сейчас. Когда будут все три записи, попробуй прочесть довод без сцены.</p>';
+    const first = a.firstParagraph ?
+      '<details><summary>Сравнить с первой версией абзаца</summary>'+
+      '<div class="ew-comparison-pair"><div><h4>Первая версия</h4><p class="ew-note">'+h(a.firstParagraph)+'</p></div>'+
+      '<div><h4>Сейчас</h4><p class="ew-note" data-proof-current>'+h(a.paragraph)+'</p></div></div></details>' :
+      button('pin-paragraph','Запомнить первую версию');
+    const draft = n.draft.trim() ?
+      '<details><summary>Что уже есть в черновике</summary><p class="ew-note">'+h(n.draft)+'</p></details>' : '';
+    return '<p class="ew-topic">'+h(topic().title)+'</p>'+
+      '<div class="ew-proof">'+notes+'</div>'+exercise+
+      '<section class="ew-join" aria-labelledby="ew-join-title">'+
+      '<h3 id="ew-join-title">От заметок к абзацу</h3>'+
+      '<p>Какой поступок или слово из книги убедит того, кто с тобой спорит? Напиши так, чтобы он понял, как ты пришёл к выводу.</p>'+
+      field('paragraph','Мой абзац',a.paragraph,5)+
+      '<p class="ew-small">Прочитай вслух переход от события к мысли. Где читателю придётся додумывать за тебя?</p>'+
+      first+draft+
+      actions(button('append-paragraph',n.draft.trim()?'Добавить абзац в конец черновика':'Начать черновик с абзаца',true))+
+      '<p id="ew-join-status" role="status" class="ew-small"></p></section>';
+  }
+  function handleProof(action) {
+    const a = argument(), n = note();
+    if (action==='toggle-scene') {
+      const scene=panel.querySelector('[data-proof-note="episode"]');
+      const toggle=panel.querySelector('[data-act="toggle-scene"]');
+      scene.hidden=!scene.hidden;
+      toggle.textContent=scene.hidden?'Вернуть эпизод':'Скрыть эпизод';
+      toggle.setAttribute('aria-expanded',String(!scene.hidden));
+      panel.querySelector('#ew-scene-question').textContent=scene.hidden
+        ? 'Что теперь известно о поступке героя? Если ты уже назвал его в объяснении, подумай, что добавляет сама сцена.'
+        : 'Что стало яснее, когда сцена вернулась? Оставь в абзаце только те детали, которые помогают ответить на вопрос темы.';
+      panel.querySelector('.ew-proof').scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
+    const value=(a.paragraph||'').trim();
+    const status=panel.querySelector('#ew-join-status');
+    if (!value) {
+      status.textContent='Сначала запиши свой абзац. К черновику можно перейти и без него.';
+      sourceField('paragraph').focus();
+      return;
+    }
+    if (action==='pin-paragraph') {
+      a.firstParagraph=value;
+      render(); save();
+      panel.querySelector('#ew-join-status').textContent='Первая версия сохранена. Теперь правь абзац и сравнивай варианты.';
+      sourceField('paragraph').focus();
+      return;
+    }
+    if (n.draft.includes(value)) {
+      status.textContent='Такие слова уже есть в черновике. Перейди к полному сочинению, чтобы сверить их.';
+      return;
+    }
+    // Only the student's paragraph is transferred. Preserve the full draft verbatim.
+    const separator=n.draft && !n.draft.endsWith('\n\n') ? (n.draft.endsWith('\n')?'\n':'\n\n') : '';
+    const start=n.draft.length+separator.length;
+    state.lastWriting={page:'draft',active:state.active,route:state.route,reading:state.reading,exercise:state.exercise};
+    updateEditor('draft',n.draft+separator+value);
+    const revision=revisionRecord('draft');
+    if (revision.session) revision.session.stale=true;
+    revision.last=null;
+    go('draft');
+    const editor=sourceField('draft');
+    editor.focus();
+    editor.setSelectionRange(start+value.length,start+value.length);
+    editor.scrollTop=editor.scrollHeight;
+    const placed=panel.querySelector('#ew-paragraph-placed');
+    if (!start) placed.textContent='Абзац добавлен. Какой вопрос он оставляет читателю? Начни с него следующую часть сочинения.';
+    placed.hidden=false;
+  }
   function review() {
     const n=note(), quick=state.reviewKind==='argument';
     if(!quick && !n.draft.trim()){
       return heading('Самопроверка','Напиши или вставь хотя бы один свой абзац. Тогда сможешь найти в нём ответ на тему и литературное доказательство.')+
         '<p class="ew-topic">'+h(topic().title)+'</p>'+actions(button('evidence-start','Открыть мой черновик',true));
     }
-    const text=quick?'Перечитай три записи вместе. Сможет ли читатель по выбранной детали понять, почему ты так ответил на вопрос темы?':'Найди в своём тексте ответ на вопрос темы, пример из книги и объяснение. Если чего-то пока нет, вернись к этому месту и допиши.';
-    const body=quick?'<div class="ew-text-card"><p><strong>Тезис</strong></p><p class="ew-note">'+h(n.thesis||'Тезис пока пуст.')+'</p><p><strong>'+h(selectedTitle())+'</strong></p><p class="ew-note">'+h(argument().episode||'Эпизод пока пуст.')+'</p><p class="ew-note">'+h(argument().link||'Объяснение пока пусто.')+'</p></div>':
+    const text=quick?'Какой частью своего довода ты можешь убедить читателя?':'Найди в своём тексте ответ на вопрос темы, пример из книги и объяснение. Если чего-то пока нет, вернись к этому месту и допиши.';
+    const body=quick?proofPractice(n):
       '<p class="ew-topic">'+h(topic().title)+'</p><p class="ew-small">'+h(counter(n.draft))+'</p>'+evidenceScreen(n)+
       checklist.map(([key,title,detail])=>'<label class="ew-check"><input type="checkbox" data-check="'+key+'"'+(n.checks[key]?' checked':'')+'><span><strong>'+h(title)+'</strong> · '+h(detail)+'</span></label>').join('')+
       (n.before!==null?'<details><summary>Сравнить версии</summary><div><p><strong>До правки</strong></p><p class="ew-note">'+h(n.before)+'</p><p><strong>После правки</strong></p><p class="ew-note">'+h(n.draft)+'</p></div></details>':'');
     return heading(quick?'Мой литературный аргумент':'Самопроверка',text)+body+
-      actions(button('page-draft',quick?'Перейти к полному сочинению':'Вернуться к правке',true),button(quick?'page-paragraphTrial':'page-draftReader',quick?'Попробовать абзац на новую тему':'Разметить мой черновик'),button('download','Скачать мою работу (.txt)'))+
+      actions(button('page-draft',quick?'Перейти к полному сочинению':'Вернуться к правке',!quick),button(quick?'page-paragraphTrial':'page-draftReader',quick?'Попробовать абзац на новую тему':'Разметить мой черновик'),button('download','Скачать мою работу (.txt)'))+
       EssayReadingLens.detail('review')+(quick?'':fullReviewControls(true))+externalPacket();
   }
   function counter(value) {
@@ -1017,10 +1191,27 @@
     return {record:n.draftReader,topicId:topic().id,topicTitle:topic().title,draft:n.draft,mode:state.mode,
       getDraft:()=>n.draft,applyDraft:text=>updateEditor('draft',text),save,go};
   }
+  // Keep the tab order in sync with the narrow layout. A pupil should not
+  // have to tab through the whole list of steps before reaching the task.
+  const narrow=window.matchMedia('(max-width:760px)');
+  const layout=root.querySelector('.ew-layout'), sheet=panel.parentElement;
+  const perspective=mode.parentElement, sidebar=menu.parentElement;
+  function orderControls() {
+    if (narrow.matches && state.page==='start') {
+      if (perspective.previousElementSibling!==layout) layout.after(perspective,sidebar);
+    } else {
+      if (perspective.nextElementSibling!==layout) layout.before(perspective);
+      if (narrow.matches && sheet.nextElementSibling!==sidebar) sheet.after(sidebar);
+      if (!narrow.matches && sheet.previousElementSibling!==sidebar) sheet.before(sidebar);
+    }
+  }
+  narrow.addEventListener('change',orderControls);
   function render() {
     EssayRehearsal.unmount();
     closeOnlineReview();
     if (!steps.some(([id])=>id===state.page)) state.page='start';
+    root.classList.toggle('ew-starting', state.page==='start');
+    orderControls();
     menu.innerHTML=steps.map(([id,title],i)=>'<button type="button" data-act="page-'+id+'"'+(state.page===id?' aria-current="step"':'')+'><span aria-hidden="true">'+(i>0&&i<7?i+' ·':'')+'</span>'+(id==='library' && state.notes[state.active]?'Книги к моей теме':title)+'</button>').join('');
     mode.value=state.mode==='orthodox'?'orthodox':'secular';
     if (state.page==='writingPractice') window.dispatchEvent(new CustomEvent('essay-practice-lens'));
@@ -1062,6 +1253,10 @@
     const n=note();
     const text=[topic().title,'Тип подсказки к тексту: '+lensLabel(),'Произведение: '+selectedTitle(),'Тезис\n'+n.thesis,'Эпизод\n'+argument().episode,'Объяснение\n'+argument().link,'Сочинение\n'+n.draft];
     const question=argument()[readerQuestionKey()];
+    if (!withPrompt && argument().paragraph?.trim()) {
+      if (argument().firstParagraph) text.push('Первая версия абзаца\n'+argument().firstParagraph);
+      text.push('Мой абзац\n'+argument().paragraph);
+    }
     if (!withPrompt && question) text.push('Мой вопрос к эпизоду\n'+question);
     if(includeBefore && n.before) text.push('До правки\n'+n.before);
     if(withPrompt) text.unshift(instruction,'Далее — сам черновик ученика. Начни с одного полезного вопроса к этой работе.');
@@ -1082,15 +1277,32 @@
       status.textContent='Первая версия включена в этот файл. Для следующего скачивания её можно выбрать снова.';
     }
   }
+  // Capture the route before nested writing exercises call save(). Only the
+  // route goes in this bookmark; the text stays in its own exercise record.
+  panel.addEventListener('input',event=>{
+    const input=event.target;
+    if (!input.matches('[data-field], [data-dr-field], [data-tl], [data-pt], #ew-finished-topic, #ew-custom')) return;
+    const saved=state.lastWriting={page:state.page, active:state.active, route:state.route, reading:state.reading,
+      fromLibrary:state.readingFromLibrary, exercise:state.exercise, reviewKind:state.reviewKind};
+    if (['episode','link','paragraph','own','readerQuestion'].includes(input.dataset.field)) {
+      const n=note();
+      saved.book={work:n.work, own:input.id==='ew-own'?input.value:n.own, ownBook:n.ownBook,
+        sceneBook:n.sceneBook, shelfChoice:n.shelfChoice, useReading:n.useReading};
+    }
+  },true);
   root.addEventListener('input',event=>{
     const el=event.target,key=el.dataset.field;
-    if (el.id==='ew-finished-topic' && state.active===finishedEssayId) {
+    if (el.id==='ew-finished-topic' && isFinished(state.active)) {
       const selected=topic();
       selected.ownEssayTopic=el.value;
       selected.title=el.value.trim() || unnamedEssay;
       save();return;
     }
-    if (el.id==='ew-custom') {state.ownTopicText=el.value;save();return;}
+    if (el.id==='ew-custom') {
+      state.ownTopicText=el.value;
+      el.setCustomValidity(el.value && !el.value.trim()?'Впиши вопрос темы.':'');
+      save();return;
+    }
     if(el.id==='ew-library-search'){libraryView.query=el.value;libraryView.limit=12;updateLibrary();return;}
     if(el.hasAttribute('data-shelf-source')){argument().source=el.value;save();return;}
     if (el.id==='ew-revision-text') {
@@ -1099,7 +1311,12 @@
       return;
     }
     if(!key) return;
-    if(key==='reading') {
+    if(key==='paragraph') {
+      argument().paragraph=el.value;
+      const preview=panel.querySelector('[data-proof-current]');
+      if (preview) preview.textContent=el.value;
+      panel.querySelector('#ew-join-status').textContent='';
+    } else if(key==='reading') {
       trackAnswerEdit('reading',state.readingNotes[state.reading]||'',el.value);
       state.readingNotes[state.reading]=el.value;
     } else if(key==='exercise') {
@@ -1118,6 +1335,7 @@
     } else {
       note()[key]=el.value;
       if (key==='own'){
+        panel.querySelector('#ew-own-actions').hidden=!(el.value.trim() || argument().episode || argument().link);
         if(sourceField(state.page)) refreshAnswer(state.page,sourceField(state.page).value);
         const question=sourceField('readerQuestion');
         if (question) question.value=argument()[readerQuestionKey()]||'';
@@ -1173,9 +1391,11 @@
     }
     if(event.target.id==='ew-custom-form'){
       const title=panel.querySelector('#ew-custom').value.trim(); if(!title)return;
-      let t=allTopics().find(x=>x.title===title);
+      let t=allTopics().find(x=>!isFinished(x.id) && x.title===title);
       if(!t){t={id:'custom-'+Date.now().toString(36),title,work:'own'};state.custom.push(t);}
-      state.active=t.id;delete state.ownTopicText;delete state.enterOwnTopic;go(pageAfterTopic());return;
+      state.active=t.id;delete state.ownTopicText;delete state.enterOwnTopic;
+      state.lastWriting={page:pageAfterTopic(),active:t.id,route:state.route,reading:state.reading,exercise:state.exercise};
+      go(pageAfterTopic());return;
     }
     if(event.target.id==='ew-chat'){
       const input=panel.querySelector('#ew-message'), message=input.value.trim(); if(!message)return;
@@ -1192,14 +1412,40 @@
     }
     const action=b.dataset.act;
     if (b.dataset.entrySituation) {openSituation(b.dataset.entrySituation);return;}
-    if (action==='resume-finished' && state.custom.some(t=>t.id===finishedEssayId)) {
-      rememberNavigation();state.active=finishedEssayId;state.route='edit';go(state.previousPage);return;
+    if (action==='new-own-record' || action==='choose-own-record') {switchOwnBook(b.dataset.key);return;}
+    if (action==='rename-own') {
+      const input=panel.querySelector('#ew-own');
+      input.readOnly=false;
+      input.focus();
+      b.hidden=true;
+      return;
     }
+    if (action==='resume-finished') {
+      const id=typeof state.resumeFinished==='string'?state.resumeFinished:finishedEssayId;
+      if (state.custom.some(t=>t.id===id)) {
+        rememberNavigation();state.active=id;state.route='edit';go(state.previousPage);
+      }
+      return;
+    }
+    if (action==='continue-essay'){sourceField('draft').focus();return;}
+    if (action==='another-essay'){openEssay(finishedEssayId+'-'+Date.now().toString(36));return;}
+    if (action==='open-essay'){openEssay(b.dataset.id);return;}
+    if (action==='backup') {
+      // A local recovery file only. Do not pass it to a checker or chat.
+      const file=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(file);
+      link.download='moi-zapisi-sochinenie.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+      return;
+    }
+    if (action==='choose-topic'){delete state.enterOwnTopic;go('topic');return;}
     if (action==='entry-navigator') {rememberNavigation();go('start');return;}
     if(action==='open-full-review'||action==='export-review-draft'){
       const n=note(), target='proverka-sochineniya.html';
       const selected=work();
-      const data={topic:state.active===finishedEssayId?(topic().ownEssayTopic||'').trim():topic().title,essay:n.draft,mode:state.mode};
+      const data={topic:isFinished(state.active)?(topic().ownEssayTopic||'').trim():topic().title,essay:n.draft,mode:state.mode};
       if(n.draftHeading && n.draftHeading===EssayCoach.firstDraftLine(n.draft)) data.draftHeading=n.draftHeading;
       if(selected)data.cardIds=[selected.card||selected.id];
       if(action==='export-review-draft'){
@@ -1323,6 +1569,7 @@
     if(action.startsWith('route-')){
       const route=action.slice(6);
       if(route==='drills'||route==='read'||route==='rehearsal'||route==='thesisLab'||route==='draftReader'||route==='themeAtlas'){go(route);return;}
+      delete state.enterOwnTopic;
       state.route=route;go('topic');return;
     }
     if(action.startsWith('hint-')){
@@ -1330,6 +1577,7 @@
       addTurn(stage,reasons[reason],{assistant:EssayCoach.advise({...context(stage),reason})});return;
     }
     if(action==='forward-topic'){go(pageAfterTopic());return;}
+    if(['toggle-scene','pin-paragraph','append-paragraph'].includes(action)){handleProof(action);return;}
     if(action==='finish-argument'){state.reviewKind='argument';go('review');return;}
     if(action==='download'||action==='download-prompt'){exportText(action==='download-prompt');return;}
     if(action==='snapshot'){
@@ -1383,5 +1631,36 @@
     go(page,Boolean(state.readingFromLibrary));
   });
   window.addEventListener('hashchange',openLinkedExercise);
-  if (!openLinkedExercise()) {render();save();}
+  function openPracticeLink() {
+    const url=new URL(location.href);
+    const id=url.searchParams.get('start');
+    if (!['thesis','resume'].includes(id) && !entrySituations.some(row=>row[0]===id)) return false;
+    // A reload should restore the current step, not repeat the initial shortcut.
+    url.searchParams.delete('start');
+    window.history.replaceState(window.history.state, '', url);
+    if (id==='resume') {
+      const saved=state.lastWriting;
+      if (!saved || !allTopics().some(t=>t.id===saved.active)) return false;
+      state.active=saved.active;
+      state.route=saved.route;
+      state.reading=saved.reading;
+      state.exercise=saved.exercise;
+      state.reviewKind=saved.reviewKind;
+      if (saved.book) {
+        const n=note(), book=saved.book;
+        if (n.work==='own' && !n.shelfChoice && !selectedReading(n)) argument().bookTitle=n.own;
+        n.work=book.work;
+        n.own=book.own;
+        n.ownBook=book.ownBook;
+        n.sceneBook=book.sceneBook;
+        n.shelfChoice=book.shelfChoice;
+        n.useReading=book.useReading;
+      }
+      state.enterOwnTopic=saved.page==='topic' && Boolean(state.ownTopicText);
+      go(saved.page,saved.fromLibrary);
+    } else if (id==='thesis') go('thesisLab');
+    else openSituation(id,false);
+    return true;
+  }
+  if (!openPracticeLink() && !openLinkedExercise()) {render();save();}
 })();
