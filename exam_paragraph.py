@@ -82,7 +82,7 @@ def compose(slug):
     <div class="cp-tools"><button type="button" class="button secondary" data-keep>Сохранить здесь</button>
     <button type="button" class="button secondary" data-restore>Открыть сохранённое</button>
     <button type="button" class="button secondary" data-erase>Удалить запись</button></div>
-    <h3>Чистый лист для учителя</h3><p>В лист войдут вопрос, ваша редакция, число слов и отмеченные пункты. Ничего не отправляется автоматически.</p>
+    <h3>Чистый лист для учителя</h3><p>В лист войдут вопрос, ваша редакция, число слов и отмеченные пункты. Перед передачей проверьте текст и уберите личные сведения. <a href="/proverka/#teachers" target="_blank" rel="noopener noreferrer">Как обсудить работу</a>.</p>
     <div class="cp-tools"><button type="button" class="button" data-copy>Копировать</button>
     <button type="button" class="button secondary" data-txt>Скачать TXT</button>
     <button type="button" class="button secondary" data-paper>Печать</button></div>

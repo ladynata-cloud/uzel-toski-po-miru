@@ -22,7 +22,7 @@ function storage(entries = []) {
     setItem(k, v) { if (this.failWrite) throw new Error('Quota'); values.set(k, v); },
     removeItem(k) { if (this.failRemove) throw new Error('Blocked'); values.delete(k); }};
 }
-function open(store) {
+function open(store, bridge) {
   const fields = Object.fromEntries(['textarea', 'select', '.writing-prompt', '.draft-status', '[data-download]',
     '[data-save-draft]', '[data-delete-draft]', '[data-draft-source]', '.word-count', '.print-draft'].map(k => [k, new Element()]));
   const select = fields.select;
@@ -38,6 +38,14 @@ function open(store) {
   const context = {window, localStorage: store, document: {
     querySelector: selector => selector === '.practice' ? practice : selector === 'h1' ? {textContent: 'Занятие'} : null,
   }};
+  if (bridge) {
+    context.AbortController = AbortController;
+    context.Event = Event;
+    fields.textarea.dispatchEvent = e => fields.textarea.fire(e.type);
+    context.document.modelContext = {registerTool: tool => bridge[tool.name] = tool};
+    window.confirm = message => bridge.ask(message);
+    bridge.close = () => window.fire('pagehide');
+  }
   vm.runInNewContext(source, context);
   return {fields, area: fields.textarea, select, status: fields['.draft-status'],
     save: fields['[data-save-draft]'], forget: fields['[data-delete-draft]'], taskSource: fields['[data-draft-source]'],
@@ -127,4 +135,29 @@ test('unreadable or malformed storage does not prevent writing or an explicit re
     assert.equal(store.values.has(key), false);
     assert.equal(ui.forget.disabled, true);
   }
+});
+
+test('browser assistant must obtain a separate decision for every read and write', () => {
+  const decisions = [false,true,false,false,true];
+  const bridge = {ask(message) { assert.match(message,/помощник/);return decisions.shift(); }};
+  const ui = open(storage(),bridge);
+  ui.type('Моя фраза');
+  ui.taskSource.value='https://school.example/private';
+  const read=()=>bridge.read_lesson_draft.execute({});
+  const write=()=>bridge.replace_lesson_draft.execute({text:'Вариант'});
+  assert.equal(JSON.stringify(read()),'{"shared":false}');
+  const allowed=read();
+  assert.equal(allowed.draft,'Моя фраза');
+  assert.equal(allowed.prompt,'Первый вопрос');
+  assert.ok(!JSON.stringify(allowed).includes('school.example'));
+  assert.equal(read().shared,false);
+  assert.equal(write().updated,false);
+  assert.equal(ui.area.value,'Моя фраза');
+  assert.equal(write().updated,true);
+  assert.equal(ui.area.value,'Вариант');
+  assert.equal(decisions.length,0);
+  bridge.close();
+  bridge.ask=()=>assert.fail('stale assistant command');
+  assert.equal(read().shared,false);
+  assert.equal(write().updated,false);
 });

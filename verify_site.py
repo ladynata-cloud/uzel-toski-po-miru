@@ -24,6 +24,8 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.ids = []
+        self.referrers = []
+        self.review_guides = []
         self.links = []
         self.assets = []
         self.images = []
@@ -48,6 +50,10 @@ class Page(HTMLParser):
         self.time_datetime = None
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == 'meta' and a.get('name') == 'referrer':
+            self.referrers.append(a.get('content'))
+        if tag == 'a' and 'data-review-guide' in a:
+            self.review_guides.append(a.get('href'))
         if tag == 'title' or (tag == 'script' and a.get('type') == 'application/ld+json'):
             self.head_text = []
         if tag == 'meta' and a.get('property') == 'og:image':
@@ -296,7 +302,11 @@ def verify():
     for file in OUT.rglob('index.html'):
         route = '/' + str(file.relative_to(OUT).parent).replace('\\', '/') + '/'
         if route == '/./': route = '/'
-        p = Page(); p.feed(file.read_text()); pages[route] = p
+        html = file.read_text()
+        for stale in ('откроет письмо в вашей почте', 'открыть письмо в мастерскую', 'для отправки на проверку', 'data-email-draft', 'пришлите свой текст'):
+            if stale in html.lower():
+                errors.append((route, 'obsolete review instructions', stale))
+        p = Page(); p.feed(html); pages[route] = p
         if p.canonicals != [SITE_URL + route]: errors.append((route, 'canonical mismatch', p.canonicals))
         if p.og_urls != [SITE_URL + route]: errors.append((route, 'og:url mismatch', p.og_urls))
         if len(p.titles) != 1 or not p.titles[0].strip():
@@ -414,7 +424,8 @@ def verify():
         assert {'practice', 'worked-case', 'sources', 'lens', 'repair'} <= set(exam_page.ids)
         assert track['sources'] and track['final_practice']['checks']
     reader_data = verify_reader_data(pages, check_target, catalogue, DATA)
-    report = dict(discovery=discovery, reader_data=reader_data, checked_on=datetime.now(ZoneInfo('Asia/Novosibirsk')).date().isoformat(), site_url=SITE_URL+'/', base_path=BASE_PATH,
+    from verify_reader_privacy import verify_privacy
+    report = dict(privacy=verify_privacy(pages, errors), discovery=discovery, reader_data=reader_data, checked_on=datetime.now(ZoneInfo('Asia/Novosibirsk')).date().isoformat(), site_url=SITE_URL+'/', base_path=BASE_PATH,
                   pages=len(pages), internal_links_and_assets=internal,
                   supplementary_articles=len(ESSAYS)+len(CATALOGUE_ESSAYS)+len(INDEPENDENT_ESSAYS),
                   catalogue_positions_with_scoped_analysis=len(complete),

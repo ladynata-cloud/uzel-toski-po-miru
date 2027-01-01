@@ -6,7 +6,8 @@ def lens_picker():
     return ('<label class="reading-lens-picker">Ракурс занятия '
             '<select data-reading-lens-picker>'
             '<option value="secular">Общелитературный</option>'
-            '<option value="orthodox">Православный</option></select></label>')
+            '<option value="orthodox">Православный</option></select></label>'
+            '<p class="lens-choice-note">Ракурс выбираете вы. Для любого задания достаточно общелитературного прочтения. <a href="/proverka/#teachers">Об оценивании</a></p>')
 
 
 def lens_questions(literary, orthodox):

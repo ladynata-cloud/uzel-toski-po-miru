@@ -530,7 +530,7 @@
     return intro+'<label for="ew-reading">Выбрать произведение</label><select id="ew-reading">'+options(catalog.works.filter(w=>readingsById.has(w.id)),r.id)+'</select>'+
       '<div class="ew-text-card" data-reading-kind="'+(quote?'excerpt':'scene')+'"><p class="ew-small">'+(quote?'Контекст сцены':'Эпизод · пересказ мастерской')+'</p><p>'+h(r.context)+'</p>'+
       (quote?'<p class="ew-small">Цитата из произведения</p><p class="ew-topic" data-reading-quote>«'+h(quote)+'»</p>':'')+
-      '<p><a target="_blank" rel="noopener noreferrer" href="'+h(w.url)+'">К источнику</a></p></div>'+
+      '<p class="ew-small" data-source-credit>'+h(w.title)+' · <a target="_blank" rel="noopener noreferrer" href="'+h(w.url)+'">К источнику</a></p></div>'+
       '<p class="ew-small">Тема для этой записи · '+h(currentTheme.title)+'</p><p>'+h(r[state.mode])+'</p>'+
       field('reading',quote?'Что я заметил в тексте?':'Что я заметил в этой сцене?',state.readingNotes[r.id]||'')+
       answerControls('reading',state.readingNotes[r.id]||'')+shelfControls(true)+

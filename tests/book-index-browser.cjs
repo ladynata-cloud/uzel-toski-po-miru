@@ -78,6 +78,13 @@ const {chromium} = require('playwright');
     assert.equal(await page.locator(':target h2').textContent(), 'Ч');
 
     // A miss among first-reading cards must lead to the larger catalogue.
+    await page.goto(url + '?q=' + encodeURIComponent('Мерцалов') + '&grade=6');
+    assert.equal(await q.inputValue(),'Мерцалов');
+    assert.equal(new URL(page.url()).searchParams.has('q'),false);
+    await q.fill('Слово & знакомство # герой?');
+    const request = await page.reload();
+    assert.equal(new URL(request.url()).searchParams.has('q'),false);
+    assert.equal(await q.inputValue(),'Слово & знакомство # герой?');
     const memory = page.locator('#memory-query');
     const transfer = page.locator('#memory-catalogue');
     const header = page.locator('#memory-catalogue-header');
@@ -85,7 +92,9 @@ const {chromium} = require('playwright');
       await page.goto(base + '/poisk-po-pamyati/');
       assert(await transfer.isHidden());
       await memory.fill(term);
-      assert.equal(new URL(await transfer.getAttribute('href')).searchParams.get('q'), term);
+      const handoff = new URL(await transfer.getAttribute('href'));
+      assert.equal(handoff.searchParams.has('q'), false);
+      assert.equal(new URLSearchParams(handoff.hash.slice(1)).get('q'), term);
       await memory.press('Enter');
       assert.equal(await memory.inputValue(), term);
       assert.equal(await page.locator('.memory-card:visible').count(), 0);

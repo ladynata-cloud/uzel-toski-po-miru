@@ -305,7 +305,7 @@ def publish_catalogue(page, lessons):
     body = f'''<div class="wrap book-index" id="catalogue">
     <header class="bi-intro"><p class="eyebrow">Школьное и внеклассное чтение</p>
     <h1>Книги от А до Я</h1>
-    <p>Забыли название? <a href="/poisk-po-pamyati/">Найдите книгу по герою или событию</a>.</p></header>
+    <p>Забыли название? <a href="/poisk-po-pamyati/">Найдите книгу по герою или событию</a>.</p><p class="fine">Запрос виден в адресной строке после знака #. Сбросьте поиск, прежде чем делиться ссылкой, если хотите оставить запрос при себе.</p></header>
     <div class="bi-filters" role="search" aria-label="Искать в каталоге" hidden>
     <label>Название, автор или тема
     <input type="search" id="bi-query" autocomplete="off" maxlength="300" placeholder="Например, Заячьи лапы"></label>
