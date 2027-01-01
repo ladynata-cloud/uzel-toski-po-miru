@@ -167,7 +167,7 @@ def route_body(route, track):
 {exam_case(slug)}
 <section id="final-training"><h2>Итоговая тренировка</h2><h3>{e(track['final_practice']['title'])}</h3><p>{e(track['final_practice']['task'])}</p>{lens_questions(*EXAM_QUESTIONS[slug][6])}<button class="button secondary" type="button" data-exam-open="6">Перейти к итоговой работе</button><p>После проверки выберите одну содержательную ошибку и перепишите соответствующий абзац. В следующей попытке проверьте это место первым.</p></section>
 {timer() if slug == 'sobesedovanie' else ''}{practice(track)}
-<p class="fine">Готовитесь и к математике? <a href="https://mathexam.space/">Занятия и тренажёры ОГЭ и ЕГЭ на MathExam</a>.</p>
+<p class="fine">Другой проект Натальи Алябьевой · <a href="https://mathexam.space/">MathExam, материалы по математике для ОГЭ и ЕГЭ</a>.</p>
 <section id="sources"><h2>Проверить требования у ФИПИ</h2><ul class="sources">{links(track['sources'])}</ul><p class="fine">Проверено 9 октября 2026 года. Упражнения и образцы созданы мастерской; это не задания ФИПИ и не обещание тем экзамена. Религиозное согласие не оценивается. Раздел посвящён устной и письменной творческой работе; тестовая часть русского языка в него не входит.</p></section><p><a href="/k-sochineniyu/">Все шесть веток подготовки</a></p></article></div></div><script src="/assets/exam-practice.js" defer></script>'''
 
 
