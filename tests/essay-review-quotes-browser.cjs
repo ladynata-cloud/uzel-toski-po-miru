@@ -53,12 +53,14 @@ async function seed(page, report, blockStorage = false) {
       Object.defineProperty(window, 'localStorage', {get() {throw new DOMException('Storage blocked for this test', 'SecurityError');}});
       return;
     }
-    const marker = 'uzel.quote-acceptance.seeded';
-    if (sessionStorage.getItem(marker)) return;
+    // Each scenario starts in a fresh browser context. In the file:// case a
+    // sessionStorage marker alone cannot tell us whether a local draft exists.
+    // Never re-seed on reload, even when the draft has gone missing.
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload' ||
+        localStorage.getItem(draftKey) !== null) return;
     localStorage.setItem(draftKey, JSON.stringify(sent));
     localStorage.setItem('uzel-reading-lens-v1', sent.mode);
     if (serialized !== null) localStorage.setItem(reportKey, serialized);
-    sessionStorage.setItem(marker, '1');
   }, {draftKey, reportKey, sent, serialized: report === null ? null : typeof report === 'string' ? report : JSON.stringify(report), blockStorage});
 }
 
@@ -217,6 +219,12 @@ async function normalNavigation(page, source, width) {
   await page.locator('#quote-back').click();
   assert.ok(await repeated.evaluate(node => node === document.activeElement));
   assert.equal(await page.locator('#essay').inputValue(), edited, 'Neither opening nor closing the snapshot rolls back a newer draft');
+  const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), draftKey);
+  assert.equal(saved.essay, edited, 'The edited text is persisted before reload');
+  assert.equal(saved.topic, newTopic);
+  assert.equal(saved.mode, 'orthodox');
+  const previous = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), reportKey);
+  assert.deepEqual(previous.draft, sent, 'The report remains attached to the originally submitted version');
   await page.reload();
   await page.locator('#review-panel').waitFor({state: 'visible'});
   assert.equal(await page.locator('#essay').inputValue(), edited, 'Reload preserves the current edit and restores its older report separately');

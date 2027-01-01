@@ -151,6 +151,11 @@ const {chromium} = require('playwright');
     for (const width of [360, 1280]) {
       await page.setViewportSize({width, height: 780});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'about page at ' + width);
+      if (process.env.READER_ARTIFACT_DIR) {
+        await page.emulateMedia({reducedMotion: 'reduce'});
+        await page.locator('section[aria-labelledby="razreshenie"]').screenshot({path: process.env.READER_ARTIFACT_DIR + '/permission-' + width + '.png'});
+        await page.locator('.page-title').screenshot({path: process.env.READER_ARTIFACT_DIR + '/about-' + width + '.png'});
+      }
     }
     assert.deepEqual(errors, []);
     const plain = await browser.newPage({javaScriptEnabled: false});
