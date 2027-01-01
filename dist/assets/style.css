@@ -61,7 +61,7 @@
 .reading-lens-picker{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:1rem 0;font-weight:600}
 .reading-lens-picker select{font:inherit;color:inherit;max-width:100%;min-height:44px;padding:.35rem .65rem;background:var(--paper,#fff);border:1px solid currentColor;border-radius:.35rem}
 .reading-lens-question{border-inline-start:3px solid var(--line,#9c947f);padding-inline-start:1rem}
-[data-reading-lens-only][hidden]{display:none!important}
+[data-school-copy][hidden],[data-school-copy] [hidden],[data-reading-lens-only][hidden]{display:none!important}
 
 /* Keep long Russian headings inside the reading column on narrow screens. */
 @media screen and (max-width: 760px) {

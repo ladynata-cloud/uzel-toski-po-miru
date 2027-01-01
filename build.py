@@ -28,7 +28,8 @@ from essay_workshop.review_package import build_review_package
 from philosophy import publish_philosophy
 from reading_pages import publish_reading_pages, reading_path
 from reading_lists import publish_reading_lists
-from extra_reading import publish_extra_reading
+from extra_reading import publish_extra_reading, ESSAYS, CATALOGUE_ESSAYS, INDEPENDENT_ESSAYS
+from exam_paragraph import register_books, book_links
 from reader_catalogue import DATA_PATH, SEARCH_PATH, publish_reader_catalogue
 from reading_practice import publish_reading_practice
 from practice_index import publish_practice_index
@@ -141,7 +142,7 @@ LESSONS = [
         'Как реагируют Василиса и Лукерья? Почему при пересказе не стоит сводить их реакции к одной и той же?',
         'Кому принадлежит образ непрерывной цепи событий? Как это помогает понять слова «ему казалось»?',
         'Какие чувства слушательниц прямо показаны, а какие мотивы их реакции остаются предметом толкования?'],
-      analysis='<p>В начале рассказа Ивану кажется, что жизнь всегда была и будет тяжёлой. Он рассказывает двум женщинам об отречении Петра и видит, как глубоко их трогает эта история. После встречи его настроение меняется. Что помогло ему иначе взглянуть на жизнь?</p>\n        <p>Иван чувствует связь между давней евангельской историей и жизнью людей рядом с ним. Но мы не знаем, думают ли женщины точно так же. Различим чувство студента и то, что можно сказать об остальных героях.</p>\n        <div class="context-note"><strong>Проверка формулировки.</strong> Различайте утверждения «герой чувствует», «повествователь сообщает» и «я понимаю этот образ как…». Тогда будет понятно, на какие слова рассказа опирается наш вывод.</div>',
+      analysis='<p>В начале рассказа Ивану кажется, что жизнь всегда была и будет тяжёлой. У костра он рассказывает двум женщинам об отречении Петра. Что Иван замечает у огня, а о чём начинает думать, когда уже идёт по дороге? Попробуйте ответить одной фразой.</p>\n        <details><summary>Сравнить своё наблюдение с разбором мастерской</summary><p>По дороге Иван сначала думает о Василисе, а вскоре уже о целой деревне и обо всех людях. Встреча у костра помогла ему почувствовать связь времён. Заметьте, сколько места в конце рассказа занимают его мысли. А что сказали о пережитом сами женщины?</p></details>\n        <div class="context-note"><strong>Проверка формулировки.</strong> Различайте утверждения «герой чувствует», «повествователь сообщает» и «я понимаю этот образ как…». Тогда будет понятно, на какие слова рассказа опирается наш вывод.</div>',
       tradition='<p>Прочитайте евангельское повествование об отречении Петра (Лк. 22:54–62). Оно даёт исходный контекст истории, которую пересказывает Иван. Сравните, какие обстоятельства названы в Евангелии и на чём сосредоточен рассказ студента.</p>\n        <p>В христианском прочтении можно говорить о болезненном узнавании собственной слабости и о возможности покаяния. Но слёзы конкретного персонажа художественного текста ещё не позволяют безоговорочно судить обо всей его внутренней жизни.</p>\n        <p>Сначала прочитаем евангельский эпизод, затем вернёмся к Чехову. Почему Иван вспоминает его именно в этот вечер? Что меняется после разговора с женщинами?</p>',
       bridge='Как написать о надежде в финале, не объявляя все вопросы рассказа окончательно решёнными? Попробуйте использовать слова «для героя», «в этот момент», «позволяет увидеть».',
       quiz_question='Какая формулировка точнее учитывает устройство рассказа?',
@@ -294,10 +295,25 @@ for index,d in enumerate(LESSONS):
             '<p class="fine school-draft-links">Сохранили первый ответ в этом браузере? '
             f'Откройте школьную запись в новой вкладке. {answers}</p>'
         )
+        for n, unit, _ in school_topics:
+            draft_links += (
+                f'<details data-school-copy="school-{n}-{unit["id"]}" hidden>'
+                f'<summary>Взять мой ответ из урока · {n} класс, тема {unit["id"][5:]}</summary>'
+                '<p>Можно посмотреть запись, сохранённую на этом устройстве, и перенести её в пустой черновик. Копия в уроке останется.</p>'
+                '<button type="button" class="button secondary" data-preview-school>Посмотреть запись</button>'
+                '<p role="status" data-copy-status></p><blockquote hidden data-copy-text style="white-space:pre-wrap;overflow-wrap:anywhere"></blockquote>'
+                '<button type="button" class="button" hidden data-accept-school>Перенести в пустой черновик</button>'
+                '</details>'
+            )
     options=''.join(f'<option value="{i}" data-prompt="{esc(p,quote=True)}">{esc(t)}</option>' for i,(t,p) in enumerate(d['prompts']))
     choices=''.join(f'<label class="choice"><input type="radio" name="answer" value="{i}" data-correct="{str(ok).lower()}" data-explanation="{esc(exp,quote=True)}"><span>{esc(text)}</span></label>' for i,(text,ok,exp) in enumerate(d['choices']))
     checklist=''.join(f'<li><label><input type="checkbox"><span>{esc(c)}</span></label></li>' for c in d['checks'])
-    reading_question = lens_questions(d['questions'][0], WORKSHOP_QUESTIONS[d['slug']])
+    writing_focus = {
+        'miloserdie-i-sovest': 'Сопоставьте разговор о тулупе с разговором о службе. Чем Гринёв готов ответить на помощь и чего пообещать не может?',
+        'chudesnyy-doktor-pomoshch': 'Выберите одно действие врача. Что благодаря ему Мерцалов теперь может сделать сам?',
+        'yushka-nevidimoe-dobro': 'Что вы думали об отношении людей к Юшке до рассказа о девушке? Какую сцену хочется перечитать теперь?',
+    }
+    reading_question = lens_questions(writing_focus.get(d['slug'], d['questions'][0]), WORKSHOP_QUESTIONS[d['slug']])
     sources=''.join(f'<li>{link(url,esc(label))}</li>' for url,label in d['sources'])
     next_d=LESSONS[(index+1)%len(LESSONS)]
     sections=[('question','Вопрос'),('reading','Чтение'),('analysis','Разбор'),('tradition','Встреча с традицией'),('writing','Напишите'),('sources','Источники')]
@@ -315,6 +331,7 @@ for index,d in enumerate(LESSONS):
 <section id="writing"><span class="section-no">05 · Напишите</span><h2>Теперь — ваша мысль</h2><p>Выберите задачу и напишите свой ответ. Это учебное упражнение, не официальный экзаменационный вариант.</p><div class="practice" data-lesson="{d['slug']}"><label for="writing-mode">Над чем работаем</label><select id="writing-mode">{options}</select><p class="writing-prompt">{esc(d['prompts'][0][1])}</p>{reading_question}{draft_links}<label for="draft">Ваш черновик</label><textarea id="draft" maxlength="50000" placeholder="Сформулируйте мысль. Найдите ей подтверждение в тексте. Объясните, почему оно убедительно…" spellcheck="true" aria-describedby="draft-note"></textarea><div class="print-draft"></div><div class="draft-bar"><span class="word-count">Слов в черновике: 0</span><button type="button" class="button secondary" data-download disabled>Скачать черновик .txt</button><a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Подготовить письмо учителю</a><button class="button secondary" type="button" data-save-draft disabled>Сохранить в браузере</button><button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённый черновик</button></div><p class="fine" id="draft-note">Проверка бесплатная. Кнопка откроет письмо на ladynata3000@gmail.com. Проверьте текст, приложите скачанный файл, если ответ длинный, и отправьте письмо из своей почты. Сохранённая копия доступна другим пользователям этого браузера. На общем устройстве удалите её и закройте страницу. <a href="/proverka/" target="_blank" rel="noopener">Как отправить работу и сохранить черновик</a>. Счётчик слов ориентировочный.</p><p class="fine draft-status" role="status" aria-live="polite"></p></div>
 <noscript><p class="noscript">Для скачивания черновика включите JavaScript. Тексты и вопросы доступны без него; письменное задание можно выполнить в тетради.</p></noscript>
 <details><summary>Нужна опора для первого абзаца?</summary><p>{d['hint']}</p></details><details><summary>Самопроверка перед завершением</summary><ul class="checklist">{checklist}</ul><p>Прочитайте ответ вслух. В каком месте читателю может не хватить объяснения? Допишите его одним предложением.</p></details><details><summary>Учителю и родителям</summary><p>{d['teacher']}</p><p>После обсуждения попросите ученика переписать одно неточное предложение. Сравните две версии: стало ли яснее, на каком основании сделан вывод?</p></details></section>
+{book_links('lesson-' + d['slug'])}
 <section id="sources"><span class="section-no">06 · Источники</span><h2>Вернуться к первоисточникам</h2><ol class="sources">{sources}</ol><p class="fine">Цитаты отделены от учебного комментария. Сопоставления с христианской традицией — интерпретации мастерской, а не утверждения о прямом влиянии одного текста на другой.</p><p class="fine">Как применять навыки на экзамене: <a href="/k-sochineniyu/">шесть маршрутов творческой подготовки</a>.</p></section>
 {caucasus_nav('uvidet-drugogo') if d['slug']=='uvidet-drugogo' else ''}
 <div class="next-lesson"><a href="/masterskaya/">Все занятия</a><div><span>{'Следующее занятие' if index<len(LESSONS)-1 else 'Вернуться к первому занятию'}</span><a href="/masterskaya/{next_d['slug']}/">{next_d['title']}</a></div></div></article></div></div>'''
@@ -365,6 +382,7 @@ publish_music(page)
 publish_art(page)
 publish_textbooks(page)
 school_paths = publish_school(page, LESSONS, ART_LIBRARY)
+register_books(LESSONS, GRADES, ESSAYS + CATALOGUE_ESSAYS + INDEPENDENT_ESSAYS)
 exam_paths = publish_exams(page)
 essay_output = OUT / ESSAY_WORKSHOP.strip('/')
 (essay_output / 'domashniy-trenazher.html').write_bytes((ROOT / 'essay_workshop/domashniy-trenazher.html').read_bytes())

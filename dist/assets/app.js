@@ -13,7 +13,24 @@
       }
     });
   }
-  const countWords = text => (text.trim().match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu) || []).length;
+  function firstDraftLine(text) {
+    return String(text ?? '').trimStart().split(/[\r\n]/u, 1)[0].trimEnd();
+  }
+
+  function countWords(text = '', draftHeading = '') {
+    let input = String(text ?? '').trimStart();
+    // An explicitly marked topic heading is separate from the essay. The same
+    // words in a paragraph and words in quotations still count.
+    if (draftHeading && firstDraftLine(input) === draftHeading) input = input.slice(draftHeading.length);
+    input = input.normalize('NFC').replace(/\u00ad/gu, '');
+    // Combine initials and a surname before tokenizing. Either order is common.
+    const initials = String.raw`(?:\p{Lu}\.(?:[-‐‑]\p{Lu}\.)?\s*){1,3}`;
+    const surname = String.raw`\p{Lu}(?:[-‐‑’']?[\p{L}\p{M}])+`;
+    input = input.replace(new RegExp(`(?<!\\p{L})${initials}(${surname})(?!\\p{L})`, 'gu'), '$1');
+    input = input.replace(new RegExp(`(?<!\\p{L})(${surname})\\s+${initials}(?!\\p{L})`, 'gu'), '$1 ');
+    return (input.match(/\p{L}[\p{L}\p{M}]*(?:[-‐‑’']\p{L}[\p{L}\p{M}]*)*/gu) || []).length;
+  }
+
   const practice = document.querySelector('.practice');
   if (!practice) return;
   const area = practice.querySelector('textarea');
@@ -38,6 +55,13 @@
   const sourceText = () => taskSource?.value.trim() || '';
   const sourceLine = () => sourceText() ? 'Источник задания: ' + sourceText() + '\n' : '';
   const storageKey = 'uzel-workshop-draft-v1:' + practice.dataset.lesson;
+  let lastStored;
+  function changedElsewhere() {
+    if (lastStored === undefined || localStorage.getItem(storageKey) === lastStored) return false;
+    changed = true;
+    status.textContent = 'Копию изменили в другой вкладке. Чтобы сохранить обе версии, скачайте этот текст файлом и обновите страницу.';
+    return true;
+  }
   let changed = false;
   // null means storage could not be inspected; keep deletion available to retry.
   let hasSavedCopy = null;
@@ -83,7 +107,10 @@
   taskSource?.addEventListener('input', () => { changed = true; status.textContent = ''; refresh(); });
   save?.addEventListener('click', () => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({text: area.value, mode: select?.selectedIndex, source: sourceText(), lens: draftLens || undefined}));
+      if (changedElsewhere()) return;
+      const record = JSON.stringify({text: area.value, mode: select?.selectedIndex, source: sourceText(), lens: draftLens || undefined});
+      localStorage.setItem(storageKey, record);
+      lastStored = record;
       changed = false;
       hasSavedCopy = true;
       status.textContent = 'Ответ сохранён в этом браузере. Срок хранения не гарантируется: данные могут исчезнуть. Для надёжной копии скачайте файл.';
@@ -94,7 +121,9 @@
   });
   forget?.addEventListener('click', () => {
     try {
+      if (changedElsewhere()) return;
       localStorage.removeItem(storageKey);
+      lastStored = null;
       hasSavedCopy = false;
       changed = true;
       status.textContent = 'Сохранённая копия этого черновика удалена из браузера. Текст на странице не изменён.' +
@@ -134,6 +163,7 @@
   });
   try {
     const raw = localStorage.getItem(storageKey);
+    lastStored = raw;
     hasSavedCopy = raw !== null;
     const saved = JSON.parse(raw);
     if (saved && typeof saved.text === 'string' && saved.text.length <= 50000) {
@@ -147,6 +177,54 @@
     status.textContent = 'Не удалось прочитать сохранённый черновик. Можно продолжать работу; для надёжной копии скачайте файл.';
   }
   refresh(); updatePrompt();
+  window.addEventListener('storage', event => {
+    if (event.key !== storageKey && event.key !== null) return;
+    try { changedElsewhere(); } catch { status.textContent = 'Скачайте текст. Хранилище браузера недоступно.'; }
+  });
+  practice.querySelectorAll?.('[data-school-copy]').forEach(panel => {
+    panel.hidden = false;
+    const output = panel.querySelector('[data-copy-text]');
+    const msg = panel.querySelector('[data-copy-status]');
+    const use = panel.querySelector('[data-accept-school]');
+    const key = 'uzel-workshop-draft-v1:' + panel.dataset.schoolCopy;
+    const reset = () => {
+      output.textContent = '';
+      output.hidden = use.hidden = true;
+      msg.textContent = '';
+    };
+    panel.addEventListener('toggle', () => { if (!panel.open) reset(); });
+    panel.querySelector('[data-preview-school]').addEventListener('click', () => {
+      reset();
+      try {
+        const record = JSON.parse(localStorage.getItem(key));
+        if (typeof record?.text !== 'string' || !record.text.trim() || record.text.length > 50000) {
+          msg.textContent = 'Здесь нет сохранённого ответа. Откройте урок в этом браузере и сохраните запись.';
+          return;
+        }
+        output.textContent = record.text;
+        output.hidden = false;
+        use.hidden = area.value.length > 0;
+        msg.textContent = use.hidden ? 'В мастерской уже есть текст. При желании скопируйте нужную фразу вручную.' : 'Сверьте запись перед переносом.';
+      } catch { msg.textContent = 'Не удалось открыть запись. Можно скопировать её вручную из урока.'; }
+    });
+    use.addEventListener('click', () => {
+      if (area.value.length || !output.textContent) {
+        msg.textContent = 'Черновик не изменён. Можно скопировать нужную фразу вручную.';
+        return;
+      }
+      try {
+        if (JSON.parse(localStorage.getItem(key))?.text !== output.textContent) {
+          reset(); msg.textContent = 'Запись в уроке изменилась. Посмотрите её ещё раз.'; return;
+        }
+      } catch { reset(); msg.textContent = 'Не удалось проверить запись.'; return; }
+      area.value = output.textContent;
+      area.dispatchEvent(new Event('input', {bubbles:true}));
+      reset();
+      panel.open = false;
+      area.focus();
+      status.textContent = 'Ответ перенесён. Сверьте его с выбранным заданием и сохраните новую версию.';
+    });
+  });
   const context = document.modelContext;
   if (!context?.registerTool) return;
   const lifecycle = new AbortController();
