@@ -12,6 +12,7 @@ from illustrations import figure
 from music import MUSIC
 
 TEXT_LINKS = {
+    (7, 'unit-17'): ('https://lib.ru/SHUKSHIN/shukshin_chudik.txt', 'В. М. Шукшин. «Чудик» — прочитать рассказ'),
     (8, 'unit-08'): ('https://ilibrary.ru/text/17/p.1/index.html', 'Ф. М. Достоевский. «Бедные люди»: письма от 8 апреля, далее — ответ Вареньки'),
     (11, 'unit-15'): ('https://ilibrary.ru/text/2160/p.1/index.html', 'А. П. Платонов. «Возвращение»: полный текст, включая финал у поезда'),
     (5, 'unit-07'): ('https://ilibrary.ru/text/1250/p.1/index.html', 'И. С. Тургенев. «Муму»: полный текст'),
@@ -62,10 +63,10 @@ def publish_reading_pages(page, lessons, art_library):
                 '<p id="workshop-note">В мастерской отдельный черновик. Перед переходом сохраните ответ '
                 'в этом уроке или скопируйте его.</p>'
                 f'<p><a class="button secondary" href="/masterskaya/{u["lesson"]}/" '
-                'aria-describedby="workshop-note">Занятие с вопросами и черновиком</a></p>'
+                'aria-describedby="workshop-note">Мастерская · {e(lesson["work"])}</a></p>'
             )
         if n < 5:
-            writing = 'Прочитайте запись вслух или повторите свой ответ. Попросите взрослого пересказать вашу мысль. Что вы хотите уточнить?'
+            writing = 'Покажи в книге место, которое помогло тебе ответить. Скажи своими словами, что ты там заметил. Можно попросить взрослого прочитать это место вместе с тобой.'
             bridge = '/k-sochineniyu/sobesedovanie/'
             bridge_label = 'Как развивается навык устного ответа'
         elif n < 8:
@@ -101,6 +102,8 @@ def publish_reading_pages(page, lessons, art_library):
         {references_for_unit(n,u["id"])}{related_for_unit(n,u["id"])}<section id="sources"><h2>Тексты и источники</h2>{sources}<p>Объём чтения и варианты выбора указаны в начале разбора. Работайте с полным текстом выбранного произведения или названных фрагментов.</p><p><a href="{COLLECTION}">Подборка духовных цитат на biblioteka3.ru</a> · <a href="/tsitaty/">Примечания к цитатам</a> · <a href="/uchebniki/">Учебные линии и доступные фрагменты</a> · <a href="/shkola/#approach">Основания курса</a></p><p class="fine">Аналитические тексты подготовлены мастерской с помощью ИИ. Ученик может предложить другое прочтение, если обоснует его произведением. Религиозное согласие не является критерием оценки.</p></section>
         <nav class="next-lesson" aria-label="Продолжить курс"><a href="/shkola/{n}/#topics">Все темы {n} класса</a><a href="{reading_path(next_n, next_u)}">Далее: {e(next_u['title'])}</a></nav></article></div></div>'''
         subject = 'Литературное чтение' if n < 5 else 'Литература'
-        description = f'{subject}, {n} класс. {u["reading"]} {u["practice"]}'
+        from school_questions import LITERARY
+        task = LITERARY.get((n, int(u['id'].split('-')[1])), u['practice'])
+        description = f'{subject}, {n} класс. {u["reading"]} {task}'
         page(path, u['title'], description, body, active='school')
     return paths

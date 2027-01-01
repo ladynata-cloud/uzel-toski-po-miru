@@ -10,7 +10,7 @@
       ],
       "role": "current",
       "year": "2027",
-      "status": "Проект 2027",
+      "status": "ФИПИ · 2027",
       "format": "ZIP",
       "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip",
       "source_page": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
@@ -32,7 +32,7 @@
       ],
       "role": "current",
       "year": "2027",
-      "status": "Проект 2027",
+      "status": "ФИПИ · 2027",
       "format": "ZIP",
       "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip",
       "source_page": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
@@ -159,7 +159,7 @@
       ],
       "role": "current",
       "year": "2027",
-      "status": "Проект 2027",
+      "status": "ФИПИ · 2027",
       "format": "ZIP",
       "url": "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/ru_9_2027.zip",
       "source_page": "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory",
@@ -183,7 +183,7 @@
       ],
       "role": "current",
       "year": "2027",
-      "status": "Проект 2027",
+      "status": "ФИПИ · 2027",
       "format": "ZIP",
       "url": "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/li_9_2027.zip",
       "source_page": "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory",
@@ -438,7 +438,7 @@
         {
           "label": "Сочинение по прочитанному тексту",
           "url": "https://rus-oge.sdamgia.ru/test?category_id=159&filter=all",
-          "help": "Выберите один вопрос. Найдите в исходном тексте два примера и объясните каждый. В проекте 2027 года пояснения обязательны."
+          "help": "Выберите один вопрос. Найдите в исходном тексте два примера и объясните каждый. В 2027 году пояснения обязательны."
         }
       ],
       "catalog_url": "https://rus-oge.sdamgia.ru/prob_catalog",

@@ -629,6 +629,8 @@
   function answerControls(stage,text) {
     const {label,result}=answerContent(stage,text);
     return '<div id="ew-answer-tools" data-answer-stage="'+stage+'">'+
+      (state.mode==='orthodox' && ['episode','link'].includes(stage)
+        ? '<p class="ew-tip">Духовная мысль может помочь уточнить твой тезис. Для литературного аргумента назови книгу, разбери конкретный эпизод и объясни, что он даёт твоему рассуждению. Цитировать духовного автора необязательно.</p>' : '')+
       '<p class="ew-small" data-answer-guidance>Тренажёр подсказывает, что можно уточнить. Смысл ответа и факты сверяй с произведением.</p>'+
       actions(button(stage==='drill'?'drill-check':'answer-check',label,stage==='drill'))+
       '<div data-answer-result id="'+(stage==='drill'?'ew-drill-feedback':'ew-answer-feedback')+'" role="status">'+result+'</div></div>';

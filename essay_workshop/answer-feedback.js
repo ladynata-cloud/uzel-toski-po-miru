@@ -119,13 +119,20 @@ const EssayAnswerFeedback = (() => {
       for (const sentence of parts) {
         const phrase=norm(sentence);
         // These are sentence-local signals, not a verdict on the whole retelling.
-        if (/(?:^| )(?:нельзя|неверно|ошибочно|ошибк[а-я]*|если|бы|не [а-я]+ что)(?: |$)|блюдц/u.test(phrase) || /[?«»"]/u.test(sentence)) continue;
+        if (/(?:^| )(?:нельзя|неверно|ошибочно|ошибк[а-я]*|если|бы|не [а-я]+ что)(?: |$)/u.test(phrase) || /[?«»"]/u.test(sentence)) continue;
         if (stage==='draft' && !/(?:^| )(?:пирогов|мерцалову)(?: |$)/u.test(phrase)) continue;
         // Keep two money episodes separate even when they share one sentence.
         for (const statement of sentence.split(/[,;]|\s+(?:а затем|затем|потом)\s+/iu)) {
           const clause=norm(statement), largeBills=largeBanknotes.test(clause);
           // A later clause («и тот не сразу понял») does not negate the transfer.
           if (/(?:^| )(?:не|ни)(?: |$)/u.test(clause)) continue;
+          if (/блюдц/u.test(clause)) continue;
+          // A precise location is worth checking. A mention of the mother's
+          // pillows outside the claim is not evidence of an error.
+          if (/(?:спрятал|положил|оставил|спрятаны|лежали) (?:мерцалову )?(?:деньги |(?:крупные )?(?:кредитные )?(?:билеты|купюры) )?(?:под подушк(?:ой|у)|в кармане?|на постел[ьи])(?: |$)/u.test(clause)
+              && /(?:деньги|билеты|купюры)/u.test(clause) && !/(?:три|3) рубл/u.test(clause)) {
+            return finding('verify-place','Сверь место находки с рассказом Куприна.','Что Мерцалов обнаружил, вернувшись из коридора? Перечитай, где это лежало.',statement.trim());
+          }
           // The earlier three roubles for food are an allowed, distinct detail.
           if (/(?:^| )(?:три|3) рубл/u.test(clause) ||
               !largeBills && /на (?:еду|пищу|продукты|чай|сахар|булки)(?: |$)/u.test(clause)) continue;
@@ -174,7 +181,13 @@ const EssayAnswerFeedback = (() => {
     if (stage==='episode') return finding('reader-check','Эту часть твоей записи читатель может попробовать найти в книге.','Какую подробность из этой фразы можно сверить с текстом произведения?',last);
     if (stage==='link') {
       const thesis=String(context.thesis||'').trim().slice(0,130);
-      return finding('reader-check','Прочти свою запись рядом с тезисом.',thesis?'Какая деталь из эпизода помогает тебе обосновать мысль «'+thesis+'»?':'Что в твоём выводе потеряет основание, если убрать деталь из эпизода?',last);
+      const scene = norm(String(context.episode || '') + ' ' + text);
+      const saucer = work?.id==='doctor' && /блюдц/u.test(scene) && !/(?:три|3) рубл/u.test(scene);
+      const surface = saucer && /(?:увидел|заметил|наш[её]л|обнаружил).{0,40}(?:поднял|сдвинул|приподнял|убрал) блюдц/u.test(words);
+      if (surface) return finding('reader-check','Где лежали деньги, можно проверить по рассказу. А описано ли, как именно их заметили?',
+        (thesis?'Твоя мысль: '+thesis+' ':'')+'Представь, что врач дождался, пока Мерцалов увидит деньги. Что изменила бы эта деталь для Мерцалова? Почему?',last);
+      return finding('reader-check','Твоя фраза объясняет ход событий или помогает ответить на вопрос темы?',
+        (thesis?'Перечитай свой тезис: '+thesis+' ':'')+'Какая деталь укрепляет твою мысль или заставляет её изменить? Если связь уже объяснена, покажи эту фразу.',last);
     }
     if (stage==='thesis') return finding('reader-check','Эту фразу можно испытать как ответ на тему.',topic?'Что в этой фразе отвечает именно на вопрос «'+topic+'»?':'Какой вопрос ты решаешь этой фразой?',last);
     return finding('reader-check','Посмотри на эту фразу в конце своей записи.','Какое место выше подготавливает эту мысль? Если его трудно найти, добавь переход.',last);

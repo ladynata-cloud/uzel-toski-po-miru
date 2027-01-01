@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from html import escape as e
 from collections import Counter
+from reading_choices import COMPARISONS, FIRST_TRIES, TRADITION_BY_READING
 from reading_lens import lens_picker, lens_questions, tradition_question
 from textbook_reading_data import SOURCES, entries
 from extra_reading_essays import ESSAYS
@@ -180,7 +181,7 @@ READING_PAUSES = {
     'senior-059': (
         2,
         'Перечитайте сцену от передачи рисунка до вопроса об усиках. '
-        'Что могло случиться с пергаментом за эти несколько мгновений, если оба друга говорят правду?',
+        'Что могло случиться с листком за эти несколько мгновений, если оба друга говорят правду?',
         'Сравнить свою догадку с рассказом Леграна',
     ),
 }
@@ -204,13 +205,29 @@ def essay_body(x):
     on_caucasus_route = x.get('editorial_route') == CAUCASUS_ROOT
     origin_in_navigation = on_caucasus_route and origin_path == CAUCASUS_ROOT
     body = caucasus_nav(x['slug']) if on_caucasus_route else ''
-    body += f'<p><strong>Читаем:</strong> {e(x["author"])}. <a href="{e(x["source"], quote=True)}">{e(x["source_label"])}</a>.</p><p class="context-note"><strong>Объём разбора:</strong> {e(scope)}</p>'
+    slug = x['slug']
+    sources = x.get('sources') or [(x['source'], x['source_label'])]
+    paired = slug in COMPARISONS
+    first = COMPARISONS.get(slug) or FIRST_TRIES.get(slug)
+    if paired:
+        body += f'<p><strong>Читаем вместе</strong> · {e(x["author"])}</p><ul class="sources">'
+        body += ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources)
+        body += '</ul>'
+        if slug == 'klimanova4b-17':
+            body += '<p>По ссылкам можно узнать о повестях. Для сравнения возьмите сами книги в доступном вам издании.</p>'
+    else:
+        body += f'<p><strong>Читаем:</strong> {e(x["author"])}. <a href="{e(x["source"], quote=True)}">{e(x["source_label"])}</a>.</p>'
+    body += f'<p class="context-note"><strong>Объём разбора:</strong> {e(scope)}</p>' 
     body += lens_picker()
     origin_note = f'<p><a href="{e(origin_path, quote=True)}">{e(origin_label)}</a>.</p>'
     if not origin_in_navigation:
         body += origin_note
     headings = {h['before']: h['title'] for h in x.get('section_headings', [])}
-    if not headings:
+    if first:
+        body += f'<h2>До разбора</h2><p class="reading-prompt">{e(first)}</p>'
+        body += '<p>Сначала скажите, что вы заметили. Если хочется, запишите одну фразу.</p>'
+        body += '<details class="reading-pause"><summary>Сравнить свою мысль с разбором мастерской</summary>'
+    elif not headings:
         body += '<h2>Литературный разбор</h2>'
     pause = READING_PAUSES.get(x['slug'])
     if pause and not 0 < pause[0] < len(x['paragraphs']):
@@ -220,8 +237,10 @@ def essay_body(x):
             body += f'<p class="reading-prompt">{e(pause[1])}</p><details class="reading-pause"><summary>{e(pause[2])}</summary>'
         if i in headings:
             body += f'<h2>{e(headings[i])}</h2>'
+        if slug == 'senior-059' and i < pause[0]:
+            paragraph = paragraph.replace('скомкать пергамент', 'скомкать листок')
         body += f'<p>{e(paragraph)}</p>'
-    if pause:
+    if first or pause:
         body += '</details>'
     body += textual_basis(x.get('textual_basis', []))
     body += film_companions(x['slug'])
@@ -236,14 +255,25 @@ def essay_body(x):
     if x.get('questions'):
         body += '<h2>Вопросы для разговора</h2><ol>' + ''.join('<li>' + e(q) + '</li>' for q in x['questions']) + '</ol>'
     task = x['task']
+    if paired:
+        task = 'Вернитесь к вопросу перед разбором. Найдите по одной подробности в каждом из двух текстов. Что вы поняли, только когда прочитали их рядом?'
+    elif slug == 'klimanova4a-16':
+        task = 'Выберите момент, когда мышь и воробей ещё могли договориться. Какие слова вы предложили бы каждому? Сравните свой разговор с тем, что случилось в сказке.'
+    elif slug == 'middle-085':
+        task = 'Сопоставьте две мысли Ивана об отце. Как можно объяснить его тревогу? Найдите в отрывке слово, из-за которого ваш ответ хочется уточнить.' 
     if x['slug'] == 'senior-059':
         task = ('Сравните два рассказа об одном вечере. Какую подробность Легран добавляет во второй раз? '
                 'Что изменилось бы для читателя, сообщи её По сразу?')
-    body += '<h2>Собственный ответ</h2><p class="reading-prompt">' + e(task) + '</p><p>Подтвердите свой ответ двумя деталями из текста. Можно ответить устно; младшему читателю поможет взрослый.</p>'
-    body += lens_questions('Какая из двух найденных деталей важнее для вашего ответа и почему?', tradition_question(x['quote']))
+    younger = slug.startswith(('primary-', 'klimanova4')) or slug == 'slepaya-loshad'
+    evidence = '' if paired else 'Подтвердите свой ответ двумя деталями из текста. '
+    form = ('Можно ответить вслух. Если нужно, попросите взрослого записать ваши слова.'
+            if younger else 'Ответьте устно или запишите свою мысль в одном абзаце.')
+    body += f'<h2>Собственный ответ</h2><p class="reading-prompt">{e(task)}</p><p>{e(evidence + form)}</p>'
+    literary = ('Прочитайте ответ без одного из примеров. Что теперь осталось без объяснения?'
+                if paired else 'Какая из двух найденных деталей важнее для вашего ответа и почему?')
+    body += lens_questions(literary, TRADITION_BY_READING.get(slug, tradition_question(x['quote'])))
     if x.get('note'):
         body += f'<aside class="context-note"><h2>Исторический текст и современные знания</h2><p>{e(x["note"])}</p><p><a href="{x["note_url"]}">Проверить справку ВОЗ</a></p></aside>'
-    sources = x.get('sources', [(x['source'], x['source_label'])])
     body += '<h2>Тексты и источники разбора</h2><ul>' + ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources) + '</ul>'
     if origin_in_navigation:
         body += '<h2>Откуда выбрано произведение</h2>' + origin_note
