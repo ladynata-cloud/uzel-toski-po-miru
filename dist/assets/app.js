@@ -262,7 +262,9 @@
     annotations:{readOnlyHint:true,untrustedContentHint:true},
     execute(input){
       if(!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).length) throw new Error('Expected an empty object');
-      return {lesson:document.querySelector('h1').textContent.trim(),prompt:assignment(),taskSource:sourceText(),draft:area.value,words:countWords(area.value)};
+      if (lifecycle.signal.aborted || window.confirm?.('Передать помощнику браузера название занятия, вопрос и весь исходный ответ? В тексте могут быть личные сведения. Передача зависит от условий вашего помощника. Если вы не просили об этом, нажмите «Отмена».') !== true)
+        return {shared:false};
+      return {lesson:document.querySelector('h1').textContent.trim(),prompt:assignment(),draft:area.value,words:countWords(area.value)};
     }
   });
   register({
@@ -272,6 +274,8 @@
     annotations:{readOnlyHint:false,untrustedContentHint:true},
     execute(input){
       if(!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>k!=='text') || typeof input.text!=='string' || input.text.length>50000) throw new Error('Expected text up to 50000 characters');
+      if (lifecycle.signal.aborted || window.confirm?.('Разрешить помощнику браузера заменить весь текст в основном поле? Несохранённые правки будут потеряны. Если вы не просили об этом, нажмите «Отмена».') !== true)
+        return {updated:false};
       area.value=input.text;area.dispatchEvent(new Event('input',{bubbles:true}));
       return {updated:true,words:countWords(area.value)};
     }
