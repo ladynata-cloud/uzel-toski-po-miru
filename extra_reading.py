@@ -218,7 +218,7 @@ def essay_body(x):
             body += '<p>По ссылкам можно узнать о повестях. Для сравнения возьмите сами книги в доступном вам издании.</p>'
     else:
         body += f'<p><strong>Читаем:</strong> {e(x["author"])}. <a href="{e(x["source"], quote=True)}">{e(x["source_label"])}</a>.</p>'
-    body += f'<p class="context-note"><strong>Объём разбора:</strong> {e(scope)}</p>' 
+    body += f'<p class="context-note"><strong>Объём разбора:</strong> {e(scope)}</p>'
     body += lens_picker()
     origin_note = f'<p><a href="{e(origin_path, quote=True)}">{e(origin_label)}</a>.</p>'
     if not origin_in_navigation:
@@ -251,8 +251,25 @@ def essay_body(x):
             body += quote_block(comment['id']) + '<p><strong>Комментарий мастерской.</strong> ' + e(comment['comment'].removeprefix('Комментарий мастерской. ')) + '</p>'
     else:
         body += quote_block(x['quote']) + '<p>' + e(x['reflection']) + '</p>'
-    body += '</section><h2>Иллюстрация к тексту</h2>' + figure(art)
+    body += '</section>'
+    art_questions = {
+        'klimanova4a-07': 'Посмотрите на детей в «Тройке» Перова. Что можно узнать по их лицам? Как Чехов даёт нам услышать то, о чём дети думают во время игры?',
+        'middle-085': 'Что в позе Алёнушки говорит о её состоянии? Можно ли по одной позе узнать, чего опасается Иван перед встречей с отцом?',
+        'primary-007': 'Взгляните на веточки рядом с Алёнушкой. Почему в землянке Тарасникова именно веточка вдруг становится для рассказчика важнее всего остального?',
+        'primary-009': 'На картине Рембрандта отец уже обнимает сына. Как Борис в письме пытается преодолеть расстояние между ним и мамой?',
+        'senior-059': 'Выберите на картине одного из учеников. Можно ли узнать, какое решение он нашёл, по выражению лица? Что удаётся угадать рассказчику по лицу Леграна?',
+    }
+    if slug in art_questions:
+        art['relation'] = art_questions[slug]
+    optional = x['music'] == 'cello' and slug not in art_questions
+    if optional:
+        body += '<details class="reading-pause"><summary>После чтения · посмотреть картину или послушать музыку</summary>'
+    body += '<h2>Рядом с книгой</h2>' + figure(art)
+    if x['music'] == 'cello' and not optional:
+        body += '<details class="reading-pause"><summary>Если хочется продолжить слушанием</summary>'
     body += f'<h2>Музыкальное сопровождение</h2><p><a href="/muzyka/#{x["music"]}">{e(music["composer"])}. {e(music["title"])}</a></p><p>{e(x["music_note"])}</p><p>По ссылке указаны исполнители и источник записи. Музыка включается только по вашему выбору.</p>'
+    if x['music'] == 'cello':
+        body += '</details>'
     if x.get('questions'):
         body += '<h2>Вопросы для разговора</h2><ol>' + ''.join('<li>' + e(q) + '</li>' for q in x['questions']) + '</ol>'
     task = x['task']

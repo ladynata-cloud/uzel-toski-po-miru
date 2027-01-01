@@ -13,7 +13,24 @@
       }
     });
   }
-  const countWords = text => (text.trim().match(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu) || []).length;
+  function firstDraftLine(text) {
+    return String(text ?? '').trimStart().split(/[\r\n]/u, 1)[0].trimEnd();
+  }
+
+  function countWords(text = '', draftHeading = '') {
+    let input = String(text ?? '').trimStart();
+    // An explicitly marked topic heading is separate from the essay. The same
+    // words in a paragraph and words in quotations still count.
+    if (draftHeading && firstDraftLine(input) === draftHeading) input = input.slice(draftHeading.length);
+    input = input.normalize('NFC').replace(/\u00ad/gu, '');
+    // Combine initials and a surname before tokenizing. Either order is common.
+    const initials = String.raw`(?:\p{Lu}\.(?:[-‐‑]\p{Lu}\.)?\s*){1,3}`;
+    const surname = String.raw`\p{Lu}(?:[-‐‑’']?[\p{L}\p{M}])+`;
+    input = input.replace(new RegExp(`(?<!\\p{L})${initials}(${surname})(?!\\p{L})`, 'gu'), '$1');
+    input = input.replace(new RegExp(`(?<!\\p{L})(${surname})\\s+${initials}(?!\\p{L})`, 'gu'), '$1 ');
+    return (input.match(/\p{L}[\p{L}\p{M}]*(?:[-‐‑’']\p{L}[\p{L}\p{M}]*)*/gu) || []).length;
+  }
+
   const practice = document.querySelector('.practice');
   if (!practice) return;
   const area = practice.querySelector('textarea');

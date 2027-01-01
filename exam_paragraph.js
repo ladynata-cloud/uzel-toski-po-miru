@@ -8,8 +8,8 @@
   const incoming = new URLSearchParams(location.search).get('book');
   const initialBook = Object.hasOwn(books, incoming) ? incoming : '';
   const passage = 'Учебная миниатюра мастерской. Можно заменить вопрос и работать со своим текстом.\n\n(1) Я сказал бабушке, что уезжаю в воскресенье. (2) Она закрыла и снова открыла сахарницу. (3) «Утром или вечером?» (4) Я решил, что она прикидывает, сколько успеет испечь пирожков в дорогу.\n\n(5) В воскресенье на столе стояла одна чашка. (6) «А ты?» (7) Бабушка подвинула мне пакет с пирожками и показала на часы. (8) Я уже взялся за ручку двери, когда ложечка за моей спиной стукнула о край второй чашки.\n\n(9) До автобуса было двадцать минут. (10) Я снял куртку. (11) «Ба, а мне можно ещё чаю?»';
-  const poem = 'Учебный текст мастерской\n\nПоследний снег лежит в овраге,\nА на крыльце уже тепло.\nИ тень от ветки на бумаге\nДрожит, как будто ожило\nМоё вчерашнее письмо.';
-  const poems = poem + '\n\nВторой учебный текст\n\nПо всей реке идёт, гремит,\nТолкает льдину льдина.\nЛишь у причала крепко спит\nПод снегом лодка сына.';
+  const poem = 'Учебный текст мастерской\n\nПоследний снег лежит в овраге,\nА на крыльце уже тепло.\nВ тетради, на сырой бумаге,\nСловечко «март» вдруг поплыло.';
+  const poems = poem + '\n\nВторой учебный текст\n\nГрохочет лёд. Вода кипит.\nТолкает льдину льдина.\nА у причала крепко спит\nПод снегом лодка сына.';
   const proof = (num, noun='пример из исходного текста') => ['Пример ' + num, 'Выберите ' + noun + '. Приведите его своими словами или коротко процитируйте.', 'Что именно он помогает понять в вашем ответе?'];
   const rus = [['Ваш ответ','Запишите мысль, которую будете доказывать.'],proof(1),proof(2),['Вывод','Как оба примера отвечают на вопрос?']];
   const compare = [['Основание','Что сближает или различает произведения именно в том, о чём спрашивают?'],proof(1,'пример из первого текста'),proof(2,'пример из второго текста'),['Сопоставление','Свяжите обе детали одним суждением. Сохранится ли оно, если убрать одну из них?']];
@@ -51,6 +51,7 @@
   const label = (parent,text,control) => {const l=el('label',text);l.append(control);parent.append(l);};
   const read = () => ({topic:topic.value, steps:fields.map(x=>x.value), checked:checks.map(x=>x.checked), result:result.value, relation:relation?.value || ''});
   function restore(d) {
+    get('steps').querySelectorAll('p.fine').forEach(p=>p.hidden=true);
     topic.value=d.topic; result.value=d.result;
     fields.forEach((x,i)=>x.value=d.steps[i] || '');
     checks.forEach((x,i)=>x.checked=d.checked[i] === true);
@@ -92,9 +93,9 @@
       }
       questions.forEach((q,i)=>{
         const input=el('textarea');input.rows=3;fields.push(input);label(part,q,input);
-        if(i===questions.length-1 && (index>0 || track==='itogovoe')){
+        if(i===questions.length-1 && index>0 && (questions.length>1 || track==='itogovoe' && index===2)){
           const mirror=el('p');mirror.className='fine';mirror.hidden=true;
-          mirror.textContent='Вы рассказали, что произошло. Что в этом помогает ответить на вопрос темы?';
+          mirror.textContent='Здесь сказано, что произошло, или уже объяснено, как это подтверждает вашу мысль?';
           const update=()=>{mirror.hidden=!/(?:пош[её]л|сказал|сделал|поднял|взял|уш[её]л|затем|потом|открыл|приш[её]л)/iu.test(input.value)||/потому|показыв|поэтому|понима|значит|видно|говорит о|помога|объясн|выраж|свидетельств/iu.test(input.value);};
           input.addEventListener('input',update);part.addEventListener('toggle',update);part.append(mirror);
         }
@@ -108,16 +109,16 @@
     });
     current[5].forEach(s=>{const x=el('input');x.type='checkbox';checks.push(x);const row=el('label');row.append(x,s);get('checks').append(row);});
     restore(drafts.get(key)||{topic:current[1],steps:[],result:'',checked:[]});
-    msg('');
+    msg('');get('saved').textContent='';
     try {
       const stored=localStorage.getItem(key);
       if(!versions.has(key))versions.set(key,stored);
-      if(stored) msg('Здесь есть сохранённая работа. Чтобы прочитать её, нажмите «Открыть сохранённое».');
+      if(stored) get('saved').textContent='Здесь есть сохранённая работа. Чтобы прочитать её, нажмите «Открыть сохранённое» под самопроверкой.';
     } catch {msg('Хранилище недоступно. Скачайте текст перед выходом.');}
   }
   modes.forEach(([name],i)=>mode.add(new Option(name,String(i))));
   select.add(new Option('Своя книга или другой пример',''));
-  for(const [id,[name]] of Object.entries(books))if(id.startsWith('text-')||id===initialBook)select.add(new Option(name,id));
+  for(const [id,[name]] of Object.entries(books))if(id.startsWith('text-')||(id.startsWith('read-')&&books[id][1])||id===initialBook)select.add(new Option(name,id));
   select.value=initialBook;get('library').hidden=!Object.keys(books).length;
   mode.onchange=select.onchange=openMode;
   get('station').hidden=false;openMode();
@@ -143,16 +144,17 @@
         const d=JSON.parse(data);
         if(!Array.isArray(d.steps)||!Array.isArray(d.checked)||typeof d.result!=='string'||typeof d.topic!=='string')return msg('Запись повреждена. Поля оставлены без изменений.');
         if(dirty.has(key)&&!confirm('Заменить несохранённую работу сохранённой копией?'))return;
-        restore(d);versions.set(key,data);dirty.delete(key);msg('Открыта сохранённая работа.');return;
+        restore(d);versions.set(key,data);dirty.delete(key);get('saved').textContent='';msg('Открыта сохранённая работа.');return;
       }
       if(data!==versions.get(key))return msg('Запись изменилась в другой вкладке. Скачайте свою работу перед открытием другой версии.');
       if(action==='erase'){
         if(!confirm('Удалить сохранённую запись и очистить поля этого задания для выбранной книги?'))return;
         localStorage.removeItem(key);versions.set(key,null);dirty.delete(key);
-        restore({topic:current[1],steps:[],result:'',checked:[]});drafts.delete(key);msg('Запись удалена.');return;
+        restore({topic:current[1],steps:[],result:'',checked:[]});drafts.delete(key);get('saved').textContent='';msg('Запись удалена.');return;
       }
+      if(!result.value.trim() && !fields.some(x=>x.value.trim()))return msg('Сначала запишите хотя бы одну мысль.');
       if(data && JSON.stringify(read())!==data && !confirm('Заменить сохранённую копию этой работой?'))return;
-      const raw=JSON.stringify(read());localStorage.setItem(key,raw);versions.set(key,raw);dirty.delete(key);msg('Работа сохранена на этом устройстве.');
+      const raw=JSON.stringify(read());localStorage.setItem(key,raw);versions.set(key,raw);dirty.delete(key);get('saved').textContent='';msg('Работа сохранена на этом устройстве.');
     }catch{msg('Не удалось прочитать или сохранить запись. Скачайте текст и проверьте файл перед выходом.');}
   }
   ['keep','restore','erase'].forEach(action=>get(action).onclick=()=>storage(action));

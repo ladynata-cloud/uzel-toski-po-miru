@@ -25,7 +25,7 @@ def register_books(lessons, grades, articles):
                    and ('«' + key(m[1]) + '»') in title and
                    (key(w['title'].split('«')[0].strip(' .').split()[-1]) in title)]
         if len(matches) == 1 and not fact:
-            fact = matches[0]['fact']
+            fact = matches[0]['title'] + '. ' + matches[0]['fact']
         BOOKS[code] = [name, fact]
     BOOKS.clear()
     for w in works:
@@ -65,7 +65,7 @@ def compose(slug):
     <noscript>Включите JavaScript для сборки текста или воспользуйтесь вопросами из занятий ниже.</noscript>
     <div data-station hidden>
     <label>Задание<select data-mode></select></label>
-    <p data-brief></p>
+    <p data-brief></p><p data-saved role="status"></p>
     <details data-source><summary>Прочитать учебный текст</summary><div class="cp-source"></div></details>
     <label>Вопрос или своя тема<textarea rows="2" data-topic></textarea></label>
     <div data-library hidden><label>Книга для собственного аргумента<select data-book></select></label>
@@ -74,11 +74,11 @@ def compose(slug):
     <div data-steps></div>
     <p class="cp-tools"><button type="button" class="button" data-join>Собрать черновик</button>
     <button type="button" class="button secondary" data-undo hidden>Вернуть прежнюю редакцию</button></p>
-    <label>Ваша редакция<textarea rows="8" data-result></textarea></label>
+    <label>Ваша редакция · после изменения шагов соберите её заново или внесите правки здесь<textarea rows="8" data-result></textarea></label>
     <p role="status" data-count></p><p data-mirror></p>
     <fieldset><legend>Самопроверка</legend><div data-checks></div></fieldset>
     <p class="fine">Считаем слова в вашей редакции без заголовка и отдельных чисел. Инициалы с фамилией и слова через дефис считаются за одно. Счёт ориентировочный. Смысл и точность проверьте с учителем.</p>
-    <p class="fine">Сохранение по кнопке только в этом браузере. На общем устройстве скачайте текст, затем удалите сохранённую копию. При смене задания записи остаются на этой странице до её закрытия.</p>
+    <p class="fine">Сохранение по кнопке только в этом браузере. На общем устройстве скачайте текст, затем удалите сохранённую копию. Черновики разных заданий и книг хранятся отдельно. Для возврата откройте то же задание с той же книгой.</p>
     <div class="cp-tools"><button type="button" class="button secondary" data-keep>Сохранить здесь</button>
     <button type="button" class="button secondary" data-restore>Открыть сохранённое</button>
     <button type="button" class="button secondary" data-erase>Удалить запись</button></div>
