@@ -1,0 +1,19 @@
+#compose {scroll-margin-top:5rem; border-block:1px solid #bcb3a5; padding-block:1.4rem; overflow-wrap:anywhere; min-width:0}
+#compose [hidden]{display:none!important}
+#compose label,#compose legend {display:block;font:600 1rem/1.5 system-ui,sans-serif;margin:.85rem 0 .35rem}
+#compose select,#compose textarea {display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:.65rem;margin:.35rem 0;background:#fffefb;border:1px solid #82796c;border-radius:5px;color:#182e41;font:400 1.04rem/1.55 Georgia,serif}
+#compose textarea{resize:vertical}
+#compose :focus-visible {outline:3px solid #126769;outline-offset:3px}
+#compose fieldset {min-inline-size:0;padding:.5rem 1rem 1rem;border:1px solid #bcb3a5}
+#compose fieldset label {font-weight:400}
+#compose input[type=checkbox]{width:1.15rem;height:1.15rem;vertical-align:middle;margin-right:.6rem}
+#compose .cp-tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+#compose .button{white-space:normal;max-width:100%;text-align:center}
+#compose .cp-source,#compose [data-mirror]:not(:empty){white-space:pre-wrap;padding:.85rem 1rem;border-left:3px solid #987042;background:#faf5e9;color:#162d40}
+#compose [data-count],#compose [data-message]{font-weight:bold}
+#compose [data-steps] details {margin:.8rem 0;padding:.6rem .85rem;background:rgba(164,135,86,.06)}
+#compose [data-steps] summary {cursor:pointer;font-size:1.17rem}
+@media print {
+ body.cp-printing > :not(.cp-sheet){display:none!important}
+ body.cp-printing > .cp-sheet{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font:12pt/1.5 Georgia,serif;color:black;background:white;padding:0}
+}

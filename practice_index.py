@@ -84,6 +84,9 @@ def publish_practice_index(page):
       </div>
       <aside>
         <h2>Если заниматься без интернета</h2>
+        <h2>Собрать письменный ответ по шагам</h2>
+        <p>По русскому языку · <a href="/k-sochineniyu/oge-russkiy/#compose">ОГЭ 13.1–13.3</a> · <a href="/k-sochineniyu/ege-russkiy/#compose">ЕГЭ 27</a> · <a href="/k-sochineniyu/itogovoe/#compose">Аргумент для итогового сочинения</a></p>
+        <p>По литературе · <a href="/k-sochineniyu/oge-literatura/#compose">ОГЭ 4 и 5</a> · <a href="/k-sochineniyu/ege-literatura/#compose">ЕГЭ 5, 10 и 11</a></p>
         <p>Скачайте <a href="{ESSAY_WORKSHOP}domashniy-trenazher.html" download>домашний тренажёр сочинения</a> и откройте файл в браузере. У него свой черновик. Для проверки через ГигаЧат нужен интернет.</p>
         <p>Браузер хранит записи на этом устройстве. На общем компьютере другие читатели могут их открыть. <a href="/proverka/#privacy">Как сохранить работу и кто её увидит</a></p>
         <p><a href="/k-sochineniyu/">Все шесть экзаменационных разделов</a> · <a href="/proverka/">Отправить работу учителю</a></p>

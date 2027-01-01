@@ -28,7 +28,8 @@ from essay_workshop.review_package import build_review_package
 from philosophy import publish_philosophy
 from reading_pages import publish_reading_pages, reading_path
 from reading_lists import publish_reading_lists
-from extra_reading import publish_extra_reading
+from extra_reading import publish_extra_reading, ESSAYS, CATALOGUE_ESSAYS, INDEPENDENT_ESSAYS
+from exam_paragraph import register_books, book_links
 from reader_catalogue import DATA_PATH, SEARCH_PATH, publish_reader_catalogue
 from reading_practice import publish_reading_practice
 from practice_index import publish_practice_index
@@ -330,6 +331,7 @@ for index,d in enumerate(LESSONS):
 <section id="writing"><span class="section-no">05 · Напишите</span><h2>Теперь — ваша мысль</h2><p>Выберите задачу и напишите свой ответ. Это учебное упражнение, не официальный экзаменационный вариант.</p><div class="practice" data-lesson="{d['slug']}"><label for="writing-mode">Над чем работаем</label><select id="writing-mode">{options}</select><p class="writing-prompt">{esc(d['prompts'][0][1])}</p>{reading_question}{draft_links}<label for="draft">Ваш черновик</label><textarea id="draft" maxlength="50000" placeholder="Сформулируйте мысль. Найдите ей подтверждение в тексте. Объясните, почему оно убедительно…" spellcheck="true" aria-describedby="draft-note"></textarea><div class="print-draft"></div><div class="draft-bar"><span class="word-count">Слов в черновике: 0</span><button type="button" class="button secondary" data-download disabled>Скачать черновик .txt</button><a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Подготовить письмо учителю</a><button class="button secondary" type="button" data-save-draft disabled>Сохранить в браузере</button><button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённый черновик</button></div><p class="fine" id="draft-note">Проверка бесплатная. Кнопка откроет письмо на ladynata3000@gmail.com. Проверьте текст, приложите скачанный файл, если ответ длинный, и отправьте письмо из своей почты. Сохранённая копия доступна другим пользователям этого браузера. На общем устройстве удалите её и закройте страницу. <a href="/proverka/" target="_blank" rel="noopener">Как отправить работу и сохранить черновик</a>. Счётчик слов ориентировочный.</p><p class="fine draft-status" role="status" aria-live="polite"></p></div>
 <noscript><p class="noscript">Для скачивания черновика включите JavaScript. Тексты и вопросы доступны без него; письменное задание можно выполнить в тетради.</p></noscript>
 <details><summary>Нужна опора для первого абзаца?</summary><p>{d['hint']}</p></details><details><summary>Самопроверка перед завершением</summary><ul class="checklist">{checklist}</ul><p>Прочитайте ответ вслух. В каком месте читателю может не хватить объяснения? Допишите его одним предложением.</p></details><details><summary>Учителю и родителям</summary><p>{d['teacher']}</p><p>После обсуждения попросите ученика переписать одно неточное предложение. Сравните две версии: стало ли яснее, на каком основании сделан вывод?</p></details></section>
+{book_links('lesson-' + d['slug'])}
 <section id="sources"><span class="section-no">06 · Источники</span><h2>Вернуться к первоисточникам</h2><ol class="sources">{sources}</ol><p class="fine">Цитаты отделены от учебного комментария. Сопоставления с христианской традицией — интерпретации мастерской, а не утверждения о прямом влиянии одного текста на другой.</p><p class="fine">Как применять навыки на экзамене: <a href="/k-sochineniyu/">шесть маршрутов творческой подготовки</a>.</p></section>
 {caucasus_nav('uvidet-drugogo') if d['slug']=='uvidet-drugogo' else ''}
 <div class="next-lesson"><a href="/masterskaya/">Все занятия</a><div><span>{'Следующее занятие' if index<len(LESSONS)-1 else 'Вернуться к первому занятию'}</span><a href="/masterskaya/{next_d['slug']}/">{next_d['title']}</a></div></div></article></div></div>'''
@@ -380,6 +382,7 @@ publish_music(page)
 publish_art(page)
 publish_textbooks(page)
 school_paths = publish_school(page, LESSONS, ART_LIBRARY)
+register_books(LESSONS, GRADES, ESSAYS + CATALOGUE_ESSAYS + INDEPENDENT_ESSAYS)
 exam_paths = publish_exams(page)
 essay_output = OUT / ESSAY_WORKSHOP.strip('/')
 (essay_output / 'domashniy-trenazher.html').write_bytes((ROOT / 'essay_workshop/domashniy-trenazher.html').read_bytes())

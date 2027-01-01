@@ -239,3 +239,13 @@ test('direct handover is checked in its own clause, including adverbs and negati
     ]) assert.equal(review(stage,text).kind,'reader-check',text);
   }
 });
+
+test('a saucer in a separate clause cannot conceal a transfer, a correction or a location',()=>{
+  for(const stage of ['episode','draft']){
+    assert.equal(review(stage,'Пирогов вручил Мерцалову крупные кредитные билеты, а рецепт оставил под блюдцем.').kind,'check-source');
+    assert.notEqual(review(stage,'Пирогов не вручил Мерцалову крупные кредитные билеты, а оставил их под блюдцем.').kind,'check-source');
+    assert.equal(review(stage,'Пирогов оставил деньги под подушкой.').kind,'verify-place');
+    assert.notEqual(review(stage,'Пирогов не оставил деньги под подушкой.').kind,'verify-place');
+    assert.notEqual(review(stage,'Пирогов дал Мерцалову три рубля на еду, а крупные билеты оставил под блюдцем.').kind,'check-source');
+  }
+});

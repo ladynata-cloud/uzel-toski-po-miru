@@ -10,6 +10,7 @@ from quote_sources import quote_block
 from essay_workshop.catalogue import load_catalog
 from essay_workshop.writing_practice import render_writing_practice
 from essay_workshop.theme_practice.bundle import planner_script
+from exam_paragraph import compose
 from exam_cases import exam_case
 from exam_argumentation import PATH as GUIDE, body as guide_body
 from exam_resources import PATH as RESOURCES, route_box, hub_callout, publish as publish_resources
@@ -153,10 +154,12 @@ def route_body(route, track):
         'ege-literatura': ('/trenazhery/sopostavlenie/', 'Написать сопоставительный абзац'),
     }
     href, label = exercises[slug]
-    workshop_link = f'<p><a class="button" href="{href}">{label}</a></p>'
+    entry = '' if slug == 'sobesedovanie' else '<a class="button secondary" href="#compose">Собрать ответ по шагам</a>'
+    workshop_link = f'<p><a class="button" href="{href}">{label}</a> {entry}</p>'
     return f'''<div class="wrap"><div class="breadcrumb"><a href="/k-sochineniyu/">К экзаменам</a><span>/</span>{e(route['stage'])}</div><header class="page-title"><p class="eyebrow">{e(route['stage'])} · 6 занятий и итоговая тренировка</p><h1>{e(route['title'])}</h1><p class="lead">{e(track['summary'])}</p>{lens_picker()}{workshop_link}</header>{nav(slug)}<div class="reading-layout"><nav class="reading-nav" aria-label="В этой ветке"><p class="eyebrow">Подготовка</p><a href="#format">Что требуется</a><a href="#materials">Документы и задания</a><a href="#lessons">Шесть занятий</a><a href="#lens">Как читать в выбранном ракурсе</a><a href="#repair">Как улучшить ответ</a><a href="#worked-case">Развёрнутый пример</a><a href="#practice">Мой черновик</a><a href="#sources">Источники</a></nav><article class="article exam-article">
 <section id="format"><h2>Что предстоит сделать</h2><p>{e(track['format'])}</p><div class="context-note">{e(track['version_note'])}</div><dl class="exam-facts">{facts}</dl><p><strong>Начните с короткой попытки:</strong> {e(track['lessons'][0]['task'])} Сохраните её и сравните со своей работой после шестого занятия.</p></section>
 {route_box(slug)}
+{compose(slug)}
 {lessons_html(track)}
 <section id="lens"><div data-reading-lens-only="secular"><h2>Как обосновать своё прочтение</h2><p>{e(LITERARY_METHOD[slug])}</p></div><div data-reading-lens-only="orthodox" hidden><h2>Как здесь помогает православное прочтение</h2><p>{e(lens['use'])}</p>{quote_block(route['quote'])}{prayer_note}<p><strong>Комментарий мастерской.</strong> {e(lens['example'])}</p><p>{e(lens['avoid'])}</p><p><a href="{GUIDE}">Пять шагов от нравственного понятия к доказательству</a></p></div></section>
 <section id="repair"><h2>Один ответ до и после редактирования</h2><div class="exam-repair"><div><h3>Пока слабо</h3>{weak}</div><div><h3>Точнее</h3><p>{e(repair['strong'])}</p></div></div><p>{e(repair['why'])}</p><h3>Что проверить особенно внимательно</h3><ul>{pitfalls}</ul></section>
@@ -164,6 +167,7 @@ def route_body(route, track):
 {exam_case(slug)}
 <section id="final-training"><h2>Итоговая тренировка</h2><h3>{e(track['final_practice']['title'])}</h3><p>{e(track['final_practice']['task'])}</p>{lens_questions(*EXAM_QUESTIONS[slug][6])}<button class="button secondary" type="button" data-exam-open="6">Перейти к итоговой работе</button><p>После проверки выберите одну содержательную ошибку и перепишите соответствующий абзац. В следующей попытке проверьте это место первым.</p></section>
 {timer() if slug == 'sobesedovanie' else ''}{practice(track)}
+<p class="fine">Готовитесь и к математике? <a href="https://mathexam.space/">Занятия и тренажёры ОГЭ и ЕГЭ на MathExam</a>.</p>
 <section id="sources"><h2>Проверить требования у ФИПИ</h2><ul class="sources">{links(track['sources'])}</ul><p class="fine">Проверено 9 октября 2026 года. Упражнения и образцы созданы мастерской; это не задания ФИПИ и не обещание тем экзамена. Религиозное согласие не оценивается. Раздел посвящён устной и письменной творческой работе; тестовая часть русского языка в него не входит.</p></section><p><a href="/k-sochineniyu/">Все шесть веток подготовки</a></p></article></div></div><script src="/assets/exam-practice.js" defer></script>'''
 
 

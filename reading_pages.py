@@ -21,6 +21,8 @@ TEXT_LINKS = {
 }
 
 
+from exam_paragraph import book_links
+
 def reading_path(grade, unit):
     return f'/shkola/{grade}/{unit["id"]}/'
 
@@ -97,7 +99,7 @@ def publish_reading_pages(page, lessons, art_library):
         <section id="tradition"><h2>Встреча со святоотеческой мыслью</h2><details><summary>Открыть цитату и вопрос к ней</summary>{quote_block(u['quote'])}<div class="school-dialogue"><h3>Комментарий мастерской</h3><p>{e(u['dialogue'])}</p></div>{additional_dialogue(str(n)+'-'+u['id'])}<p class="fine">Цитата и имя автора ведут к источнику. Знаком […] отмечены пропуски. <a href="/tsitaty/">Примечания к цитатам</a>.</p></details></section>
         <section id="revision"><span class="section-no">03 · Самопроверка</span>
         <h2>Что уточнить в ответе?</h2><p>{writing}</p>{revision_check(n, u)}
-        <p><a href="#draft">Вернуться к своему тексту</a></p>{workshop}<p><a href="{bridge}">{bridge_label}</a> · <a href="/filosofiya/">Общие вопросы о добре, свободе и надежде</a></p></section>
+        <p><a href="#draft">Вернуться к своему тексту</a></p>{workshop}{book_links("school-" + str(n) + "-" + u["id"]) if n >= 5 else ""}<p><a href="{bridge}">{bridge_label}</a> · <a href="/filosofiya/">Общие вопросы о добре, свободе и надежде</a></p></section>
         {art}{listening}
         {references_for_unit(n,u["id"])}{related_for_unit(n,u["id"])}<section id="sources"><h2>Тексты и источники</h2>{sources}<p>Объём чтения и варианты выбора указаны в начале разбора. Работайте с полным текстом выбранного произведения или названных фрагментов.</p><p><a href="{COLLECTION}">Подборка духовных цитат на biblioteka3.ru</a> · <a href="/tsitaty/">Примечания к цитатам</a> · <a href="/uchebniki/">Учебные линии и доступные фрагменты</a> · <a href="/shkola/#approach">Основания курса</a></p><p class="fine">Аналитические тексты подготовлены мастерской с помощью ИИ. Ученик может предложить другое прочтение, если обоснует его произведением. Религиозное согласие не является критерием оценки.</p></section>
         <nav class="next-lesson" aria-label="Продолжить курс"><a href="/shkola/{n}/#topics">Все темы {n} класса</a><a href="{reading_path(next_n, next_u)}">Далее: {e(next_u['title'])}</a></nav></article></div></div>'''

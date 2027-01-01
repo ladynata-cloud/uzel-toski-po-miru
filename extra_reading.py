@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from html import escape as e
 from collections import Counter
+from exam_paragraph import book_links
 from reading_choices import COMPARISONS, FIRST_TRIES, TRADITION_BY_READING
 from reading_lens import lens_picker, lens_questions, tradition_question
 from textbook_reading_data import SOURCES, entries
@@ -272,6 +273,7 @@ def essay_body(x):
     literary = ('Прочитайте ответ без одного из примеров. Что теперь осталось без объяснения?'
                 if paired else 'Какая из двух найденных деталей важнее для вашего ответа и почему?')
     body += lens_questions(literary, TRADITION_BY_READING.get(slug, tradition_question(x['quote'])))
+    body += book_links('read-' + slug)
     if x.get('note'):
         body += f'<aside class="context-note"><h2>Исторический текст и современные знания</h2><p>{e(x["note"])}</p><p><a href="{x["note_url"]}">Проверить справку ВОЗ</a></p></aside>'
     body += '<h2>Тексты и источники разбора</h2><ul>' + ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources) + '</ul>'
