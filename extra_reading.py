@@ -263,10 +263,10 @@ def essay_body(x):
         art['relation'] = art_questions[slug]
     optional = x['music'] == 'cello' and slug not in art_questions
     if optional:
-        body += '<details class="reading-pause"><summary>После чтения · посмотреть картину или послушать музыку</summary>'
+        body += '<details class="optional-listening"><summary>После чтения · посмотреть картину или послушать музыку</summary>'
     body += '<h2>Рядом с книгой</h2>' + figure(art)
     if x['music'] == 'cello' and not optional:
-        body += '<details class="reading-pause"><summary>Если хочется продолжить слушанием</summary>'
+        body += '<details class="optional-listening"><summary>Если хочется продолжить слушанием</summary>'
     body += f'<h2>Музыкальное сопровождение</h2><p><a href="/muzyka/#{x["music"]}">{e(music["composer"])}. {e(music["title"])}</a></p><p>{e(x["music_note"])}</p><p>По ссылке указаны исполнители и источник записи. Музыка включается только по вашему выбору.</p>'
     if x['music'] == 'cello':
         body += '</details>'
