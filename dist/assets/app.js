@@ -154,10 +154,12 @@
         (contact ? 'Проверьте, не попал ли сюда адрес, номер или ссылка. ' : '') +
         'Проверьте имена, школу и другие личные сведения вручную. Отправки с сайта нет.';
     };
-    box.addEventListener('toggle', () => {
+    // Native toggle fires in a later task. Populate before the first paint so
+    // an immediate edit can never be overwritten by that delayed event.
+    new MutationObserver(() => {
       text.value = box.open ? area.value : '';
       check();
-    });
+    }).observe(box, {attributes:true, attributeFilter:['open']});
     text.addEventListener('input', check);
     window.addEventListener('pagehide', () => { text.value = ''; box.open = false; });
     exportCopy.addEventListener('click', () => {

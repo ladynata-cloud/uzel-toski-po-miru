@@ -159,6 +159,10 @@ async function readingPaths(browser, root, output) {
       assert.match(await by('.teacher-copy [role="status"]').innerText(),/номер или ссылка/);
       const selected='Я вижу эту деталь иначе.';
       await temp.fill(selected);
+      await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
+      assert.equal(await by('.practice .print-draft').textContent(),selected);
+      await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+      assert.equal(await by('.practice .print-draft').textContent(),draft);
       const [file] = await Promise.all([page.waitForEvent('download'),by('.teacher-copy button').click()]);
       assert.equal(file.suggestedFilename(),'otvet.txt');
       assert.equal((await fs.readFile(await file.path(),'utf8')).replace(/^\uFEFF/u,''),selected);
