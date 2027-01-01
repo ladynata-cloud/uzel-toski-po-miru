@@ -42,7 +42,7 @@ async function readingPaths(browser, root, output) {
       }
       await visit('');
       await checkFit('home');
-      assert.match(await by('.home-sample blockquote').innerText(),/Погода вначале была хорошая, тихая/);
+      assert.match(await by('.home-sample > blockquote').innerText(),/Погода вначале была хорошая, тихая/);
       assert.ok(await by('.sample-pair > summary').evaluate(s => s.getBoundingClientRect().top < innerHeight));
       const practiceLink = by('.home-opening a[href$="/praktika-chteniya/"]');
       assert.ok(await practiceLink.isVisible());
@@ -51,8 +51,17 @@ async function readingPaths(browser, root, output) {
       await page.keyboard.press('Enter');
       assert.ok(await by('.sample-variants').isVisible());
       assert.ok(await by('.sample-comment p').first().isHidden());
-      await by('.sample-comment summary').click();
+      await by('.sample-pair .sample-comment summary').click();
       assert.ok(await by('.sample-comment p').first().isVisible());
+      const nextPassage = by('.sample-continuation');
+      assert.ok(await nextPassage.locator('blockquote').first().isHidden());
+      await nextPassage.locator('summary').first().click();
+      assert.match(await nextPassage.innerText(), /Кричали дрозды/u);
+      assert.match(await nextPassage.innerText(), /всё смолкло/u);
+      assert.ok(await nextPassage.locator('.sample-comment p').isHidden());
+      await nextPassage.locator('.sample-comment summary').click();
+      assert.ok(await nextPassage.locator('.sample-comment p').isVisible());
+      await checkFit('student-continuation');
       await by('.home-sample .sample-next').click();
       await by('#reading-source-text').getByText('Погода вначале была хорошая, тихая.').waitFor();
       assert.equal(await by('[data-mode="before"]').getAttribute('aria-pressed'), 'true');
