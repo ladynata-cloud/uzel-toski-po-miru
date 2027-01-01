@@ -210,3 +210,23 @@ test('every discussion offers both lenses only in its after-reading record', () 
     if (card.id === 'work-potaennyy-les') assert.match(pair.orthodox, /странице 9/u);
   }
 });
+
+test('private clues identify the work without disclosing its ending', () => {
+  for (const clue of ['Мерцалов','Мерцаловых','Мерцалову','Пирогов','Пирогова']) {
+    assert.deepEqual(matches(clue), ['work-chudesnyy-doktor']);
+  }
+  assert.deepEqual(matches('пирог'), []);
+  assert.deepEqual(matches('Антон Павлович Чехов'), matches('Чехов'));
+  assert.deepEqual(matches('Александр Иванович Куприн'), matches('Куприн'));
+  assert.deepEqual(matches('Антон Павлович Чехов Каштанка'), []);
+  assert.deepEqual(matches('Мальчик и ласточка на Марсе'), []);
+  assert.deepEqual(matches('конь слушает извозчика'), ['work-toska']);
+  assert.deepEqual(matches('лошадь'), []);
+  assert.deepEqual(matches('фамилию лошади'), []);
+  const initial = firstReadingReply(urls, catalog, [], 'рассказ Чехова');
+  for (const clue of ['лошадь','лошадёнка','кобылочка']) {
+    const reply = firstReadingReply(urls, catalog, initial.indices, clue);
+    assert.deepEqual(reply.links.map(link => link.id), ['work-toska']);
+    assert.doesNotMatch(reply.text, /кобыл|лошад|конюшн/iu);
+  }
+});

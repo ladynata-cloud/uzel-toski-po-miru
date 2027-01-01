@@ -74,6 +74,14 @@ const EssayAnswerFeedback = (() => {
     if (/^(?:я (?:считаю|думаю|полагаю)(?: что)?|мне кажется(?: что)?|на мой взгляд|по моему мнению|потому что|так как|этот пример (?:показывает|доказывает)(?: что)?|таким образом)$/u.test(words)) {
       return finding('unfinished','Вся запись занимает только вводные слова. Мысль после них ещё можно дописать.',next,text);
     }
+    if (['thesis','episode','link','draft'].includes(stage)) {
+      if (/^(?:да|нет|точно|конечно|наверное|согласен|согласна|несомненно|верно|пожалуй)$/u.test(words)) {
+        return finding('too-short','Пока есть только короткий ответ. Как бы ты пояснил его собеседнику?',next,text);
+      }
+      if (/^([а-я]+) (?:это )?\1$/u.test(words)) {
+        return finding('circular','Одно и то же слово повторяется в начале и в конце.','Как проявляется это качество в поступке героя? Опиши его, не повторяя слово.',text);
+      }
+    }
     const claim=words.replace(/^(?:я (?:считаю|думаю|полагаю) что|по моему мнению) /u,'');
     if (topic && claim===norm(topic)) return finding('topic-echo','В поле повторена формулировка выбранной темы.',topicQuestion(topic),text);
     if (stage==='link' && context.episode && words===norm(context.episode)) {
@@ -81,6 +89,14 @@ const EssayAnswerFeedback = (() => {
     }
     if ((stage==='link' || stage==='episode') && context.thesis && words===norm(context.thesis)) {
       return finding('thesis-echo','Эта запись целиком повторяет твой тезис.',next,text);
+    }
+    // Only invite a closer look at a generalisation. A lexical match is not a grade.
+    if (stage==='link' && context.episode && context.thesis && /(?:^| )(?:всем нам|мы все|нам всем|каждому из нас)(?: |$)/u.test(words)) {
+      const roots=value=>norm(value).split(' ').filter(w=>w.length>=4 && !/^(?:потому|всем|каждому|этот|этого|когда|после|чтобы)$/u.test(w)).map(w=>w.slice(0,4));
+      const anchors=new Set(roots([context.thesis,context.episode,topic,work?.title].join(' ')));
+      if (!roots(words).some(root=>anchors.has(root))) {
+        return finding('connect-episode','Здесь ты говоришь о многих людях. Как эта мысль связана с выбранной сценой?','Назови одно действие героя. Как оно помогает обосновать мысль «'+context.thesis.trim()+'»?',text);
+      }
     }
     const parts=text.match(/[^.!?…\n]+[.!?…]*/gu)?.map(s=>s.trim()).filter(Boolean) || [text];
     const last=parts[parts.length-1];
@@ -97,20 +113,23 @@ const EssayAnswerFeedback = (() => {
       const money='(?:деньги|купюры|купюр|кредитные билеты|кредитных билетов)';
       const amount='(?:несколько )?(?:крупные |крупных )?';
       const receiver='(?:мерцалову |ему )?';
-      const gaveInHand=new RegExp('(?:^| )дал '+receiver+'(?:'+amount+money+' '+receiver+'в руки|в руки '+receiver+amount+money+')(?: |$)','u');
+      const inHand='(?:прямо |лично )?в руки';
+      const gaveInHand=new RegExp('(?:^| )дал '+receiver+'(?:'+amount+money+' '+receiver+inHand+'|'+inHand+' '+receiver+amount+money+')(?: |$)','u');
       const transfers=[];
       for (const sentence of parts) {
         const phrase=norm(sentence);
         // These are sentence-local signals, not a verdict on the whole retelling.
-        if (/(?:^| )(?:не|нельзя|неверно|ошибочно|ошибк[а-я]*|если|бы)(?: |$)|блюдц/u.test(phrase) || /[?«»"]/u.test(sentence)) continue;
+        if (/(?:^| )(?:нельзя|неверно|ошибочно|ошибк[а-я]*|если|бы|не [а-я]+ что)(?: |$)|блюдц/u.test(phrase) || /[?«»"]/u.test(sentence)) continue;
         if (stage==='draft' && !/(?:^| )(?:пирогов|мерцалову)(?: |$)/u.test(phrase)) continue;
         // Keep two money episodes separate even when they share one sentence.
         for (const statement of sentence.split(/[,;]|\s+(?:а затем|затем|потом)\s+/iu)) {
           const clause=norm(statement), largeBills=largeBanknotes.test(clause);
+          // A later clause («и тот не сразу понял») does not negate the transfer.
+          if (/(?:^| )(?:не|ни)(?: |$)/u.test(clause)) continue;
           // The earlier three roubles for food are an allowed, distinct detail.
           if (/(?:^| )(?:три|3) рубл/u.test(clause) ||
               !largeBills && /на (?:еду|пищу|продукты|чай|сахар|булки)(?: |$)/u.test(clause)) continue;
-          const handed=/(?:^| )вруч(?:ил[аи]?|ает)(?: |$)/u.test(clause) ||
+          const handed=/(?:^| )(?:вруч(?:ил[аи]?|ает)|протянул[аи]?|протягивает)(?: |$)/u.test(clause) ||
             /(?:^| )(?:лично|в руки|из рук)(?: |$)/u.test(clause) && /переда|отда/u.test(clause);
           if (/деньг|денег|купюр|кредитн/u.test(clause) && (handed || gaveInHand.test(clause))) {
             transfers.push({sentence,largeBills});

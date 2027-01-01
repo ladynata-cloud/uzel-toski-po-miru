@@ -40,7 +40,18 @@ def opening():
           <p>А если при чтении выделить голосом «тихая»? Попробуйте и послушайте, куда теперь сместилось внимание.</p>
         </details>
       </details>
-      <a class="sample-next" href="{SEARCH_PATH}?first=work-student">Читать «Студента» по шагам <span aria-hidden="true">→</span></a>
+      <details class="sample-continuation">
+        <summary>Читать дальше и проверить догадку</summary>
+        <p>Прислушайтесь к началу и концу <a href="https://ilibrary.ru/text/979/p.1/index.html">первого абзаца «Студента»</a>.</p>
+        <blockquote>Кричали дрозды, и по соседству в болотах что-то живое жалобно гудело […]</blockquote>
+        <blockquote>[…] некстати подул с востока холодный пронизывающий ветер, всё смолкло.</blockquote>
+        <p>Вначале погода «тихая», хотя птицы кричат. А когда «всё смолкло», назвали бы вы эту тишину хорошей? Какое слово подсказало вам ответ?</p>
+        <details class="sample-comment"><summary>Сравнить с наблюдением мастерской</summary>
+          <p>Мы задержались на слове «некстати». Ветер мешает кому-то, у кого были свои планы на этот вечер. Чьими глазами мы уже смотрим на лес?</p>
+        </details>
+        <p><a href="/masterskaya/svyaz-vremen/">После чтения рассказа — обсудить встречу у костра</a></p>
+      </details>
+      <a class="sample-next" href="{SEARCH_PATH}?first=work-student">Разобрать первую фразу «Студента» по шагам <span aria-hidden="true">→</span></a>
     </section>
     <a class="home-index-link" href="{READING_PRACTICE_PATH}">Выбрать одно из четырёх коротких занятий</a>
   </div>

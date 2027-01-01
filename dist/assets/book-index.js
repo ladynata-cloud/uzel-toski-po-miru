@@ -23,8 +23,9 @@
       const titleWords = normalize(title.textContent).split(' ');
       const name = Array.from(row.querySelector('.bi-name').children, el => el.textContent).join(' ');
       const nameIndex = normalize(name + ' ' + (row.dataset.authorName || ''));
+      const characters = new Set(normalize(row.dataset.characters || '').split(' '));
       const links = Array.from(row.querySelectorAll('a[data-kind]'), link => ({
-        link, kind: link.dataset.kind, grades: link.dataset.grade.split(' '),
+        link, characters, kind: link.dataset.kind, grades: link.dataset.grade.split(' '),
         index: nameIndex + ' ' + normalize(link.textContent)
       }));
       return {row, links, title, titleWords};
@@ -46,7 +47,7 @@
         for (const record of links) {
           const show = (!grade.value || record.grades.includes(grade.value))
             && (!kind.value || kind.value === record.kind)
-            && words.every(({word, stem}) => record.index.includes(word)
+            && words.every(({word, stem}) => record.index.includes(word) || record.characters.has(word)
               || (stem && titleWords.some(part => part.startsWith(stem))));
           if (show && !matched) {
             matched = true;

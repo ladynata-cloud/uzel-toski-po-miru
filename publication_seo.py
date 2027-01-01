@@ -10,6 +10,7 @@ from site_config import SITE_URL
 # Update only the entry concerned when the text receives a substantial revision.
 # The list is deliberately explicit: new essays cannot inherit an old date.
 REVISED = {
+    '/chtenie/razbory/senior-059/': '2027-01-01',
     # Git c09ce0ba through 9cc2efbf. The essays already carry this visible date.
     '/filosofiya/pochemu-dobro-pobedit-zlo/': '2026-12-26',
     '/filosofiya/pochemu-dobro-silnee-zla/': '2026-12-26',
@@ -36,7 +37,7 @@ HISTORY_PUBLISHED = '2026-12-26'
 SECTION_DATES = {
     '/filosofiya/': '2026-12-26',
     '/tsitaty/': '2026-12-26',
-    '/o-proekte/': '2026-12-26',
+    '/o-proekte/': '2027-01-01',
     '/chtenie/sopostavleniya/': '2026-12-27',
 }
 MONTHS = ('января', 'февраля', 'марта', 'апреля', 'мая', 'июня',

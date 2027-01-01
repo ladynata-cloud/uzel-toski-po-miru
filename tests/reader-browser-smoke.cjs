@@ -330,6 +330,7 @@ async function run() {
   catch (error) {
     report.status = 'fail';
     report.error = {case:activeCase,message:error.message,stack:error.stack};
+    console.error(activeCase, error.stack || error.message);
     process.exitCode = 1;
   } finally {
     if (browser) {
