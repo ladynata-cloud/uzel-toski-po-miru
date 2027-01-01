@@ -212,3 +212,30 @@ test('multiple readings have the same criteria and do not receive a simulated gr
     assert.doesNotMatch(a.observation+' '+a.next,/зач[её]т|балл|верно|неверно/iu);
   }
 });
+
+test('a short answer prompts a next step while a brief event stays open to the reader',()=>{
+  for (const stage of ['thesis','episode','link','draft']) {
+    for (const text of ['Да.','Нет','Конечно!']) assert.equal(review(stage,text).kind,'too-short');
+  }
+  assert.equal(review('thesis','Добро — это добро.').kind,'circular');
+  for (const text of ['Пирогов ушёл.','Врач не назвался.']) assert.equal(review('episode',text).kind,'reader-check');
+  const context={thesis:'Помощь может сохранить достоинство человека.',episode:'После ухода врача Мерцалов нашёл деньги под блюдцем.'};
+  assert.equal(review('link','Потому что всем нам нравится поэзия.',context).kind,'connect-episode');
+  assert.equal(review('link','Всем нам важно сохранить достоинство.',context).kind,'reader-check');
+});
+
+test('direct handover is checked in its own clause, including adverbs and negation',()=>{
+  for (const stage of ['episode','draft']) {
+    for (const text of [
+      'Пирогов дал Мерцалову крупные кредитные билеты прямо в руки.',
+      'Пирогов протянул Мерцалову крупные кредитные билеты лично.',
+      'Пирогов вручил Мерцалову крупные кредитные билеты, и тот не сразу понял, что произошло.'
+    ]) assert.equal(review(stage,text).kind,'check-source',text);
+    for (const text of [
+      'Крупные кредитные билеты доктор не вручал Мерцалову лично, а оставил под блюдцем.',
+      'Пирогов не давал Мерцалову крупные кредитные билеты прямо в руки.',
+      'Не думаю, что Пирогов протянул Мерцалову крупные кредитные билеты.',
+      'Пирогов протянул Мерцалову три рубля на еду.'
+    ]) assert.equal(review(stage,text).kind,'reader-check',text);
+  }
+});

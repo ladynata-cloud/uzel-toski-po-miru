@@ -50,6 +50,7 @@ WORKSHOP_MARKUP
 <input type="search" id="memory-query" maxlength="300" placeholder="Например, разбирали горницу">
 <button id="memory-send" class="button" type="submit">Найти</button>
 <button class="button secondary" type="reset">Начать заново</button></div>
+<p id="memory-catalogue-help" class="fine" hidden>В полном каталоге ищите по автору, названию или теме. Имена героев указаны лишь для некоторых книг.</p>
 <a id="memory-catalogue" href="/katalog/" hidden>Искать в полном каталоге с тем же запросом</a>
 <p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
 <div class="memory-actions" id="memory-actions" hidden>

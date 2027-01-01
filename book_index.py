@@ -245,6 +245,13 @@ def _records(lessons):
                    f'{note} · {label}', row['theme'], '')
 
 
+_CHARACTERS = {
+    ('Чудесный доктор', 'Куприн'): 'Мерцалов Мерцалова Мерцалову Мерцаловых Мерцаловы Пирогов Пирогова',
+    ('Тоска', 'Чехов'): 'Иона Ионы Ионе Потапов извозчик',
+    ('Куст сирени', 'Куприн'): 'Алмазов Алмазова Алмазовых',
+}
+
+
 def _book_html(title, author, links):
     content = []
     for path, kind, grades, label, topic, theme in links:
@@ -254,6 +261,9 @@ def _book_html(title, author, links):
             f'<span>{esc(label)}</span> {esc(topic)}{extra}</a>')
     full_name = _AUTHOR_ALIASES.get(_key(author))
     alias = f' data-author-name="{esc(full_name)}"' if full_name and full_name != author else ''
+    characters = _CHARACTERS.get((title, author.split()[-1])) if author else None
+    if characters:
+        alias += f' data-characters="{esc(characters)}"'
     return (f'<li class="bi-work"{alias}><div class="bi-name"><a href="{esc(links[0][0])}">{esc(title)}</a>'
             f'<span>{esc(author)}</span></div><div class="bi-links">{"".join(content)}</div></li>')
 

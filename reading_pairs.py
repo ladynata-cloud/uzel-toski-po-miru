@@ -225,6 +225,13 @@ def reading_links(path):
             f'<p>{escape(other.observation)}</p>'
             f'<p>{_link(PAIRS_PATH + "#" + pair.anchor, pair.question)}</p>'
         )
+    elif path == '/masterskaya/yushka-nevidimoe-dobro/':
+        heading = 'Прочитать рядом'
+        content = (
+            '<p>Девушка выучилась на врача и приехала лечить Юшку. Она опоздала. '
+            'Можно ли назвать это победой добра? Что меняет ваш ответ, когда вы узнаёте, как она жила дальше?</p>'
+            f'<p>{_link("/filosofiya/pochemu-dobro-pobedit-zlo/", "Почему добро победит зло")}</p>'
+        )
     elif path in _CATALOGUES:
         heading = TITLE
         content = (f'<p>{escape(_CATALOGUES[path])}</p>'
