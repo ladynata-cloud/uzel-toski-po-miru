@@ -84,7 +84,7 @@ def section(slug):
         exam = slug.split('-')[0]
         online = f'''<h3>Попрактиковаться на «Решу»</h3><ul class="resource-selections">{selections}</ul><p><a href="{external['catalog_url']}">Полный каталог: {e(external['name'])}</a> · <a href="https://fipi.ru/{exam}/otkrytyy-bank-zadaniy-{exam}">Открытый банк ФИПИ</a></p><p class="fine">В просмотренных каталогах «Решу» указан 2026 год; есть и задания прошлых лет. Они подходят для тренировки отдельных умений, но инструкции и критерии для экзамена 2027 года проверяйте по ФИПИ. Ответы и результаты с другого сайта сюда автоматически не переносятся.</p>'''
     year = '2026/27 учебный год' if slug == 'itogovoe' else '2027 год'
-    return f'''<section class="resource-section" id="{slug}"><p class="eyebrow">{year}</p><h2>{LABELS[slug]}</h2><p>{DESCRIPTIONS[slug]}</p><h3>Документы ФИПИ</h3><div class="resource-documents">{current}</div>{changes}{online}<div class="resource-actions"><a class="button" href="/k-sochineniyu/{slug}/?practice=external#practice">Написать свой ответ</a><a href="/k-sochineniyu/{slug}/#lessons">Сначала пройти занятия мастерской</a></div><p class="fine">Для проверки укажите источник и номер задания. Сохранить ответ или открыть письмо в мастерскую можно в черновике.</p>{extras}</section>'''
+    return f'''<section class="resource-section" id="{slug}"><p class="eyebrow">{year}</p><h2>{LABELS[slug]}</h2><p>{DESCRIPTIONS[slug]}</p><h3>Документы ФИПИ</h3><div class="resource-documents">{current}</div>{changes}{online}<div class="resource-actions"><a class="button" href="/k-sochineniyu/{slug}/?practice=external#practice">Написать свой ответ</a><a href="/k-sochineniyu/{slug}/#lessons">Сначала пройти занятия мастерской</a></div><p class="fine">Для проверки укажите источник и номер задания. В черновике можно сохранить ответ или подготовить копию для своего учителя.</p>{extras}</section>'''
 
 
 def body():
@@ -110,5 +110,5 @@ def publish(page):
     file = ROOT / 'dist/assets/exams/materialy-i-ssylki.txt'
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_text('\n'.join(lines) + '\n', encoding='utf-8-sig')
-    page(PATH, 'Материалы ФИПИ и задания «Решу ЕГЭ / ОГЭ»', 'Документы ФИПИ по русскому языку и литературе, критерии, подборки заданий и черновик для отправки на проверку.', body(), active='exam')
+    page(PATH, 'Материалы ФИПИ и задания «Решу ЕГЭ / ОГЭ»', 'Документы ФИПИ по русскому языку и литературе, критерии, подборки заданий и черновик для самостоятельной работы.', body(), active='exam')
     return [PATH]

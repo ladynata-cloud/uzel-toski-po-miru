@@ -302,7 +302,11 @@ def verify():
     for file in OUT.rglob('index.html'):
         route = '/' + str(file.relative_to(OUT).parent).replace('\\', '/') + '/'
         if route == '/./': route = '/'
-        p = Page(); p.feed(file.read_text()); pages[route] = p
+        html = file.read_text()
+        for stale in ('откроет письмо в вашей почте', 'открыть письмо в мастерскую', 'для отправки на проверку', 'data-email-draft', 'пришлите свой текст'):
+            if stale in html.lower():
+                errors.append((route, 'obsolete review instructions', stale))
+        p = Page(); p.feed(html); pages[route] = p
         if p.canonicals != [SITE_URL + route]: errors.append((route, 'canonical mismatch', p.canonicals))
         if p.og_urls != [SITE_URL + route]: errors.append((route, 'og:url mismatch', p.og_urls))
         if len(p.titles) != 1 or not p.titles[0].strip():
