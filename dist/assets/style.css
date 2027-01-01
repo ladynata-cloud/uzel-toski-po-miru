@@ -114,3 +114,19 @@
 .exam-sources { margin-block:0 1.6rem }
 .exam-sources summary { padding-block:.7rem; color:var(--accent); font-weight:bold }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }
+
+/* Reading choices and device controls */
+.lens-choice-note{font:400 .94rem/1.55 var(--sans,system-ui,sans-serif);max-width:54em;margin:.4rem 0 1.2rem;color:var(--ink);overflow-wrap:anywhere}
+.reader-privacy,.review-guide,.privacy-device,#memory-destination{overflow-wrap:anywhere}
+.reader-privacy h1,.review-guide h1{font-size:clamp(2.4rem,5vw,4.7rem);line-height:1.06}
+.privacy-device{background:#eeeae1;color:#172e42;padding:clamp(.9rem,3vw,2rem);margin-block:2rem;border-block:1px solid #c4bda9;scroll-margin-top:2rem}
+.privacy-device h2{margin-top:0}
+#device-rows>div{border-top:1px solid #b7ae9b;margin-top:1rem;padding:.85rem 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
+#device-rows span{flex:1 1 13rem}
+#device-panel .button,.review-guide .button{white-space:normal;max-width:100%;box-sizing:border-box;line-height:1.4}
+@media print{#device-panel{display:none!important}}
+.practice .teacher-copy{margin:1rem 0 0;border-top:1px solid var(--line);padding-top:1rem}
+.practice .teacher-copy textarea{display:block;min-height:8rem;font:1.06rem/1.5 Georgia,serif;padding:.7rem;margin-top:.6rem}
+.practice .teacher-copy summary{font-weight:600;cursor:pointer}
+.practice .teacher-copy .button{max-width:100%;white-space:normal}
+@media print{.practice .teacher-copy{display:none!important}}

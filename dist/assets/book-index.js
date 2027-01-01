@@ -72,7 +72,15 @@
   const controls = {q: query, grade, kind};
   function restore() {
     const params = new URLSearchParams(location.search);
-    query.value = (params.get('q') || '').slice(0, query.maxLength);
+    // A fragment stays in the browser. Continue reading older shared ?q= links.
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    query.value = (fragment.get('q') || params.get('q') || '').slice(0, query.maxLength);
+    if (params.has('q')) {
+      const clean = new URL(location.href);
+      clean.searchParams.delete('q');
+      clean.hash = query.value ? new URLSearchParams({q: query.value}).toString() : '';
+      try { history.replaceState(history.state, '', clean.href); } catch {}
+    }
     for (const id of ['grade', 'kind']) {
       const value = params.get(id);
       controls[id].value = Array.from(controls[id].options).some(o => o.value === value) ? value : '';
@@ -83,8 +91,10 @@
   function change() {
     render();
     const url = new URL(location.href);
-    url.hash = '';
-    for (const [id, control] of Object.entries(controls)) {
+    url.searchParams.delete('q');
+    url.hash = query.value.trim() ? new URLSearchParams({q: query.value.trim()}).toString() : '';
+    for (const id of ['grade', 'kind']) {
+      const control = controls[id];
       if (control.value.trim()) url.searchParams.set(id, control.value.trim());
       else url.searchParams.delete(id);
     }

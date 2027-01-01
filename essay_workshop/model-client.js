@@ -34,6 +34,12 @@
       details.querySelector('summary').textContent = 'Спросить у моего ГигаЧата';
       details.querySelector('.ew-small').textContent = 'Родитель сам отправляет выбранный фрагмент, тему, книгу, ракурс и вопрос через свой личный GigaChat API. Ответ появится здесь.';
     }
+    if (!personal) {
+      const destination = document.createElement('p');
+      destination.className = 'ew-small';
+      destination.textContent = 'Сервис получателя — ' + origin + '. Не включай в вопрос и фрагмент личные сведения. С внешним помощником работай вместе со взрослым.';
+      details.querySelector('form').before(destination);
+    }
     mount.replaceChildren(details);
     const form = details.querySelector('form');
     const button = form.querySelector('button');

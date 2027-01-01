@@ -3,7 +3,7 @@
 Правило от 2 октября 2026 года дополнено с разрешения автора проекта 26 декабря 2026 года.
 
 1. Разрешены два собрания с их тематическими страницами.
-   - [Цитаты из творений святых отцов и других духовных авторов](http://www.biblioteka3.ru/biblioteka/citaty/).
+   - [Цитаты из творений святых отцов и других духовных авторов](https://www.biblioteka3.ru/biblioteka/citaty/).
    - «Сокровищница духовной мудрости» в электронных публикациях
      [biblioteka3.ru](https://www.biblioteka3.ru/biblioteka/sokrovishhnica-duhovnoj-mudrosti/index.html)
      и [«Азбуки веры»](https://azbyka.ru/otechnik/prochee/sokrovishnitsa-duhovnoj-mudrosti/).

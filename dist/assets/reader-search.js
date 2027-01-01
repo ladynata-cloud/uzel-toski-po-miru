@@ -312,7 +312,7 @@
     if (!catalogueBase) return;
     const url = new URL(catalogueBase);
     const value = work === null ? query.trim() : '';
-    if (value) url.searchParams.set('q', value);
+    if (value) url.hash = 'q=' + encodeURIComponent(value);
     if (catalogueHeader) catalogueHeader.href = url.href;
     catalogue.href = url.href;
     catalogue.hidden = !value;
@@ -491,9 +491,8 @@
     const context = selected === null ? {surface: 'reader', mode: 'before_reading'} :
       {surface: 'reader', mode: 'after_reading', workId: cards[selected].id};
     try {
-      const requestText = selected === null ? q : q + '\nРакурс чтения: ' +
-        (lens === 'orthodox' ? 'православный. Если предлагаешь толкование, отличай его от слов автора.' :
-          'общелитературный. Опирайся на текст и художественные детали.');
+      // The selected perspective is a local preference. Never append it to a message.
+      const requestText = q;
       const reply = await client.ask({site: 'uzel', message: requestText, context, state: serverState || undefined}, {signal: controller.signal});
       if (token !== revision) return;
       if (!reply || reply.site !== 'uzel' || reply.version !== 1 || !reply.reply) {
@@ -564,6 +563,13 @@
   consent.addEventListener('change', () => {firstMode(); field.focus();});
   document.getElementById('memory-dialogue').hidden = false;
   document.getElementById('memory-transport').hidden = !serverOrigin;
+  document.getElementById('memory-destination').textContent = serverOrigin;
+  consent.checked = false;
+  window.addEventListener?.('pagehide', () => {
+    consent.checked = false;
+    request?.abort();
+    serverState = null;
+  });
   form.hidden = false;
   firstMode();
   // Only an explicit first-line link may open a packet automatically.

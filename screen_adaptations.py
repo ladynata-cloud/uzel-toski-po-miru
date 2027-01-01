@@ -18,7 +18,7 @@ def film_companions(slug):
             f'<img src="{e(item["image"], quote=True)}" width="{item["width"]}" height="{item["height"]}" '
             f'alt="{e(item["alt"], quote=True)}" loading="lazy" decoding="async"></a>'
             f'<figcaption><strong>{e(item["title"])}</strong><span>{e(item["credit"])}</span>'
-            f'<span>{e(item["relation"])}</span><span class="artwork-credit">'
+            f'<span>{e(item["relation"])}</span><span class="artwork-credit">{e(item["rights"])} '
             f'<a href="{e(item["source"], quote=True)}">Источник кадра</a> · '
             f'<a href="{e(item["verification_source"], quote=True)}">Сведения о фильме</a>'
             + (f' · {e(item["timecode_label"])}' if item.get('timecode_label') else '')

@@ -43,15 +43,15 @@ def first_response(grade, unit, has_sources):
             </div>
             <p class="fine draft-status" role="status" aria-live="polite"></p>
             <p class="fine" id="draft-note">Сохраняйте ответ после правок. На общем устройстве сохранённую копию могут прочитать другие. Для надёжности скачайте файл.</p>
-            <details><summary>Отправить учителю или удалить копию из браузера</summary>
-                <p>Проверьте адрес и текст в своей почте. Письмо отправляете вы. Длинный ответ приложите файлом. <a href="/proverka/">О бесплатной проверке и черновиках</a></p>
+            <details><summary>Показать учителю или удалить копию из браузера</summary>
+                <p>Можно показать экран или скачать ответ. Прочитайте файл вместе со взрослым. Уберите имена одноклассников, название школы и другие личные сведения.</p>
                 <div class="draft-bar">
-                    <a class="button secondary" data-email-draft href="mailto:ladynata3000@gmail.com">Открыть письмо</a>
+                    <a class="button secondary" data-review-guide href="/proverka/" target="_blank" rel="noopener noreferrer">Как показать работу учителю</a>
                     <button class="button secondary" type="button" data-delete-draft disabled>Удалить сохранённую копию</button>
                 </div>
                 <p class="fine">После удаления текст останется в поле до закрытия страницы.</p>
             </details>
-            <noscript><p>Без JavaScript можно читать вопросы и разбор. Скопируйте свой ответ перед уходом со страницы. Вставьте его в письмо вручную.</p></noscript>
+            <noscript><p>Без JavaScript можно читать вопросы и разбор. Скопируйте свой ответ перед уходом со страницы. Покажите выбранный текст своему учителю.</p></noscript>
         </div>{followup}
     </section>'''
 

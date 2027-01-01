@@ -48,7 +48,7 @@
   const heading = () => school || select.selectedOptions[0].textContent;
   const status = practice.querySelector('.draft-status');
   const download = practice.querySelector('[data-download]');
-  const email = practice.querySelector('[data-email-draft]');
+  const guide = practice.querySelector('[data-review-guide]');
   const save = practice.querySelector('[data-save-draft]');
   const forget = practice.querySelector('[data-delete-draft]');
   const taskSource = practice.querySelector('[data-draft-source]');
@@ -78,15 +78,6 @@
     download.disabled = !area.value.trim();
     if (save) save.disabled = !area.value.trim();
     if (forget) forget.disabled = hasSavedCopy === false;
-    if (email) {
-      const title = document.querySelector('h1').textContent.trim();
-      const intro = title + '\n' + heading() + '\n' + window.location.href + '\n\n';
-      const full = intro + (school ? assignment() + '\n\n' : '') + sourceLine() + (sourceText() ? '\n' : '') + area.value;
-      const longDraft = encodeURIComponent(full).length > 1600;
-      const body = longDraft ? intro + 'Здравствуйте! Мой ответ и источник задания — в приложенном файле.\n\n' : full;
-      email.href = 'mailto:ladynata3000@gmail.com?subject=' + encodeURIComponent('Литературная мастерская: ' + title.slice(0, 80)) + '&body=' + encodeURIComponent(body);
-      email.dataset.attachFile = String(longDraft);
-    }
   };
   const updatePrompt = () => {
     if (select) prompt.textContent = select.selectedOptions[0].dataset.prompt;
@@ -144,19 +135,50 @@
     changed = false;
     status.textContent = 'Черновик подготовлен к скачиванию. Проверьте папку загрузок.';
   });
-  email?.addEventListener('click', event => {
-    if (taskSource && select.selectedOptions[0].hasAttribute('data-external-practice') && !sourceText()) {
-      event.preventDefault();
-      status.textContent = 'Добавьте ссылку на задание или укажите ФИПИ, предмет, год и номер. Так учитель сможет проверить ответ по нужным условиям.';
-      taskSource.focus();
-      return;
-    }
-    if (email.dataset.attachFile === 'true') {
-      download.click();
-      status.textContent = 'Скачайте файл и приложите его к письму на ladynata3000@gmail.com. Вложение не добавляется автоматически. Отправьте письмо из своей почты.';
-    } else {
-      status.textContent = 'Откройте письмо в своей почте, проверьте текст и нажмите «Отправить». Сам сайт письмо не отправляет. Если почтовая программа не открылась, напишите на ladynata3000@gmail.com вручную.';
-    }
+  // A separate, temporary copy. Never include the lesson URL, reading preference,
+  // external task link, original file name or saved notes in this export.
+  if (guide) {
+    const box = document.createElement('details');
+    box.className = 'teacher-copy';
+    box.innerHTML = '<summary>Копия для учителя</summary>' +
+      '<p class="fine">Для обсуждения можно взять только часть ответа. Изменения здесь не затронут ваш черновик. При закрытии блока эта копия исчезнет.</p>' +
+      '<label>Текст, который вы решили показать<textarea rows="5" spellcheck="false" autocomplete="off"></textarea></label>' +
+      '<p class="fine" role="status"></p><button type="button" class="button secondary">Скачать только эту копию</button>';
+    const text = box.querySelector('textarea');
+    const info = box.querySelector('[role="status"]');
+    const exportCopy = box.querySelector('button');
+    const check = () => {
+      const contact = /@|https?:\/\/|(?:\+?\d[\s().-]*){7,}/iu.test(text.value);
+      exportCopy.disabled = !text.value.trim();
+      info.textContent = exportCopy.disabled ? 'Сначала запишите ответ в основном поле или вставьте сюда нужную часть.' :
+        (contact ? 'Проверьте, не попал ли сюда адрес, номер или ссылка. ' : '') +
+        'Проверьте имена, школу и другие личные сведения вручную. Отправки с сайта нет.';
+    };
+    box.addEventListener('toggle', () => {
+      text.value = box.open ? area.value : '';
+      check();
+    });
+    text.addEventListener('input', check);
+    window.addEventListener('pagehide', () => { text.value = ''; box.open = false; });
+    exportCopy.addEventListener('click', () => {
+      if (!text.value.trim()) return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob(['\ufeff', text.value], {type:'text/plain;charset=utf-8'}));
+      link.download = 'otvet.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+      info.textContent = 'Подготовлен файл otvet.txt. Перед передачей откройте его и перечитайте. Исходный черновик сохраните отдельно.';
+    });
+    window.addEventListener('beforeprint', () => {
+      if (box.open) practice.querySelector('.print-draft').textContent = text.value;
+    });
+    window.addEventListener('afterprint', refresh);
+    practice.append(box);
+  }
+  guide?.addEventListener('click', () => {
+    status.textContent = taskSource && select.selectedOptions[0].hasAttribute('data-external-practice') && !sourceText()
+      ? 'Если покажете работу учителю, укажите предмет, год и номер задания. Личные ссылки из кабинета лучше убрать.'
+      : 'Инструкция откроется отдельно. Ответ и источник задания остаются здесь.';
   });
   window.addEventListener('beforeunload', event => {
     if (changed && area.value.trim()) { event.preventDefault(); event.returnValue = ''; }

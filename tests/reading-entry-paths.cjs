@@ -146,10 +146,25 @@ async function readingPaths(browser, root, output) {
       assert.ok(await by('#analysis details p').first().isVisible());
       assert.equal(await by('#draft').inputValue(), draft);
       await checkFit('school');
-      // Inspect the prepared mail link only. Never open a mail client or send.
-      const href = await by('[data-email-draft]').getAttribute('href');
-      assert.equal(new URL(href).protocol, 'mailto:');
-      assert.ok(new URL(href).searchParams.get('body').includes(draft));
+      // Neither the task nor a draft is embedded in a mail client URL.
+      assert.equal(await by('a[href^="mailto:"]').count(), 0);
+      const guide = by('[data-review-guide]');
+      assert.equal(await guide.evaluate(a=>a.href), new URL('proverka/',base).href);
+      assert.equal(await guide.getAttribute('target'),'_blank');
+      await by('.teacher-copy summary').click();
+      const temp = by('.teacher-copy textarea');
+      await temp.waitFor({state:'visible'});
+      assert.equal(await temp.inputValue(),draft);
+      await temp.fill('Заметка reader@example.org');
+      assert.match(await by('.teacher-copy [role="status"]').innerText(),/номер или ссылка/);
+      const selected='Я вижу эту деталь иначе.';
+      await temp.fill(selected);
+      const [file] = await Promise.all([page.waitForEvent('download'),by('.teacher-copy button').click()]);
+      assert.equal(file.suggestedFilename(),'otvet.txt');
+      assert.equal((await fs.readFile(await file.path(),'utf8')).replace(/^\uFEFF/u,''),selected);
+      assert.equal(await by('#draft').inputValue(),draft);
+      await by('.teacher-copy summary').click();
+      await page.waitForFunction(()=>document.querySelector('.teacher-copy textarea').value === '');
       // A saved school answer stays available while a longer response is in progress.
       await visit('shkola/6/unit-12/');
       const first = 'Доктор выслушал Мерцалова.';
@@ -180,6 +195,27 @@ async function readingPaths(browser, root, output) {
       await visit('proverka/');
       assert.ok(await by('#privacy').isVisible());
       await checkFit('review');
+      assert.equal(await by('a[href^="mailto:"]').count(),1);
+      assert.equal(await by('a[href^="mailto:"]').getAttribute('href'),'mailto:ladynata3000@gmail.com');
+      await visit('konfidencialnost/#device');
+      await page.evaluate(()=>{
+        localStorage.setItem('uzel.compose.v1.test','private-sample');
+        localStorage.setItem('uzel-other','control');
+      });
+      await by('#device-scan').click();
+      assert.doesNotMatch(await by('#device-rows').innerText(),/private-sample|control|Врач выслушал/);
+      const erase=by('#device-rows button[aria-label*="по шагам"]');
+      await checkFit('privacy');
+      page.once('dialog',dialog=>dialog.dismiss());
+      await erase.click();
+      assert.equal(await page.evaluate(()=>localStorage.getItem('uzel.compose.v1.test')),'private-sample');
+      page.once('dialog',dialog=>dialog.accept());
+      await erase.click();
+      assert.equal(await page.evaluate(()=>localStorage.getItem('uzel.compose.v1.test')),null);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('uzel-other')),'control');
+      await visit('shkola/6/unit-12/');
+      assert.equal(await by('#draft').inputValue(),first);
+
       await visit('chtenie/razbory/middle-014/');
       assert.match(await page.title(), /Мальчик и танк/);
       await checkFit('article');
