@@ -17,6 +17,7 @@ const EssayAnswerFeedback = (() => {
       .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   }
   function finding(kind,observation,next,passage='') {
+    if (kind==='reader-check') observation+=' Автопроверка замечает отдельные формулировки. Она не может подтвердить точность всех фактов и убедительность рассуждения.';
     return {kind,observation,next,excerpt:passage.trim().slice(0,210).trimEnd()};
   }
   function topicQuestion(title) {
@@ -78,8 +79,9 @@ const EssayAnswerFeedback = (() => {
       if (/^(?:да|нет|точно|конечно|наверное|согласен|согласна|несомненно|верно|пожалуй)$/u.test(words)) {
         return finding('too-short','Пока есть только короткий ответ. Как бы ты пояснил его собеседнику?',next,text);
       }
-      if (/^([а-я]+) (?:это )?\1$/u.test(words)) {
-        return finding('circular','Одно и то же слово повторяется в начале и в конце.','Как проявляется это качество в поступке героя? Опиши его, не повторяя слово.',text);
+      if (/^([а-я]+) (?:это )?\1$/u.test(words) ||
+          (stage==='thesis' && /^(.+) это \1$/u.test(words))) {
+        return finding('circular','Начало фразы повторяется в конце.','Как проявляется это качество в поступке героя? Опиши его, не повторяя слово.',text);
       }
     }
     const claim=words.replace(/^(?:я (?:считаю|думаю|полагаю) что|по моему мнению) /u,'');
@@ -113,26 +115,28 @@ const EssayAnswerFeedback = (() => {
       const money='(?:деньги|купюры|купюр|кредитные билеты|кредитных билетов)';
       const amount='(?:несколько )?(?:крупные |крупных )?';
       const receiver='(?:мерцалову |ему )?';
-      const inHand='(?:прямо |лично )?в руки';
-      const gaveInHand=new RegExp('(?:^| )дал '+receiver+'(?:'+amount+money+' '+receiver+inHand+'|'+inHand+' '+receiver+amount+money+')(?: |$)','u');
+      // Allow up to two modifiers without crossing another action or a denial.
+      const modifiers='(?:(?!(?:не|ни|взял|нашел|увидел|и|но|а) )[а-я]+ ){0,2}';
+      const inHand=modifiers+'в руки';
+      const gaveInHand=new RegExp('(?:^| )(?:дал|дает|отдал|передал) '+receiver+'(?:'+amount+money+' '+receiver+inHand+'|'+inHand+' '+receiver+amount+money+')(?: |$)','u');
       const transfers=[];
       let unclear;
       for (const sentence of parts) {
         const phrase=norm(sentence);
         // These are sentence-local signals, not a verdict on the whole retelling.
         if (/(?:^| )(?:нельзя|неверно|ошибочно|ошибк[а-я]*|если|бы|не [а-я]+ что)(?: |$)/u.test(phrase) || /[?«»"]/u.test(sentence)) continue;
-        if (stage==='draft' && !/(?:^| )(?:пирогов|мерцалову)(?: |$)/u.test(phrase)) continue;
+        if (stage==='draft' && !/(?:^| )(?:пирогов|мерцалов[уа]?)(?: |$)/u.test(phrase)) continue;
         // Keep two money episodes separate even when they share one sentence.
         for (const statement of sentence.split(/[,;]|\s+(?:а затем|затем|потом)\s+/iu)) {
           const clause=norm(statement), largeBills=largeBanknotes.test(clause);
           // A later clause («и тот не сразу понял») does not negate the transfer.
           if (/(?:^| )(?:не|ни)(?: |$)/u.test(clause)) continue;
-          if (/блюдц/u.test(clause)) continue;
-          // A precise location is worth checking. A mention of the mother's
-          // pillows outside the claim is not evidence of an error.
-          if (/(?:спрятал|положил|оставил|спрятаны|лежали|нашел|увидел|обнаружил) (?:мерцалову )?(?:деньги |(?:крупные )?(?:кредитные )?(?:билеты|купюры) )?(?:под подушк(?:ой|у)|в кармане?|на постел[ьи])(?: |$)/u.test(clause)
-              && /(?:деньги|билеты|купюры)/u.test(clause) && !/(?:три|3) рубл/u.test(clause)) {
-            return finding('verify-place','Сверь место находки с рассказом Куприна.','Что Мерцалов обнаружил, вернувшись из коридора? Перечитай, где это лежало.',statement.trim());
+          const location=/(?:^| )(?:под (?:подушк(?:ой|у)|матрас(?:ом)?|рецепт(?:ом)?|тарелк(?:ой|у))|в (?:кармане?|конверте?|рецепте|книге)|на (?:постел[ьи]|рецепте|(?:чайном )?блюдце))(?: |$)/u;
+          const placed=/(?:^| )(?:спрятал|положил|оставил|сунул|спрятаны|лежал[ио]?|нашел|нашлись|увидел|обнаружил)(?: |$)/u;
+          if (placed.test(clause) && location.test(clause) &&
+              /(?:^| )(?:деньги|(?:кредитные )?билеты|купюры|рецепт|кредитных билетов|крупных купюр)(?: |$)/u.test(clause)
+              && !/(?:три|3) рубл/u.test(clause) && !/под (?:чайным )?блюдцем/u.test(clause)) {
+            return finding('verify-place','Сверь место находки с рассказом Куприна.','Под чайным блюдцем вместе с рецептом лежали крупные кредитные билеты. Где Мерцалов находит их в твоей записи?',statement.trim());
           }
           // The earlier three roubles for food are an allowed, distinct detail.
           if (/(?:^| )(?:три|3) рубл/u.test(clause) ||

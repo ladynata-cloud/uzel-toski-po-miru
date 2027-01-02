@@ -23,10 +23,12 @@ def reader_search_body(cards):
 <a href="{escape(href, quote=True)}" aria-label="{escape('Открыть разбор «' + card['title'] + '» со спойлерами', quote=True)}">Открыть разбор со спойлерами</a>
 </article>''')
 
-    body = '''<div class="wrap memory-search">
+    n = len(cards)
+    body = f'''<div class="wrap memory-search">
 <div class="breadcrumb"><a href="/">Главная</a><span>/</span><a href="/chtenie/">Что читать</a><span>/</span>Поиск по памяти</div>
 <header class="page-title"><h1>Найти произведение по памяти</h1>
 <p class="lead">Вспомните героя, место или поступок. Поиск по памяти охватывает только подборку для первого чтения. Карточки не раскрывают развязку.</p>
+<p class="fine">Карточек в подборке — {n}. Все произведения можно искать в <a href="/katalog/">полном каталоге</a>.</p>
 <nav class="first-links" aria-label="Пошаговое чтение">
 <a href="/poisk-po-pamyati/?first=work-student">Чехов. «Студент»</a>
 <a href="/poisk-po-pamyati/?first=work-shinel">Гоголь. «Шинель»</a>
@@ -50,8 +52,8 @@ WORKSHOP_MARKUP
 <input type="search" id="memory-query" autocomplete="off" maxlength="300" placeholder="Например, разбирали горницу">
 <button id="memory-send" class="button" type="submit">Найти</button>
 <button class="button secondary" type="reset">Начать заново</button></div>
-<p id="memory-catalogue-help" class="fine" hidden>При переходе в каталог запрос будет виден в ссылке после знака #. Вводите только сведения о книге. Имена героев указаны лишь для некоторых книг.</p>
-<a id="memory-catalogue" href="/katalog/" hidden>Искать в полном каталоге с тем же запросом</a>
+<p id="memory-catalogue-help" class="fine" hidden>По этой кнопке запрос попадёт в адрес страницы и журнал хостинга. Вводите только сведения о книге. Имена героев указаны лишь для некоторых книг.</p>
+<a id="memory-catalogue" class="button secondary" aria-describedby="memory-catalogue-help" href="/katalog/" hidden>Искать в полном каталоге с тем же запросом</a>
 <p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
 <div class="memory-actions" id="memory-actions" hidden>
 <p id="memory-lens-task" aria-live="polite"></p>
@@ -76,7 +78,7 @@ WORKSHOP_MARKUP
 .memory-controls{display:flex;flex-wrap:wrap;gap:.5rem}
 .memory-controls input{flex:1 1 16rem;min-width:0;padding:.7rem;font:inherit;border:1px solid var(--muted);border-radius:2px;background:var(--white);color:var(--ink)}
 .memory-search button{cursor:pointer}
-#memory-catalogue{display:inline-block;padding:.6rem 0;color:var(--accent)}
+#memory-catalogue{display:inline-block;white-space:normal;margin:.4rem 0}
 #memory-example{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:.75rem 0}
 #memory-example-query{white-space:normal;text-align:left;min-height:44px}
 .memory-search [hidden]{display:none!important}
@@ -107,7 +109,7 @@ WORKSHOP_MARKUP
 #reader-workshop :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .memory-practice{display:block}
 </style>
-<script defer src="/assets/reader-workshop.js"></script><script defer src="/assets/reader-search.js"></script>'''
+<script defer src="/assets/reader-words.js"></script><script defer src="/assets/reader-workshop.js"></script><script defer src="/assets/reader-search.js"></script>'''
     first_questions = lens_questions(
         'Какая вещь, реплика или место помогают вам узнать книгу? Впишите одну запомнившуюся деталь.',
         'Вспомните поступок, после которого вам захотелось пожалеть героя или поспорить с ним. Какую деталь можно ввести для поиска?')

@@ -324,7 +324,7 @@ print(json.dumps({'tags':p.tags,'practice':p.practice}))
   const form = inspection.tags.find(t => t.attrs.id === 'memory-form');
   assert.equal(form.attrs['data-assistant-origin'], 'https://assistant.example');
   const scripts = inspection.tags.filter(t => t.tag === 'script').map(t => t.attrs.src);
-  assert.deepEqual(scripts, ['/assets/reader-workshop.js', '/assets/reader-search.js']);
+  assert.deepEqual(scripts, ['/assets/reader-words.js', '/assets/reader-workshop.js', '/assets/reader-search.js']);
   assert.deepEqual(new Set(inspection.practice.map(p => p.work)),
     new Set(['work-student','work-shinel','work-vorona-i-lisitsa','work-chudesnyy-doktor']));
   assert.ok(inspection.practice.every(p => p.attrs.type === 'button'));
@@ -359,7 +359,7 @@ function searchHarness(client) {
   const document = {head, baseURI:'https://reader.example/prefix/poisk-po-pamyati/', getElementById:element,
     createElement:tag => {const e = new Element(); e.tagName = tag; return e;},
     addEventListener:(name, fn) => events.addEventListener(name, fn)};
-  const context = {window, document, URL, AbortController, setTimeout, clearTimeout,
+  const context = {window, document, URL, AbortController, setTimeout, clearTimeout, readerNameStem: require('../dist/assets/reader-words.js'),
     location:{href:document.baseURI, pathname:'/prefix/poisk-po-pamyati/', origin:'https://reader.example'},
     fetch() {throw new Error('Unexpected packet fetch in local search');}};
   vm.runInNewContext(fs.readFileSync(path.join(root,'dist/assets/reader-search.js'), 'utf8'), context);

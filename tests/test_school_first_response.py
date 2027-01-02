@@ -6,6 +6,7 @@ import unittest
 
 from school_data import load_grades
 from school_prompts import HINTS
+from school_questions import LITERARY
 
 
 SITE = Path(__file__).resolve().parents[1] / 'dist' / 'shkola'
@@ -24,7 +25,7 @@ class SchoolFirstResponse(unittest.TestCase):
                 with self.subTest(grade=grade, unit=key):
                     card = grade_page.split(f'class="school-unit" id="{key}">', 1)[1].split('</section>', 1)[0]
                     detail = (SITE / str(grade) / key / 'index.html').read_text(encoding='utf-8')
-                    prompt = escape(unit['practice'])
+                    prompt = escape(LITERARY.get((grade, int(key.split('-')[1])), unit['practice']))
                     analysis = escape(unit['analysis'])
                     self.assertLess(card.index(prompt), card.index('<details>'))
                     self.assertLess(card.index('<details>'), card.index(analysis))

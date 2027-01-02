@@ -23,9 +23,10 @@
       const titleWords = normalize(title.textContent).split(' ');
       const name = Array.from(row.querySelector('.bi-name').children, el => el.textContent).join(' ');
       const nameIndex = normalize(name + ' ' + (row.dataset.authorName || ''));
-      const characters = new Set(normalize(row.dataset.characters || '').split(' '));
+      const names = new Set((nameIndex + ' ' + normalize(row.dataset.characters || ''))
+        .split(' ').map(word => readerNameStem(word) || word));
       const links = Array.from(row.querySelectorAll('a[data-kind]'), link => ({
-        link, characters, kind: link.dataset.kind, grades: link.dataset.grade.split(' '),
+        link, names, kind: link.dataset.kind, grades: link.dataset.grade.split(' '),
         index: nameIndex + ' ' + normalize(link.textContent)
       }));
       return {row, links, title, titleWords};
@@ -33,10 +34,10 @@
   }));
 
   function render() {
-    // Relax just the final letter of a long Russian word in titles. Names and
-    // lesson filters keep their literal matching, including both Tolstoys.
+    // Relax just the final letter of a long Russian word in titles. Name forms
+    // are matched as whole tokens, within the same book.
     const words = normalize(query.value).split(' ').filter(Boolean).map(word => ({
-      word, stem: /^([а-я]{5,})[ьаяеиоуыю]$/.exec(word)?.[1]
+      word, nameStem: readerNameStem(word) || word, stem: /^([а-я]{5,})[ьаяеиоуыю]$/.exec(word)?.[1]
     }));
     let count = 0;
     let letters = 0;
@@ -47,7 +48,7 @@
         for (const record of links) {
           const show = (!grade.value || record.grades.includes(grade.value))
             && (!kind.value || kind.value === record.kind)
-            && words.every(({word, stem}) => record.index.includes(word) || record.characters.has(word)
+            && words.every(({word, stem, nameStem}) => record.index.includes(word) || record.names.has(nameStem)
               || (stem && titleWords.some(part => part.startsWith(stem))));
           if (show && !matched) {
             matched = true;

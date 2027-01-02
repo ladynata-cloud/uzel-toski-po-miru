@@ -2,6 +2,7 @@
 (function () {
   'use strict';
 
+  const nameStem = typeof module !== 'undefined' ? require('./reader-words.js') : readerNameStem;
   const stopWords = new Set(('а и или в во на не но о об от за из по у к ко со с про без до для что где как ' +
     'кто это этот эта там тот его ее их он она они я мне у нас вы был была было были есть какой каком ' +
     'какую какого какойто какомто помню помните вспомнить найти ищу хочу помогите вроде кажется ' +
@@ -24,9 +25,11 @@
     const distinct = new Set();
     for (const word of words) {
       if (word.length < 2 || stopWords.has(word)) continue;
-      // Preserve the surname itself in both «Мерцалов» and «Мерцаловых».
-      const family = /^(мерцалов|пирогов|алмазов)(?:а|у|е|ой|ым|ыми|ы|ых|ою)?$/u.exec(word);
-      if (family) { distinct.add(family[1]); continue; }
+      const name = nameStem(word);
+      if (name) {
+        distinct.add(name);
+        continue;
+      }
       if (/^кост(?:ер|р(?:а|у|ом|е|ы|ов|ам|ами|ах))$/u.test(word)) {distinct.add('костер');continue;}
       let stem = word;
       // As in Russian stemming, preserve the prefix ending at the first vowel.
@@ -59,21 +62,19 @@
     'work-chudesnyy-doktor': 'Мерцалов Пирогов рецепт блюдце блюдцем',
     'work-student': 'Василиса Василисой Лукерья Лукерьей',
     'work-kust-sireni': 'Алмазов чертеж пятно',
-    'work-kavkazskiy-plennik': 'Жилин Дина лепешки',
-    'work-toska': 'лошадь лошади лошадью лошадёнка кобыла кобылка кобылочка конь коню'
+    'work-kavkazskiy-plennik': 'Жилин Костылин Дина лепешки',
+    'work-shinel': 'Акакий Башмачкин',
+    'work-toska': 'Иона Потапов лошадь лошадёнка кобыла кобылка кобылочка конь коню'
   };
 
   function indexCard(card) {
     const weights = new Map();
-    // The noun ending -ов is also part of many surnames («Чехов», «Чехова»).
     const surname = card.author.trim().split(/\s+/u).at(-1);
-    const author = /(?:ов|ев|ёв|ин|ын)$/iu.test(surname)
-      ? card.author + ' ' + surname + 'а'
-      : card.author;
+    const author = card.author + ' ' + (patronymics[surname] || '');
     const cues = [Array.isArray(card.cues) ? card.cues.join(' ') : card.cues, remembered[card.id]].join(' ');
     // Keep identity separate: a matching surname cannot establish another title.
-    weights.authorTerms = terms(author + ' ' + (patronymics[surname] || ''));
-    weights.surnameTerms = terms(surname + ' ' + (/(?:ов|ев|ёв|ин|ын)$/iu.test(surname) ? surname + 'а' : surname));
+    weights.authorTerms = terms(author);
+    weights.surnameTerms = terms(surname);
     weights.contentTerms = terms([card.title, card.teaser, cues].join(' '));
     for (const [text, weight] of [[card.teaser, 1], [cues, 3], [author, 5], [card.title, 7]]) {
       for (const word of terms(text)) weights.set(word, Math.max(weight, weights.get(word) || 0));
@@ -81,11 +82,10 @@
     return weights;
   }
 
-  function search(indexes, query, narrowing = false) {
+  function search(indexes, query) {
     const words = terms(query);
     if (!words.size) return [];
-    // «Лошадь» on its own can also mean «Слепая лошадь» or «Лошадиная фамилия».
-    if (words.has('лошад') && ((!narrowing && words.size === 1) || /фамили/iu.test(query))) return [];
+    if (words.has('лошадь') && /фамили/iu.test(query)) return [];
     const authors = indexes.filter(index => [...words].some(word => index.surnameTerms.has(word)));
     const authorWords = new Set(authors.flatMap(index => [...index.authorTerms]));
     const details = [...words].filter(word => !authorWords.has(word));
@@ -107,12 +107,15 @@
         }
       });
     }
-    // One incidental word from a teaser cannot identify a longer unknown title.
-    if (words.size > 1) hits.forEach((hit, i) => {
-      if (hit.count !== 1) return;
-      const word = [...words].find(key => indexes[i].has(key));
-      if (word === 'мальчик' || indexes[i].get(word) === 1 &&
-          hits.some(other => other.count === 1 && other.score > hit.score)) hit.count = 0;
+    // Count the remembered details separately from the author's name. An
+    // incidental teaser word does not identify a book with an unknown clue.
+    if (details.length > 1) hits.forEach((hit, i) => {
+      const matched = details.filter(key => indexes[i].has(key));
+      if (matched.length !== 1) return;
+      const word = matched[0];
+      const shared = indexes.filter(index => index.has(word)).length > 1;
+      const weak = indexes[i].get(word) === 1 || (shared && indexes[i].get(word) < 5);
+      if (weak || ['мальчик','девочк','ребенок','женщин','старик','мужчин'].includes(word)) hit.count = 0;
     });
     const mostMatches = Math.max(0, ...hits.map(hit => hit.count));
     // Prefer agreement on several details when available. Single distinctive clues
@@ -168,8 +171,7 @@
       return {matched:false,indices:[],links:[],suggestion,core:card.title,
         text:'В нашей подборке есть «'+card.title+'». Автор — '+card.author+'. Вы имели в виду это произведение? Если вы помните другого автора, проверьте полный каталог.'};
     }
-    const matches = search(candidates.map(i => indexes[i]), positive,
-      previousIndices.length > 0 && !correction).map(i => candidates[i]).filter(i=>!excluded.has(i));
+    const matches = search(candidates.map(i => indexes[i]), positive).map(i => candidates[i]).filter(i=>!excluded.has(i));
     if (!matches.length) {
       const text = previousIndices.length && !correction
         ? 'По этой детали уточнить пока не получается. Помните имя, место или вещь из эпизода? Для другой книги можно начать заново.'
@@ -350,7 +352,7 @@
     if (!catalogueBase) return;
     const url = new URL(catalogueBase);
     const value = work === null ? memoryQuery(query).core : '';
-    if (value) url.hash = 'q=' + encodeURIComponent(value);
+    if (value) url.searchParams.set('q', value);
     if (catalogueHeader) catalogueHeader.href = url.href;
     catalogue.href = url.href;
     catalogue.hidden = !value;

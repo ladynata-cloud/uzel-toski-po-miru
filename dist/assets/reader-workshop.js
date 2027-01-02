@@ -154,7 +154,7 @@
     showStep(false);
   }
 
-  async function selectMode(mode) {
+  async function selectMode(mode, firstLine = false) {
     if (!selected || !MODES.includes(mode)) return;
     packet = null; state = null;
     element('content').hidden = true;
@@ -178,7 +178,7 @@
       element('note-mode').textContent = '(режим «' + selectedButton.textContent + '»)';
       if (!restored.available) element('saved').textContent = 'Локальное сохранение недоступно. Можно продолжать и скопировать заметку вручную.';
       element('status').textContent = 'Прочитайте фрагмент. Ниже можно выбрать подсказку и записать свою мысль.';
-      const heading = element('fragment-title');
+      const heading = element(firstLine ? 'title' : 'fragment-title');
       heading.focus({preventScroll: true});
       heading.scrollIntoView({block: 'start', behavior: 'instant'});
     } catch {
@@ -210,7 +210,7 @@
     element('title').focus({preventScroll: true});
     panel.scrollIntoView({block: 'start', behavior: 'instant'});
     if (initialMode === 'before') {
-      selectMode('before');
+      selectMode('before', true);
     }
   }
   for (const button of modeButtons) button.addEventListener('click', () => selectMode(button.dataset.mode));

@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 
 SITE_URL = os.environ.get(
-    'SITE_URL', 'https://ladynata-cloud.github.io/uzel-toski-po-miru/'
+    'SITE_URL', 'https://usel-toski-po-miru.art/'
 ).strip().rstrip('/')
 _url = urlsplit(SITE_URL)
 if (_url.scheme not in ('http', 'https') or not _url.hostname

@@ -221,7 +221,7 @@ test('private clues identify the work without disclosing its ending', () => {
   assert.deepEqual(matches('Антон Павлович Чехов Каштанка'), []);
   assert.deepEqual(matches('Мальчик и ласточка на Марсе'), []);
   assert.deepEqual(matches('конь слушает извозчика'), ['work-toska']);
-  assert.deepEqual(matches('лошадь'), []);
+  assert.deepEqual(matches('лошадь'), ['work-toska']);
   assert.deepEqual(matches('фамилию лошади'), []);
   const initial = firstReadingReply(urls, catalog, [], 'рассказ Чехова');
   for (const clue of ['лошадь','лошадёнка','кобылочка']) {
@@ -252,7 +252,7 @@ test('correction, title suggestions and a catalogue query without the rejected t
     { q: 'пятно на чертеже у Алмазова', expectStatus: 'found', expectTitles: ['Куст сирени'] },
     { q: 'Дина принесла Жилину лепёшки', expectStatus: 'found', expectTitles: ['Кавказский пленник'] },
     { q: 'рецепт под чайным блюдцем', expectStatus: 'found', expectTitles: ['Чудесный доктор'] },
-    { q: 'лошадь', expectStatus: 'none', expectTitles: [] },
+    { q: 'лошадь', expectStatus: 'found', expectTitles: ['Тоска'] },
     { q: 'Лошадиная фамилия Чехова', expectStatus: 'none', expectTitles: [] },
     { q: 'извозчик Иона рассказывает кобылке о сыне', expectStatus: 'found', expectTitles: ['Тоска'] }
   ];
@@ -267,4 +267,13 @@ test('correction, title suggestions and a catalogue query without the rejected t
     }
     if(tc.expectHash)assert.equal(res.core,tc.expectHash);
   }
+});
+
+test('heroes, authors and details work from the first query, including indirect cases', () => {
+  for (const clue of ['Мерцаловым', 'Мерцаловых', 'Мерцаловы','Пироговым']) assert.deepEqual(matches(clue), ['work-chudesnyy-doktor']);
+  for (const clue of ['лошадь','лошадёнке','лошадью','Ионе Потапову']) assert.deepEqual(matches(clue), ['work-toska']);
+  assert.deepEqual(matches('Иваном Великопольским'), ['work-student']);
+  assert.deepEqual(matches('Антоном Павловичем Чеховым'),matches('Чехов'));
+  assert.deepEqual(matches('Льва Николаевича Толстого'),matches('Толстой'));
+  for(const q of ['мальчик астероид','мальчик летит на ракете','Куприн мальчик и астероид','мальчики и инопланетяне','девочка на Альдебаране','женщина астероид']) assert.deepEqual(matches(q),[],q);
 });

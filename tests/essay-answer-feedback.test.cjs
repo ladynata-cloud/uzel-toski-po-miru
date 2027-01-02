@@ -298,3 +298,29 @@ test('distinguish ambiguity, a mistaken transfer, an inference and a precise det
     if(tc.expectKind==='reader-check-detail')assert.match(res.observation,/как именно/);
   }
 });
+
+test('direct speech about large bills, the two locations and three roubles stay distinct', () => {
+  for (const stage of ['episode', 'draft']) {
+    for (const before of ['', 'прямо ', 'лично ', 'тут же ', 'сразу прямо ']) {
+      for (const claim of ['Мерцалову крупные купюры '+before+'в руки', before+'в руки Мерцалову несколько крупных кредитных билетов']) {
+        assert.equal(review(stage,'Пирогов дал '+claim+'.').kind,'check-source',claim);
+        assert.equal(review(stage,'Пирогов не дал '+claim+'.').kind,'reader-check',claim);
+      }
+      assert.equal(review(stage,'Пирогов дал Мерцалову '+before+'в руки три рубля на еду.').kind,'reader-check');
+    }
+    for (const sentence of ['Пирогов оставил крупные купюры на блюдце.', 'Мерцалов нашёл деньги под рецептом.',
+      'Пирогов спрятал рецепт в кармане.', 'Пирогов положил купюры в конверт.']) {
+      const res=review(stage,sentence);
+      assert.equal(res.kind,'verify-place',sentence);
+      assert.match(res.next,/под чайным блюдцем вместе с рецептом/iu);
+    }
+    assert.equal(review(stage,'Мерцалов нашёл крупные купюры под чайным блюдцем вместе с рецептом.').kind,'reader-check');
+  }
+});
+
+test('thesis needs more than assent or a circular definition, feedback has limits', () => {
+  for (const answer of ['Да!', 'Нет.']) assert.equal(review('thesis',answer).kind,'too-short');
+  for (const answer of ['Милосердие — это милосердие.', 'Верная дружба — это верная дружба.'])
+    assert.equal(review('thesis',answer).kind,'circular');
+  assert.match(review('link','Забота оставляет человеку право выбрать.').observation,/Автопроверка.*не может/);
+});

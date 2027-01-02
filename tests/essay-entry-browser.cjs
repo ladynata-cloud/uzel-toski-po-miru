@@ -71,6 +71,9 @@ async function selfCheck(page) {
   const check = () => panel.locator('[data-act="answer-check"]').click();
   const checkLabel = async () => {
     assert.equal(await title.innerText(), 'Вопрос для самопроверки');
+    assert.equal(await feedback.locator('[data-answer-steps] li').count(), 2);
+    assert.match(await feedback.locator('[data-answer-steps]').innerText(), /ключевое понятие тезиса/u);
+    assert.match(await feedback.locator('[data-answer-observation]').innerText(), /Автопроверка/u);
     assert.equal(await note.innerText(), 'Выбери подходящий вопрос ниже или продолжай с текущим текстом.');
     assert.equal(await feedback.locator('[data-answer-next] strong').count(), 0, 'A general self-check does not demand a correction');
     assert.deepEqual(await feedback.locator('[data-link-help]').evaluateAll(nodes => nodes.map(n => n.dataset.linkHelp)),

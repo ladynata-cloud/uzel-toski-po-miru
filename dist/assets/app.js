@@ -65,7 +65,19 @@
   let changed = false;
   // null means storage could not be inspected; keep deletion available to retry.
   let hasSavedCopy = null;
+  // The native disclosure remains usable on paper or without JavaScript.
+  const analysis = document.querySelector('[data-after-draft]');
+  const invitation = document.querySelector('[data-before-draft]');
+  if (analysis) {
+    analysis.hidden = true;
+    invitation.hidden = false;
+  }
   const refresh = () => {
+    if (analysis?.hidden && area.value.trim()) {
+      invitation.hidden = true;
+      analysis.hidden = false;
+      analysis.open = true;
+    }
     if (school) {
       const current = perspective();
       draftLens = area.value.trim() ? (draftLens || current) : null;

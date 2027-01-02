@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from site_config import SITE_URL, BASE_PATH, site_path
-from seo_metadata import HOMEPAGE_ANALYSES, PAGE_METADATA, SEARCH_VERIFICATION
+from seo_metadata import HOMEPAGE_ANALYSES, PAGE_METADATA, SEARCH_VERIFICATION, page_metadata
 from articles import load_articles
 from reading_pairs import PAIRS_PATH, PAIRS, SELECTED_PATHS, WORKS
 from publication_seo import (HISTORY_PUBLISHED, REVISED, WORKSHOP, sitemap_dates, visible_date)
@@ -35,6 +35,8 @@ class Page(HTMLParser):
         self.quote_depth = 0
         self.canonicals = []
         self.og_urls = []
+        self.og_titles = []
+        self.og_descriptions = []
         self.entity = {}
         self.preview_images = []
         self.blocked = []
@@ -56,6 +58,10 @@ class Page(HTMLParser):
             self.review_guides.append(a.get('href'))
         if tag == 'title' or (tag == 'script' and a.get('type') == 'application/ld+json'):
             self.head_text = []
+        if tag == 'meta' and a.get('property') == 'og:title':
+            self.og_titles.append(a.get('content'))
+        if tag == 'meta' and a.get('property') == 'og:description':
+            self.og_descriptions.append(a.get('content'))
         if tag == 'meta' and a.get('property') == 'og:image':
             self.preview_images.append(a.get('content'))
         if tag == 'meta' and (a.get('name') or '').lower() in {'robots', 'googlebot', 'yandex', 'yandexbot'}:
@@ -319,7 +325,7 @@ def verify():
         if p.search_verification != list(verification.items()):
             errors.append((route, 'Search ownership verification mismatch'))
         if route in PAGE_METADATA:
-            title, description = PAGE_METADATA[route]
+            title, description = page_metadata(route, '', '', {})
             if p.titles != [title] or p.descriptions != [description]:
                 errors.append((route, 'editorial search metadata mismatch'))
         try:
@@ -331,6 +337,28 @@ def verify():
             errors.append((route, 'invalid page structured data'))
         entity = schema.get('mainEntity') if isinstance(schema, dict) else None
         p.entity = entity if isinstance(entity, dict) else {}
+        if route != '/' and p.titles and not p.titles[0].endswith(' | Узел тоски по миру'):
+            errors.append((route, 'missing workshop name in search title'))
+        if re.fullmatch(r'/shkola/\d+/unit-\d+/', route):
+            grade = route.split('/')[2]
+            if not p.titles or f': разбор и вопросы к тексту, {grade} класс | ' not in p.titles[0]:
+                errors.append((route, 'wrong grade or missing school search title'))
+        if route.startswith(('/chtenie/razbory/', '/masterskaya/', '/stati/')) and route.count('/') > 2:
+            if not p.titles or ' — разбор текста: ' not in p.titles[0]:
+                errors.append((route, 'missing work or reading topic'))
+        if p.og_titles != p.titles or p.og_descriptions != p.descriptions:
+            errors.append((route, 'Open Graph metadata mismatch'))
+        if isinstance(schema, dict) and (p.descriptions != [schema.get('description')] or
+                                         (route != '/' and p.titles != [schema.get('name')])):
+            errors.append((route, 'JSON-LD metadata mismatch'))
+        if route.startswith(('/shkola/', '/k-sochineniyu/', '/masterskaya/', '/trenazhery/')) and route != '/masterskaya/':
+            if (p.entity.get('@type') != 'LearningResource' or p.entity.get('url') != SITE_URL + route
+                    or p.descriptions != [p.entity.get('description')]):
+                errors.append((route, 'invalid learning resource'))
+        if re.fullmatch(r'/shkola/\d+/(?:unit-\d+/)?', route):
+            if not (p.descriptions and 140 <= len(p.descriptions[0]) <= 160
+                    and p.h1_texts and p.descriptions[0].startswith(p.h1_texts[0])):
+                errors.append((route, 'school description must start with H1 and have 140–160 characters'))
         if p.h1 != 1: errors.append((route, 'h1 count', p.h1))
         if len(p.ids) != len(set(p.ids)): errors.append((route, 'duplicate ids'))
         if p.radio: errors.append((route, 'multiple-choice input'))

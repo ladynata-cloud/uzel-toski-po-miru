@@ -110,6 +110,7 @@ async function exercise(page) {
   await fits();
   await action('reading-apply');
   await action('page-episode');
+  assert.match(await panel.locator('#ew-answer-tools').innerText(), /критерию № 2 ФИПИ.*конкретный эпизод/u);
   assert.equal(await panel.locator('#ew-work').inputValue(), selectedReading, 'First reading selects its source');
   assert.equal(await field('episode').inputValue(), observation, 'First reading transfers the student’s observation');
 

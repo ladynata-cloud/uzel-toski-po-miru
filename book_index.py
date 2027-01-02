@@ -36,6 +36,14 @@ _FULL_AUTHOR_NAMES = (
     'Николай Васильевич Гоголь',
     'Самуил Яковлевич Маршак',
     'Фёдор Михайлович Достоевский',
+    'Андрей Платонович Платонов',
+    'Александр Исаевич Солженицын',
+    'Николай Семёнович Лесков',
+    'Денис Иванович Фонвизин',
+    'Валентин Григорьевич Распутин',
+    'Александр Сергеевич Грибоедов',
+    'Всеволод Михайлович Гаршин',
+    'Фёдор Иванович Тютчев',
 )
 
 # Authors for each unit, in the order of the quoted titles in its reading list.
@@ -176,7 +184,7 @@ def _name_key(author):
     return (tokens[0][0], tokens[-1]) if tokens else ('', '')
 
 
-def _records(lessons):
+def catalogue_records(lessons):
     """Keep age bands distinct from individual school assignments."""
     classrooms = defaultdict(set)
     for n, grade in load_grades().items():
@@ -246,9 +254,13 @@ def _records(lessons):
 
 
 _CHARACTERS = {
-    ('Чудесный доктор', 'Куприн'): 'Мерцалов Мерцалова Мерцалову Мерцаловых Мерцаловы Пирогов Пирогова',
-    ('Тоска', 'Чехов'): 'Иона Ионы Ионе Потапов извозчик',
-    ('Куст сирени', 'Куприн'): 'Алмазов Алмазова Алмазовых',
+    ('Чудесный доктор', 'Куприн'): 'Мерцалов Пирогов',
+    ('Тоска', 'Чехов'): 'Иона Потапов извозчик лошадь лошадёнка',
+    ('Куст сирени', 'Куприн'): 'Алмазов',
+    ('Студент', 'Чехов'): 'Иван Великопольский Василиса Лукерья',
+    ('Кавказский пленник', 'Толстой'): 'Жилин Костылин Дина',
+    ('Шинель', 'Гоголь'): 'Акакий Башмачкин',
+    ('Отцы и дети', 'Тургенев'): 'Базаров',
 }
 
 
@@ -272,7 +284,7 @@ def _grouped_books(lessons):
     # Keep different authors of identically named works apart. For the same
     # book display e.g. the school reading and a workshop in the same row.
     books = {}
-    for title, author, *link in _records(lessons):
+    for title, author, *link in catalogue_records(lessons):
         key = (_key(title), _name_key(author))
         if key not in books:
             books[key] = [title, author, []]

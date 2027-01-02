@@ -13,7 +13,7 @@ from quote_dialogues import additional_dialogue
 from workshop_revisions import revise_workshops
 from illustrations import lesson_artwork
 from visitor_pages import opening, pathways, about_workshop, publish_review
-from book_index import publish_catalogue
+from book_index import catalogue_records, publish_catalogue
 from music import lesson_music, publish_music
 from reading_lens import lens_picker, lens_questions
 from school_lenses import WORKSHOP_QUESTIONS
@@ -38,7 +38,7 @@ from retelling import publish_retelling
 from articles import home_articles, load_articles, publish_articles
 from caucasus_reading import home_card as caucasus_home, navigation as caucasus_nav
 from site_config import SITE_URL, deployment_links, write_domain_file
-from seo_metadata import PAGE_METADATA, SEARCH_VERIFICATION
+from seo_metadata import catalogue_metadata, page_metadata, SEARCH_VERIFICATION
 from reading_pairs import reading_links, publish_reading_pairs
 from publication_seo import enrich_schema, sitemap_dates, write_sitemap
 
@@ -143,7 +143,7 @@ LESSONS = [
         'Как реагируют Василиса и Лукерья? Почему при пересказе не стоит сводить их реакции к одной и той же?',
         'Кому принадлежит образ непрерывной цепи событий? Как это помогает понять слова «ему казалось»?',
         'Какие чувства слушательниц прямо показаны, а какие мотивы их реакции остаются предметом толкования?'],
-      analysis='<p>В начале рассказа Ивану кажется, что жизнь всегда была и будет тяжёлой. У костра он рассказывает двум женщинам об отречении Петра. Что Иван замечает у огня, а о чём начинает думать, когда уже идёт по дороге? Попробуйте ответить одной фразой.</p>\n        <details><summary>Сравнить своё наблюдение с разбором мастерской</summary><p>По дороге Иван сначала думает о Василисе, а вскоре уже о целой деревне и обо всех людях. Встреча у костра помогла ему почувствовать связь времён. Заметьте, сколько места в конце рассказа занимают его мысли. А что сказали о пережитом сами женщины?</p></details>\n        <div class="context-note"><strong>Проверка формулировки.</strong> Различайте утверждения «герой чувствует», «повествователь сообщает» и «я понимаю этот образ как…». Тогда будет понятно, на какие слова рассказа опирается наш вывод.</div>',
+      analysis='<p>В начале рассказа Ивану кажется, что жизнь всегда была и будет тяжёлой. У костра он рассказывает двум женщинам об отречении Петра. Что Иван замечает у огня, а о чём начинает думать, когда уже идёт по дороге? Попробуйте ответить одной фразой.</p>\n        <details><summary>Сравнить своё наблюдение с разбором мастерской</summary><p>Василиса плачет, а Лукерья краснеет и молчит. По дороге Иван сначала думает о Василисе, а вскоре уже о целой деревне и обо всех людях. Встреча у костра помогла ему почувствовать связь времён. Заметьте, сколько места в конце рассказа занимают его мысли. А что сказали о пережитом сами женщины?</p></details>\n        <div class="context-note"><strong>Проверка формулировки.</strong> Различайте утверждения «герой чувствует», «повествователь сообщает» и «я понимаю этот образ как…». Тогда будет понятно, на какие слова рассказа опирается наш вывод.</div>',
       tradition='<p>Прочитайте евангельское повествование об отречении Петра (Лк. 22:54–62). Оно даёт исходный контекст истории, которую пересказывает Иван. Сравните, какие обстоятельства названы в Евангелии и на чём сосредоточен рассказ студента.</p>\n        <p>В христианском прочтении можно говорить о болезненном узнавании собственной слабости и о возможности покаяния. Но слёзы конкретного персонажа художественного текста ещё не позволяют безоговорочно судить обо всей его внутренней жизни.</p>\n        <p>Сначала прочитаем евангельский эпизод, затем вернёмся к Чехову. Почему Иван вспоминает его именно в этот вечер? Что меняется после разговора с женщинами?</p>',
       bridge='Как написать о надежде в финале, не объявляя все вопросы рассказа окончательно решёнными? Попробуйте использовать слова «для героя», «в этот момент», «позволяет увидеть».',
       quiz_question='Какая формулировка точнее учитывает устройство рассказа?',
@@ -176,9 +176,11 @@ FEATURED=[BY_SLUG[s] for s in ['matrenin-dvor-neuznannaya','uvidet-drugogo','smo
 
 LOGO = '<svg aria-hidden="true" viewBox="0 0 64 64"><path d="M9 36C9 15 32 15 40 30S57 49 56 28M8 36C18 53 39 44 39 27S23 16 24 34 47 53 55 29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
 
+CATALOGUE_METADATA = catalogue_metadata(catalogue_records(LESSONS))
+
 def page(path, title, description, body, active='', structured=None):
     body = direct_quote_links(body) + reading_links(path)
-    name, description = PAGE_METADATA.get(path, (title + ' — ' + TITLE, description))
+    name, description = page_metadata(path, title, description, CATALOGUE_METADATA)
     canonical = ORIGIN + path
     website_id = ORIGIN + '/#website'
     verification_tags = ''
@@ -197,6 +199,11 @@ def page(path, title, description, body, active='', structured=None):
             'name': name, 'url': canonical, 'description': description, 'inLanguage': 'ru',
             'isPartOf': {'@id': website_id},
         }
+        if not structured and path.startswith(('/shkola/', '/k-sochineniyu/', '/trenazhery/', '/praktika-chteniya/', '/iskusstvo/', '/muzyka/', '/kurs/', '/uchebniki/')):
+            structured = {'@type': 'LearningResource', 'name': title, 'inLanguage': 'ru',
+                          'url': canonical, 'isAccessibleForFree': True}
+            if path.startswith('/shkola/') and path.split('/')[2].isdigit():
+                structured['educationalLevel'] = path.split('/')[2] + ' класс'
         if structured:
             schema['mainEntity'] = {key: value for key, value in structured.items() if key != '@context'}
             schema['mainEntity']['description'] = description
@@ -207,7 +214,7 @@ def page(path, title, description, body, active='', structured=None):
     extra_style = {"/": "home", "/katalog/": "book-index", HISTORY_PATH: "quote-history"}.get(path)
     page_style = f'<link rel="stylesheet" href="/assets/{extra_style}.css">' if extra_style else ''
     if path == '/katalog/':
-        page_style += '<script defer src="/assets/book-index.js"></script>'
+        page_style += '<script defer src="/assets/reader-words.js"></script><script defer src="/assets/book-index.js"></script>'
     reader_data = (f'<link rel="alternate" type="application/json" href="{DATA_PATH}before-reading.json" '
                    'title="Карточки для первого чтения">' if path == SEARCH_PATH else '')
     lens_script = '<script defer src="/assets/reading-lens.js"></script>' if 'data-reading-lens-picker' in body else ''
@@ -318,6 +325,12 @@ for index,d in enumerate(LESSONS):
     sources=''.join(f'<li>{link(url,esc(label))}</li>' for url,label in d['sources'])
     next_d=LESSONS[(index+1)%len(LESSONS)]
     sections=[('question','Вопрос'),('reading','Чтение'),('analysis','Разбор'),('tradition','Встреча с традицией'),('writing','Напишите'),('sources','Источники')]
+    analysis = d['analysis'] + lesson_music(d['slug'])
+    if d['slug'] == 'svyaz-vremen':
+        analysis = ('<p data-before-draft hidden>Сначала <a href="#draft">запишите своё наблюдение</a>. '
+                    'Здесь откроется комментарий мастерской.</p>'
+                    '<details data-after-draft><summary>Открыть разбор после своей записи</summary>'
+                    + analysis + '</details>')
     if d.get('reception'): sections.insert(3, ('reception', 'Разные прочтения'))
     if d.get('village'): sections.insert(3, ('village-perspective', 'Взгляд жителей аула'))
     nav=''.join(f'<a href="#{s}">{t}</a>' for s,t in sections)
@@ -325,7 +338,7 @@ for index,d in enumerate(LESSONS):
 <div class="reading-layout"><nav class="reading-nav" aria-label="Разделы занятия"><p class="eyebrow">В этом занятии</p>{nav}<p class="nav-note">Можно возвращаться к тексту на любом шаге. Сначала запишите свою мысль, затем открывайте подсказку.</p></nav><article class="article">
 <p class="fine">{d['circle']}. Возрастной диапазон — ориентир для выбора сложности. Вариант письменного задания можно выбрать ниже.</p><section id="question"><span class="section-no">01 · Начните с вопроса</span><h2>{d['lead']}</h2><p>{d['start']}</p></section>
 <section id="reading"><span class="section-no">02 · Прочитайте</span><h2>Сначала — сам текст</h2>{d['reading']}{lesson_artwork(d['slug'])}<div class="prompt-box"><h3>Вопросы к чтению</h3><ol class="questions">{''.join('<li>'+q+'</li>' for q in d['questions'])}</ol></div></section>
-<section id="analysis"><span class="section-no">03 · Рассмотрите внимательнее</span><h2>От наблюдения к выводу</h2>{d['analysis']}{lesson_music(d['slug'])}</section>
+<section id="analysis"><span class="section-no">03 · Рассмотрите внимательнее</span><h2>От наблюдения к выводу</h2>{analysis}</section>
 {d.get('village', '')}
 {d.get('reception', '')}
 <section id="tradition"><span class="section-no">04 · Встреча с традицией</span><h2>Христианский вопрос к тексту</h2><details><summary>Открыть сопоставление с традицией</summary>{d['tradition']}{additional_dialogue(d['slug'])}<div class="prompt-box"><h3>Для обсуждения</h3><p>{d['bridge']}</p></div></details></section>

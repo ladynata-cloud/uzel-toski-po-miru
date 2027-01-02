@@ -614,7 +614,9 @@
       result='<div class="ew-answer-card">'+(selfCheck?'<h3 data-answer-self-check>Вопрос для самопроверки</h3>':'')+
         (reply.excerpt?'<p class="ew-note" data-answer-excerpt>«'+h(reply.excerpt)+'»</p>':'')+
         '<p data-answer-observation>'+h(reply.observation)+'</p><p data-answer-next>'+(selfCheck?'':'<strong>Попробуй сейчас.</strong> ')+h(reply.next)+'</p>'+
-        (selfCheck?'<p class="ew-small" data-answer-choice-note>Выбери подходящий вопрос ниже или продолжай с текущим текстом.</p>':'')+'</div>';
+        (selfCheck?'<ol data-answer-steps><li>Назови точную деталь сцены. Что сделал или сказал герой?</li>'+
+          '<li>Выдели ключевое понятие тезиса. Как эта деталь помогает понять его смысл? Найди в своём объяснении фразу, которая их связывает.</li></ol>'+
+          '<p class="ew-small" data-answer-choice-note>Выбери подходящий вопрос ниже или продолжай с текущим текстом.</p>':'')+'</div>';
       if (stage==='link') {
         const paths=EssayDraftReader.helpChoices.map(choice=>'<details data-link-help="'+h(choice.id)+'"><summary>'+
           h(choice.label)+'</summary><p>'+h(choice.hint)+'</p></details>');
@@ -629,8 +631,8 @@
   function answerControls(stage,text) {
     const {label,result}=answerContent(stage,text);
     return '<div id="ew-answer-tools" data-answer-stage="'+stage+'">'+
-      (state.mode==='orthodox' && ['episode','link'].includes(stage)
-        ? '<p class="ew-tip">Духовная мысль может помочь уточнить твой тезис. Для литературного аргумента назови книгу, разбери конкретный эпизод и объясни, что он даёт твоему рассуждению. Цитировать духовного автора необязательно.</p>' : '')+
+      (state.mode==='orthodox' && ['thesis','episode','link'].includes(stage)
+        ? '<p class="ew-tip">Духовная цитата помогает уточнить тезис. По критерию № 2 ФИПИ аргумент требует опоры на литературный материал. В работе с художественным произведением назови книгу, разбери конкретный эпизод и объясни, как он подтверждает твою мысль.</p>' : '')+
       '<p class="ew-small" data-answer-guidance>Тренажёр подсказывает, что можно уточнить. Смысл ответа и факты сверяй с произведением.</p>'+
       actions(button(stage==='drill'?'drill-check':'answer-check',label,stage==='drill'))+
       '<div data-answer-result id="'+(stage==='drill'?'ew-drill-feedback':'ew-answer-feedback')+'" role="status">'+result+'</div></div>';
