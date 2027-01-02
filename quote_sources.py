@@ -85,12 +85,13 @@ QUOTES.extend([
 
 QUOTES.extend(json.loads(Path(__file__).with_name('additional_quotes.json').read_text()))
 
-def quote_block(quote_id):
+def quote_block(quote_id, show_source=True):
     q = next(q for q in QUOTES if q['id'] == quote_id)
     url = COLLECTION + q['page']
     ending = ' […]' if q['excerpt'] else ''
     beginning = '[…] ' if q.get('leading_excerpt') else ''
-    return f'''<blockquote class="quote sourced-quote" cite="{url}"><p><a href="{url}">«{beginning}{esc(q['text'])}{ending}»</a></p><cite><a href="{url}">{esc(q['attribution'])}</a><span class="quote-origin">Источник: biblioteka3.ru · {esc(q['topic'])}</span></cite></blockquote>'''
+    source = f'''<p class="fine"><a href="{esc(q['work'], quote=True)}">Открыть текст, на который ссылается подборка</a></p>'''
+    return f'''<blockquote class="quote sourced-quote" cite="{url}"><p><a href="{url}">«{beginning}{esc(q['text'])}{ending}»</a></p><cite><a href="{url}">{esc(q['attribution'])}</a><span class="quote-origin">Источник: biblioteka3.ru · {esc(q['topic'])}</span></cite></blockquote>''' + (source if show_source else '')
 
 
 def direct_quote_links(body):
@@ -126,7 +127,7 @@ def publish_quotes(page):
         related = ''.join(f'<li><a href="/masterskaya/{slug}/#tradition">{esc(label)}</a></li>' for slug, label in q['lessons'])
         related_section = f'<h3>Встреча с литературой</h3><ul>{related}</ul>' if related else '<p><a href="/shkola/">Сопоставления в курсе по классам</a></p>'
         sections.append(f'''<section id="{q['id']}"><h2>{q['title']}</h2>
-        {quote_block(q['id'])}
+        {quote_block(q['id'], show_source=False)}
         <p class="fine">{esc(q['note'])}</p><p><a href="{COLLECTION}{q['page']}">Цитатник: «{q['topic']}»</a> · <a href="{q['work']}">Текст, на который ссылается цитатник</a></p>
         <h3>Комментарий мастерской</h3><p>{esc(q['comment'])}</p>{related_section}</section>''')
     body = f'''<div class="wrap"><div class="breadcrumb"><a href="/">Главная</a><span>/</span>Проверенные цитаты</div>

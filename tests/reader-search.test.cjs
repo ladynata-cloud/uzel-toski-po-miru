@@ -230,3 +230,41 @@ test('private clues identify the work without disclosing its ending', () => {
     assert.doesNotMatch(reply.text, /кобыл|лошад|конюшн/iu);
   }
 });
+
+test('correction, title suggestions and a catalogue query without the rejected title',()=>{
+  const searchCases = [
+    { q: 'Иван Великопольский', expectStatus: 'found', expectTitles: ['Студент'], expectHash: 'Иван Великопольский' },
+    { q: 'Мерцалову', expectStatus: 'found', expectTitles: ['Чудесный доктор'], expectHash: 'Мерцалову' },
+    { q: 'у костра', expectStatus: 'ambiguous', expectTitles: ['Студент', 'Потаённый Лес'], expectHash: 'у костра' },
+    { q: 'Юшка Чехова', expectStatus: 'author-mismatch', expectTitles: ['Юшка'], expectAuthor: 'Андрей Платонов' },
+    { q: 'Я ошиблась, ищу не “Тоску”, а “Куст сирени”', expectStatus: 'found', expectTitles: ['Куст сирени'], expectHash: 'Куст сирени' },
+    { q: 'Я ищу “Куст сирени”, а не “Тоску”', expectStatus: 'found', expectTitles: ['Куст сирени'], expectHash: 'Куст сирени' },
+    { q: 'ищу «Куст сирени», но не «Тоску»', expectStatus: 'found', expectTitles: ['Куст сирени'], expectHash: 'Куст сирени' },
+    { q: 'хочу прочитать "Тоску", а не "Куст сирени"', expectStatus: 'found', expectTitles: ['Тоска'], expectHash: 'Тоску' },
+    { q: 'перепутал, не «Студент», а «Тоска»', expectStatus: 'found', expectTitles: ['Тоска'], expectHash: 'Тоска' },
+    { q: 'вместо «Тоски» ищу «Куст сирени»', expectStatus: 'found', expectTitles: ['Куст сирени'], expectHash: 'Куст сирени' },
+    { q: '«Куст сирени» вместо «Тоски»', expectStatus: 'found', expectTitles: ['Куст сирени'], expectHash: 'Куст сирени' },
+    { q: 'ищу рассказ про костёр, а не «Потаённый Лес»', expectStatus: 'found', expectTitles: ['Студент'], expectHash: 'костёр' },
+    { q: 'Чудесный доктор Чехова', expectStatus: 'author-mismatch', expectTitles: ['Чудесный доктор'], expectAuthor: 'Александр Куприн' },
+    { q: 'Кавказский пленник Пушкина про Жилина и Дину', expectStatus: 'author-mismatch', expectTitles: ['Кавказский пленник'], expectAuthor: 'Лев Толстой' },
+    { q: 'Куст сирени Бунина', expectStatus: 'author-mismatch', expectTitles: ['Куст сирени'], expectAuthor: 'Александр Куприн' },
+    { q: 'разговор с Василисой и Лукерьей', expectStatus: 'found', expectTitles: ['Студент'] },
+    { q: 'пятно на чертеже у Алмазова', expectStatus: 'found', expectTitles: ['Куст сирени'] },
+    { q: 'Дина принесла Жилину лепёшки', expectStatus: 'found', expectTitles: ['Кавказский пленник'] },
+    { q: 'рецепт под чайным блюдцем', expectStatus: 'found', expectTitles: ['Чудесный доктор'] },
+    { q: 'лошадь', expectStatus: 'none', expectTitles: [] },
+    { q: 'Лошадиная фамилия Чехова', expectStatus: 'none', expectTitles: [] },
+    { q: 'извозчик Иона рассказывает кобылке о сыне', expectStatus: 'found', expectTitles: ['Тоска'] }
+  ];
+  for(const tc of searchCases){
+    const res=firstReadingReply(urls,catalog,[],tc.q);
+    const ids=res.suggestion===undefined?res.indices:[res.suggestion];
+    assert.deepEqual(ids.map(i=>cards[i].title).sort(),tc.expectTitles.slice().sort(),tc.q);
+    if(tc.expectAuthor){
+      assert.equal(res.matched,false);
+      assert.ok(res.text.includes(tc.expectAuthor));
+      assert.equal(res.core,tc.expectTitles[0]);
+    }
+    if(tc.expectHash)assert.equal(res.core,tc.expectHash);
+  }
+});

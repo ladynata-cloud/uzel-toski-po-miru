@@ -56,6 +56,16 @@ const {chromium} = require('playwright');
         await cp('join').click();
         assert.match(await cp('count').textContent(),/Слов в редакции — 4(?: |$)/u);
         await cp('checks').locator('input').first().check();
+        const edit='Моя правка '+route+' '+i;
+        await cp('result').fill(edit);
+        p.once('dialog',d=>d.dismiss());
+        await cp('join').click();
+        await p.reload();
+        assert.equal(await cp('mode').inputValue(),String(i));
+        assert.equal(await cp('result').inputValue(),'');
+        await cp('resume').click();
+        assert.equal(await cp('result').inputValue(),edit);
+        await cp('result').fill('А. С. Пушкин всё-таки увидел 12 домов.');
         await cp('keep').click();
         assert.match(await cp('message').textContent(),/сохранена/u);
       }

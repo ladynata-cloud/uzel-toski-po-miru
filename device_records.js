@@ -17,6 +17,7 @@
     ['Упражнения по письму', /^uzel-writing-practice-v1:/],
     ['Черновик и отчёт полной проверки', /^uzel\.essay-review\.(?:draft|report)\.v1$/],
     ['Домашний тренажёр на этом сайте', /^uzel\.home-essay\.v1$/],
+    ['Временные черновики по шагам в этой вкладке', /^uzel\.compose\.tab\.v1\./, true],
     ['Сохранённый ракурс', /^uzel-reading-lens-v1$/]
   ];
   function inventory() {
@@ -26,6 +27,11 @@
       const group=groups.findIndex(([,pattern])=>key && pattern.test(key));
       if (group>=0) result[group].push(key);
     }
+    const tab=groups.findIndex(group=>group[2]);
+    try { for(let i=0;i<sessionStorage.length;++i){
+      const key=sessionStorage.key(i);
+      if(key && groups[tab][1].test(key)) result[tab].push(key);
+    }} catch { result.noTab=true; }
     return result;
   }
   function show(message='') {
@@ -51,14 +57,18 @@
             if (now.length!==keys.length || now.some(k=>!keys.includes(k))) {
               show('Список изменился. Проверьте записи заново. ');return;
             }
-            for(const key of keys) localStorage.removeItem(key);
+            const storage=groups[index][2]?sessionStorage:localStorage;
+            for(const key of keys) storage.removeItem(key);
+            if(groups[index][2]){
+              for(const key of Object.keys(storage))if(key.startsWith('uzel.compose.last.v1.'))storage.removeItem(key);
+            }
             show('Раздел «'+title+'» очищен. ');
           } catch {show('Очистка могла завершиться не полностью. Проверьте настройки браузера. ');}
           scan.focus();
         };
         row.append(label,button); list.append(row);
       });
-      status.textContent=message+(total?'Записей в этом браузере — '+total+'.':'В перечисленных разделах записей на этом сайте нет.');
+      status.textContent=message+(rows.noTab?'Временные копии этой вкладки не удалось проверить. ':'')+(total?'Записей в этом браузере — '+total+'.':'В перечисленных разделах записей на этом сайте нет.');
     } catch {status.textContent=message+'Браузер закрыл доступ к записям. Проверьте разрешения и настройки данных сайта.';}
   }
   window.addEventListener('storage',event=>{

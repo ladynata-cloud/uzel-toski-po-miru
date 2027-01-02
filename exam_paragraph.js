@@ -50,6 +50,63 @@
   let current, fields, checks, key, previous, relation;
   const label = (parent,text,control) => {const l=el('label',text);l.append(control);parent.append(l);};
   const read = () => ({topic:topic.value, steps:fields.map(x=>x.value), checked:checks.map(x=>x.checked), result:result.value, relation:relation?.value || ''});
+  // Separate the temporary copy from saved work. Never expose it on load.
+  const unsynced=new Set();
+  const where='uzel.compose.last.v1.'+track;
+  const sessionKey=()=>key.replace('uzel.compose.v1.', 'uzel.compose.tab.v1.');
+  const valid=d=>d && typeof d.topic==='string' && typeof d.result==='string' &&
+    Array.isArray(d.checked) && Array.isArray(d.steps) && d.steps.every(s=>typeof s==='string');
+  const backupNote=text=>{ get('backup').textContent=text; };
+  function backup(){
+    dirty.add(key);
+    try {
+      sessionStorage.setItem(sessionKey(),JSON.stringify(read()));
+      sessionStorage.setItem(where,JSON.stringify([mode.value,select.value]));
+      unsynced.delete(key);
+      backupNote('Временная копия обновлена в этой вкладке.');
+    } catch {
+      unsynced.add(key);
+      backupNote('Не удалось обновить временную копию. Сохраните или скачайте работу до выхода.');
+    }
+  }
+  function clearBackup(){
+    try {
+      sessionStorage.removeItem(sessionKey());
+      if(sessionStorage.getItem(where)===JSON.stringify([mode.value,select.value]))sessionStorage.removeItem(where);
+    }
+    catch { backupNote('Не удалось удалить временную копию. Проверьте настройки браузера.');return false; }
+    unsynced.delete(key);
+    get('recovery').hidden=true;
+    backupNote('');
+    return true;
+  }
+  function pending(){
+    try {
+      const raw=sessionStorage.getItem(sessionKey());
+      if(!raw)return null;
+      const d=JSON.parse(raw);
+      if(valid(d))return d;
+      backupNote('Не удаётся прочитать временную копию.');
+    } catch {backupNote('Временная копия недоступна. Сохраните работу до выхода.');}
+    return null;
+  }
+  function recoveryChoice(){
+    const waiting=!drafts.has(key) && !!pending();
+    get('recovery').hidden=!waiting;
+    if(waiting)backupNote('В этой вкладке есть незавершённая работа. Выберите, что с ней сделать.');
+    for(const item of [topic,...fields,...checks,relation,result,get('join'),get('keep'),get('restore')])
+      if(item)item.disabled=waiting;
+  }
+  get('resume').onclick=()=>{
+    const d=pending();
+    if(d){ restore(d); drafts.set(key,d); dirty.add(key);backupNote('Восстановлена редакция из этой вкладки.'); }
+    recoveryChoice();
+    if(d)(result.value?result:fields[0]).focus();
+  };
+  get('discard').onclick=()=>{
+    if(!confirm('Удалить временную копию этого задания в этой вкладке? Сохранённая по кнопке работа останется.'))return;
+    if(clearBackup())recoveryChoice();
+  };
   function restore(d) {
     get('steps').querySelectorAll('p.fine').forEach(p=>p.hidden=true);
     topic.value=d.topic; result.value=d.result;
@@ -71,7 +128,7 @@
     get('mirror').textContent=notes.join(' ');
   }
   function openMode() {
-    if(key) drafts.set(key,read());
+    if(key && get('recovery').hidden) drafts.set(key,read());
     current=modes[mode.selectedIndex];
     key='uzel.compose.v1.'+track+'.'+mode.value+'.'+select.value;
     get('brief').textContent=current[3];
@@ -110,6 +167,7 @@
     current[5].forEach(s=>{const x=el('input');x.type='checkbox';checks.push(x);const row=el('label');row.append(x,s);get('checks').append(row);});
     restore(drafts.get(key)||{topic:current[1],steps:[],result:'',checked:[]});
     msg('');get('saved').textContent='';
+    backupNote('');recoveryChoice();
     try {
       const stored=localStorage.getItem(key);
       if(!versions.has(key))versions.set(key,stored);
@@ -120,22 +178,32 @@
   select.add(new Option('Своя книга или другой пример',''));
   for(const [id,[name]] of Object.entries(books))if(id.startsWith('text-')||(id.startsWith('read-')&&books[id][1])||id===initialBook)select.add(new Option(name,id));
   select.value=initialBook;get('library').hidden=!Object.keys(books).length;
+  // Only a reload may resume the last task. Explicit links choose their own book.
+  try {
+    if(performance.getEntriesByType('navigation')[0]?.type==='reload'){
+      const [m,b]=JSON.parse(sessionStorage.getItem(where)||'[]');
+      if((!incoming || initialBook===b) && [...mode.options].some(o=>o.value===m) &&
+         [...select.options].some(o=>o.value===b) && sessionStorage.getItem('uzel.compose.tab.v1.'+track+'.'+m+'.'+b)){
+        mode.value=m;select.value=b;
+      }
+    }
+  } catch { /* A worksheet works without browser storage. */ }
   mode.onchange=select.onchange=openMode;
   get('station').hidden=false;openMode();
   root.addEventListener('input',event=>{
     if([mode,select].includes(event.target))return;
-    dirty.add(key);msg('');showCount();
+    backup();msg('');showCount();
   });
-  window.addEventListener('beforeunload',event=>{if(dirty.size){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(unsynced.size){event.preventDefault();event.returnValue='';}});
   get('join').onclick=()=>{
     const text=Array.from(get('steps').children).map(p=>Array.from(p.querySelectorAll('textarea'),x=>x.value.trim()).filter(Boolean).join(' ')).filter(Boolean).join(track==='itogovoe'?' ':'\n\n');
     if(!text){fields[0].focus();return;}
     if(result.value===text){result.focus();return;}
     if(result.value.trim()&&!confirm('Заменить текущую редакцию текстом из шагов? Предыдущую редакцию можно вернуть до смены задания.')) return;
     previous=result.value;get('undo').hidden=!previous;result.value=text;
-    dirty.add(key);showCount();result.focus();msg('');
+    backup();showCount();result.focus();msg('');
   };
-  get('undo').onclick=()=>{[result.value,previous]=[previous,result.value];dirty.add(key);showCount();result.focus();};
+  get('undo').onclick=()=>{[result.value,previous]=[previous,result.value];backup();showCount();result.focus();};
   function storage(action){
     try{
       const data=localStorage.getItem(key);
@@ -144,17 +212,17 @@
         const d=JSON.parse(data);
         if(!Array.isArray(d.steps)||!Array.isArray(d.checked)||typeof d.result!=='string'||typeof d.topic!=='string')return msg('Запись повреждена. Поля оставлены без изменений.');
         if(dirty.has(key)&&!confirm('Заменить несохранённую работу сохранённой копией?'))return;
-        restore(d);versions.set(key,data);dirty.delete(key);get('saved').textContent='';msg('Открыта сохранённая работа.');return;
+        restore(d);versions.set(key,data);dirty.delete(key);unsynced.delete(key);clearBackup();get('saved').textContent='';msg('Открыта сохранённая работа.');return;
       }
       if(data!==versions.get(key))return msg('Запись изменилась в другой вкладке. Скачайте свою работу перед открытием другой версии.');
       if(action==='erase'){
         if(!confirm('Удалить сохранённую запись и очистить поля этого задания для выбранной книги?'))return;
-        localStorage.removeItem(key);versions.set(key,null);dirty.delete(key);
-        restore({topic:current[1],steps:[],result:'',checked:[]});drafts.delete(key);get('saved').textContent='';msg('Запись удалена.');return;
+        localStorage.removeItem(key);versions.set(key,null);dirty.delete(key);unsynced.delete(key);clearBackup();
+        restore({topic:current[1],steps:[],result:'',checked:[]});drafts.delete(key);recoveryChoice();get('saved').textContent='';msg('Запись удалена.');return;
       }
       if(!result.value.trim() && !fields.some(x=>x.value.trim()))return msg('Сначала запишите хотя бы одну мысль.');
       if(data && JSON.stringify(read())!==data && !confirm('Заменить сохранённую копию этой работой?'))return;
-      const raw=JSON.stringify(read());localStorage.setItem(key,raw);versions.set(key,raw);dirty.delete(key);get('saved').textContent='';msg('Работа сохранена на этом устройстве.');
+      const raw=JSON.stringify(read());localStorage.setItem(key,raw);versions.set(key,raw);dirty.delete(key);unsynced.delete(key);clearBackup();get('saved').textContent='';msg('Работа сохранена на этом устройстве.');
     }catch{msg('Не удалось прочитать или сохранить запись. Скачайте текст и проверьте файл перед выходом.');}
   }
   ['keep','restore','erase'].forEach(action=>get(action).onclick=()=>storage(action));

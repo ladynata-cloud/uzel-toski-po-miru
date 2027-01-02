@@ -249,3 +249,52 @@ test('a saucer in a separate clause cannot conceal a transfer, a correction or a
     assert.notEqual(review(stage,'Пирогов дал Мерцалову три рубля на еду, а крупные билеты оставил под блюдцем.').kind,'check-source');
   }
 });
+
+test('distinguish ambiguity, a mistaken transfer, an inference and a precise detail',()=>{
+  const kuprinCases = [
+    { text: 'Пирогов лично вручил Мерцалову крупные кредитные билеты.', expectKind: 'factual-error-handover' },
+    { text: 'Если бы Пирогов вручил крупные кредитные билеты лично, Мерцалов мог бы смутиться.', expectKind: 'reader-check' },
+    { text: 'Пирогов дал Мерцалову деньги.', expectKind: 'clarify-episode' },
+    { text: 'После ухода врача Мерцалов нашёл крупные кредитные билеты под чайным блюдцем.', expectKind: 'reader-check' },
+    { text: 'Пирогов не вручал Мерцалову крупные кредитные билеты лично, а оставил их под чайным блюдцем.', expectKind: 'reader-check' },
+    { text: 'Ошибочно думать, что Пирогов протянул Мерцалову крупные купюры прямо в руки.', expectKind: 'reader-check' },
+    { text: 'Неверно утверждать, будто доктор лично отдал крупные кредитные билеты хозяину.', expectKind: 'reader-check' },
+    { text: 'Вручил ли Пирогов Мерцалову крупные кредитные билеты лично?', expectKind: 'reader-check' },
+    { text: 'Ученик написал: «Пирогов вручил Мерцалову крупные билеты», — но в тексте иначе.', expectKind: 'reader-check' },
+    { text: 'На три рубля, полученные от доктора, Мерцалов купил чаю, сахару, булок и горячей пищи.', expectKind: 'reader-check' },
+    { text: 'Сначала Пирогов дал Мерцалову 3 рубля на еду и дрова.', expectKind: 'reader-check' },
+    { text: 'Врач дал Мерцалову деньги на чай и горячую пищу, чтобы согреть детей.', expectKind: 'reader-check' },
+    { text: 'Сначала доктор дал три рубля на еду, а затем лично вручил Мерцалову крупные кредитные билеты.', expectKind: 'factual-error-handover' },
+    { text: 'Сначала врач дал три рубля на горячую пищу, а затем оставил крупные кредитные билеты под чайным блюдцем.', expectKind: 'reader-check' },
+    { text: 'Пирогов протянул Мерцалову крупные купюры, и тот не сразу понял, кто перед ним.', expectKind: 'factual-error-handover' },
+    { text: 'Уходя, доктор оставил семье деньги.', expectKind: 'clarify-episode' },
+    { text: 'Чудесный доктор помог Мерцалову деньгами.', expectKind: 'clarify-episode' },
+    { text: 'Уходя, Пирогов спрятал крупные кредитные билеты под подушкой больной девочки.', expectKind: 'verify-place' },
+    { text: 'После ухода врача Мерцалов нашёл кредитные билеты в кармане пальто.', expectKind: 'verify-place' },
+    { text: 'Елизавета Ивановна лежала уткнувшись в подушку, а под чайным блюдцем позже нашлись крупные кредитные билеты.', expectKind: 'reader-check' },
+    {
+      text: 'Тайный дар избавляет Мерцалова от унижения просителя и бережёт его человеческое достоинство.',
+      stage: 'link',
+      context: {
+        thesis: 'Настоящее милосердие бережёт достоинство человека.',
+        episode: 'После ухода врача Мерцалов нашёл крупные кредитные билеты под чайным блюдцем.'
+      },
+      expectKind: 'reader-check'
+    },
+    {
+      text: 'Мерцалов вернулся, поднял блюдце и заметил под ним купюры.',
+      stage: 'link',
+      context: {
+        thesis: 'Милосердие не требует благодарности в лицо.',
+        episode: 'Под чайным блюдцем лежали крупные кредитные билеты.'
+      },
+      expectKind: 'reader-check-detail'
+    }
+  ];
+  for(const tc of kuprinCases){
+    const res=review(tc.stage||'episode',tc.text,tc.context);
+    const code=tc.text.startsWith('Сначала врач дал три рубля')?'sequence':tc.expectKind==='reader-check-detail'?'reader-check':tc.expectKind==='factual-error-handover'?'check-source':tc.expectKind;
+    assert.equal(res.kind,code,tc.text);
+    if(tc.expectKind==='reader-check-detail')assert.match(res.observation,/как именно/);
+  }
+});

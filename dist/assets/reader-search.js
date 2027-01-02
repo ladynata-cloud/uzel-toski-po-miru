@@ -27,6 +27,7 @@
       // Preserve the surname itself in both «Мерцалов» and «Мерцаловых».
       const family = /^(мерцалов|пирогов|алмазов)(?:а|у|е|ой|ым|ыми|ы|ых|ою)?$/u.exec(word);
       if (family) { distinct.add(family[1]); continue; }
+      if (/^кост(?:ер|р(?:а|у|ом|е|ы|ов|ам|ами|ах))$/u.test(word)) {distinct.add('костер');continue;}
       let stem = word;
       // As in Russian stemming, preserve the prefix ending at the first vowel.
       const vowel = word.search(/[аеиоуыэюя]/u);
@@ -55,7 +56,10 @@
   };
   // Recognition only. Don't put details of an ending in the teaser or reply.
   const remembered = {
-    'work-chudesnyy-doktor': 'Мерцалов Пирогов',
+    'work-chudesnyy-doktor': 'Мерцалов Пирогов рецепт блюдце блюдцем',
+    'work-student': 'Василиса Василисой Лукерья Лукерьей',
+    'work-kust-sireni': 'Алмазов чертеж пятно',
+    'work-kavkazskiy-plennik': 'Жилин Дина лепешки',
     'work-toska': 'лошадь лошади лошадью лошадёнка кобыла кобылка кобылочка конь коню'
   };
 
@@ -124,14 +128,48 @@
     return /без\s+спойлер|не\s+(?:(?:успел[аи]?|совсем)\s+)?(?:дочита|прочита)|не\s+(?:раскрывай|рассказывай|хочу знать).*?(?:финал|развязк)/u.test(text);
   }
 
+  // Parse explicit corrections only. Leave a bare «не помню» and ambiguous clues intact.
+  function memoryQuery(raw) {
+    let positive=raw.trim(), negative='';
+    const first=positive.match(/(?:^|[\s,])не\s+(.+?),\s*(?:а|но)\s+(.+)$/iu) ||
+      positive.match(/^вместо\s+(.+?)\s+(?:ищу|найди|хочу прочитать)\s+(.+)$/iu);
+    const last=positive.match(/^(.+?)(?:,\s*(?:(?:а|но)\s+)?не\s+|\s+вместо\s+)(.+)$/iu);
+    if(first){negative=first[1];positive=first[2];}
+    else if(last){positive=last[1];negative=last[2];}
+    const clean=s=>s.trim().replace(/^(?:(?:я|ошиблась|ошибся|перепутала?|ищу|найди(?:те)?|хочу (?:найти|прочитать)|рассказ про)[,\s]+)+/iu,'').trim();
+    positive=clean(positive)||positive;
+    const core=positive.replace(/^[«“"'‘](.+)[»”"'’][.!?]?$/u,'$1');
+    return {positive,negative,core};
+  }
+
+  function otherAuthor(cards,phrase) {
+    const words=terms(phrase);
+    if(/(?:^|\s)не\s+/iu.test(phrase))return -1;
+    const names=[...new Set([...cards.map(c=>c.author.split(' ').at(-1)), 'Бунин','Достоевский','Булгаков','Некрасов','Блок','Горький','Есенин','Островский'])];
+    const mentioned=names.filter(n=>[...terms(n+' '+(/ий$/u.test(n)?n.replace(/ий$/u,'ого'):n+'а'))].some(s=>words.has(s)));
+    if(mentioned.length!==1)return -1;
+    const exact=cards.map((c,i)=>({c,i,title:[...terms(c.title)]})).filter(({c,title})=>
+      !c.author.endsWith(mentioned[0]) && title.length && title.every(w=>words.has(w)) &&
+      // A namesake by a different author is possible, especially for «Кавказский пленник».
+      (!/пленник/iu.test(c.title) || /жилин|дина|дину/iu.test(phrase)));
+    return exact.length===1?exact[0].i:-1;
+  }
+
   function firstReadingReply(cards, indexes, previousIndices, query) {
     // A correction starts a new search. An ordinary follow-up still narrows the
     // previous candidates (a shared detail may be ambiguous in the full catalogue).
-    const replacement = query.match(/(?:^|\s)не\s+[^,;]+,\s*а\s+(.+)$/iu);
+    const {positive,negative:replacement,core}=memoryQuery(query);
     const correction = replacement || /перепутал|ошиб(?:ся|лась)|друг(?:ая книга|ую книгу|ой рассказ|ое произведение)|имел[аи]? в виду|на самом деле ищу|теперь\s+(?:поищи|найди(?:те)?|ищу|хочу (?:найти|прочитать))/iu.test(query);
     const candidates = previousIndices.length && !correction ? previousIndices : indexes.map((_, i) => i);
-    const matches = search(candidates.map(i => indexes[i]), replacement?.[1] || query,
-      previousIndices.length > 0 && !correction).map(i => candidates[i]);
+    const excluded=new Set(replacement ? search(indexes,replacement) : []);
+    const suggestion=otherAuthor(cards,positive);
+    if(suggestion!==-1 && !excluded.has(suggestion)){
+      const card=cards[suggestion];
+      return {matched:false,indices:[],links:[],suggestion,core:card.title,
+        text:'В нашей подборке есть «'+card.title+'». Автор — '+card.author+'. Вы имели в виду это произведение? Если вы помните другого автора, проверьте полный каталог.'};
+    }
+    const matches = search(candidates.map(i => indexes[i]), positive,
+      previousIndices.length > 0 && !correction).map(i => candidates[i]).filter(i=>!excluded.has(i));
     if (!matches.length) {
       const text = previousIndices.length && !correction
         ? 'По этой детали уточнить пока не получается. Помните имя, место или вещь из эпизода? Для другой книги можно начать заново.'
@@ -153,7 +191,7 @@
       text = 'Подходят ' + titles + (found.length > 3 ? ' и ещё ' + (found.length - 3) : '') + '. ' +
         (hint ? hint.detail_hint : 'Помните ещё одну деталь — имя, занятие героя или место встречи?');
     }
-    return {indices: matches, matched: true, text, links};
+    return {indices: matches, matched: true, text, links, core};
   }
 
   function afterReadingReply(record, query, previousParagraph = -1) {
@@ -311,7 +349,7 @@
     // Keep the deployment prefix. Only a reader's explicit click opens the catalogue.
     if (!catalogueBase) return;
     const url = new URL(catalogueBase);
-    const value = work === null ? query.trim() : '';
+    const value = work === null ? memoryQuery(query).core : '';
     if (value) url.hash = 'q=' + encodeURIComponent(value);
     if (catalogueHeader) catalogueHeader.href = url.href;
     catalogue.href = url.href;
@@ -459,10 +497,11 @@
     let result;
     if (selected === null) {
       result = firstReadingReply(cards, indexes, candidates, q);
-      candidates = result.indices;
+      const proposed=Number.isInteger(result.suggestion);
+      candidates = proposed ? [result.suggestion] : result.indices;
       show(candidates);
-      offerCatalogue(localOnly ? '' : q);
-      status.textContent = result.matched ? 'Карточек ниже: ' + candidates.length + '.' :
+      offerCatalogue(localOnly ? '' : result.core || q);
+      status.textContent = proposed ? 'Проверьте автора на предложенной карточке.' : result.matched ? 'Карточек ниже: ' + candidates.length + '.' :
         candidates.length ? 'Ниже остались прежние варианты.' : 'В подборке совпадений нет.';
       label.textContent = candidates.length ? 'Какую деталь вы ещё помните?' : 'Что вам запомнилось?';
       send.textContent = candidates.length ? 'Уточнить' : 'Найти';
@@ -482,7 +521,7 @@
     } else if (!localOnly) {
       field.focus();
     }
-    if (localOnly || !serverOrigin || !consent.checked) {serverInSync = false; return;}
+    if (localOnly || Number.isInteger(result.suggestion) || !serverOrigin || !consent.checked) {serverInSync = false; return;}
     const client = await serverClient();
     if (token !== revision || !consent.checked) return;
     if (!client?.ask || !serverInSync) {serverInSync = false; return;}

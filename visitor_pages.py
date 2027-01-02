@@ -24,9 +24,10 @@ def opening():
       <a href="/trenazhery/">Все тренажёры <span aria-hidden="true">→</span></a>
     </nav>
     <section class="home-sample" aria-labelledby="sample-title">
-      <h2 id="sample-title"><a href="https://ilibrary.ru/text/979/p.1/index.html">{CREDIT}</a></h2>
+      <h2 id="sample-title"><a href="{SEARCH_PATH}?first=work-student">{CREDIT}</a></h2>
       <blockquote>{escape(FIRST_LINE)}</blockquote>
       <p>Прочитайте эту фразу без слова «вначале». Чего вы теперь ждёте от следующей строки?</p>
+      <p><a href="{SEARCH_PATH}?first=work-student">Записать догадку в пошаговом чтении</a> · <a href="https://ilibrary.ru/text/979/p.1/index.html">Полный рассказ на ilibrary.ru</a></p>
       <details class="sample-pair">
         <summary>Сравнить две фразы</summary>
         <div class="sample-variants">
@@ -45,7 +46,7 @@ def opening():
         <p>Прислушайтесь к началу и концу <a href="https://ilibrary.ru/text/979/p.1/index.html">первого абзаца «Студента»</a>.</p>
         <blockquote>Кричали дрозды, и по соседству в болотах что-то живое жалобно гудело […]</blockquote>
         <blockquote>[…] некстати подул с востока холодный пронизывающий ветер, всё смолкло.</blockquote>
-        <p>Вначале погода «тихая», хотя птицы кричат. А когда «всё смолкло», назвали бы вы эту тишину хорошей? Какое слово подсказало вам ответ?</p>
+        <p>В начале абзаца погода «тихая», а дальше «всё смолкло». Одинаково ли звучат для вас эти слова? Что в тексте подтверждает вашу догадку или заставляет её изменить?</p>
         <details class="sample-comment"><summary>Сравнить с наблюдением мастерской</summary>
           <p>Мы задержались на слове «некстати». Ветер мешает кому-то, у кого были свои планы на этот вечер. Чьими глазами мы уже смотрим на лес?</p>
         </details>
