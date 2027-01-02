@@ -1,0 +1,425 @@
+[
+ {
+  "url": "https://usel-toski-po-miru.art/assets/favicon.png",
+  "status": 200,
+  "sha256": "65f1d21326a16ee53c474e0855eb9b8342274dc69d11a9dbf2afa3be9a352add"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/quote-history.css",
+  "status": 200,
+  "sha256": "dc9ee9c22e063e821b83ba05589df12ac9c2e4d54a76f0c47cf5c98ccfe1d9d7"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/style.css",
+  "status": 200,
+  "sha256": "f3a7fe64a23bed067cefe6027d1b46ad6177332913d5f2eb67f466a2a544efdc"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/book-index.css",
+  "status": 200,
+  "sha256": "c0df3352aaf17ed50dfda1a5d3fb148a219846e5f1b52f84e903cfbba8fb00c7"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/home.css",
+  "status": 200,
+  "sha256": "0dc710e65765df76deb53cbe723653ee61a8b5d7952a3af141b7c5e5bfc6a497"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/materials/reader-practice-20261120.zip",
+  "status": 200,
+  "sha256": "2f6aa82a53967c2b68be2465836ed49e3e4b318060abd3037698fae5671976f4",
+  "archive_members": [
+   "README_RU.md",
+   "SHA256SUMS.txt",
+   "cards/kb-reader-doctor-opening-after.json",
+   "cards/kb-reader-shinel-opening-after.json",
+   "cards/kb-reader-student-opening-before.json",
+   "cards/kb-reader-vorona-full-during.json",
+   "provenance.json",
+   "Вопросы_для_двух_ракурсов.md"
+  ]
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/documents/kolomna-2025-03-31-285.png",
+  "status": 200,
+  "sha256": "0954378f0b37e32bdb08c8538c43eaefbd43c2bf561078f31f2bda0f1d87ae1f"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/documents/kolomna-2025-03-31-285.pdf",
+  "status": 200,
+  "sha256": "ee2bd3b33b92e2cc1c029ce6345df909783a15f47374c0f83721ac50d09c8d7d"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/exams/materialy-i-ssylki.txt",
+  "status": 200,
+  "sha256": "17e5f9004bfb55e65fe36a854c54162794e48363fb4293c37636baf7d6961c03"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/caucasus-film-1975-dina.jpg",
+  "status": 200,
+  "sha256": "48eab8c2e35d699fda7d9a783aa0c55e9b33393c2976203a58db7242a4ab4e69"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/aivazovsky-ninth-wave-1850.webp",
+  "status": 200,
+  "sha256": "ec6c47adbf5d3d49f939837553cb52593be264f4f76ffae879a55e3cd6eaba44"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/rublev-trinity.webp",
+  "status": 200,
+  "sha256": "008b0f6ae9314c51c79c6cc0886526c187c22d02e651e44d73cc02989e884585"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/caucasus-lermontov-kobi-1837.jpg",
+  "status": 200,
+  "sha256": "205c4b5cf46fbd7b7503e72e69359413e4396a845923bbfe44dd908fa458a67c"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/moonlit-dnieper.webp",
+  "status": 200,
+  "sha256": "dc69a20a95031d4e5387ecd9f7d945642481ddf04c0df572417457628cbaf9c4"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/nesterov-philosophers-1917.webp",
+  "status": 200,
+  "sha256": "4f1132ce06be5e33d988b16d8db20176980b7782bcfe3f3fe6b62ad6bacdc2be"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/caucasus-film-1975-zhilin-kostylin.jpg",
+  "status": 200,
+  "sha256": "e2b8db5e634b5a1788792db80b0479622fe0fc4ca1e0229410dee8a22e820fa9"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/dionysius-jairus.webp",
+  "status": 200,
+  "sha256": "b8845bdf679c5b0ee18da51440e91b34d32b629c5dd3173d7d98ab91e9a080e1"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/levitan-evening-bells.webp",
+  "status": 200,
+  "sha256": "822e3030b38d7e512436a2babf8e6c142598d279293d5c210b6c141da6d7bcc1"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/nesterov-bartholomew.webp",
+  "status": 200,
+  "sha256": "facdcaabed477e5cd1ecd23715bb30d084b74ca4bbcb51ec7fce7e9d95a27196"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/bilibin-vasilisa.webp",
+  "status": 200,
+  "sha256": "f0a22f6fde3bb639a5e3be88cd5dc8c1a0fc9fb05bde01f20018a316477bce11"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/vasnetsov-alyonushka.webp",
+  "status": 200,
+  "sha256": "3473b51a52c704849da5c47620516f52874478649718815e1eebeac1a789ac28"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/armenian-john.jpg",
+  "status": 200,
+  "sha256": "dc584305ce661a033df7db91892bd391395d87620748d85d962839aec4ed85df"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/hadzhi-murat-film-1959.jpg",
+  "status": 200,
+  "sha256": "9db101f52996f88b20421c40270cf8e754a41166e46699c928a3ef4b49cd4e31"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/rembrandt-prodigal-son.webp",
+  "status": 200,
+  "sha256": "10f6bd71be58796a178baab546d3396b08a79e3d56bf80df2d4fa321400f3a77"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/gelati-mosaic.jpg",
+  "status": 200,
+  "sha256": "ffe24e4453309e9a1c2e6e507ef9b1bca1a31354b22a760de89125aff7b3e917"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/perov-troika.webp",
+  "status": 200,
+  "sha256": "29725626abf91211fd0a7021d20d3dd3bc6971bba8112c01b8623474ca232af5"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/vrubel-pechorin.webp",
+  "status": 200,
+  "sha256": "4d98b2c900d35b795d96913534fa7414aaccee33d4ad0799235630d71af58cf0"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/angelico-annunciation.jpg",
+  "status": 200,
+  "sha256": "6e1a37217c10c6926cf0d735a9182946569112584011c51bbb584bf98091c7c4"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/shoana-church.jpg",
+  "status": 200,
+  "sha256": "9fde06f5af422a069f48039448a12e1724a104af779e1a86f6aca3c082531163"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/vladimir-mother-of-god.webp",
+  "status": 200,
+  "sha256": "38b275da61e6521e3589bf25e47e2615bf02ae6324b250403cbefff1f5f4ce53"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/nativity-annunciation.webp",
+  "status": 200,
+  "sha256": "eaf4db2b3cdafac01ffa5ffde69f9d9ee85201925a46fdc1a7f52bd614e1826c"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/daphni-pantocrator.jpg",
+  "status": 200,
+  "sha256": "fd351a73666ef5c9e96bf099084049d09562c923aca18720bc495e1b312b5f39"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/klodt-tatiana.webp",
+  "status": 200,
+  "sha256": "903c2d588612885722c049fae6f012c7e213918ea8f7a02e053f518496587950"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/mental-count.webp",
+  "status": 200,
+  "sha256": "8890980b93a817b2ed07450c1c98921907a814f9b6c0e42fa8b6fdf29e6035e2"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/truth-pilate.webp",
+  "status": 200,
+  "sha256": "ff262ad68bf87467487634ce754c3bb10ca08547901c4ce90a4fd6fd5a47959c"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/caucasus-gagarin-hadji-murat-1852.jpg",
+  "status": 200,
+  "sha256": "f86c41ceb0ca920046898664ee4a32228c180ec8eb6aab0632d8dec3f4a597d8"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/savrasov-rooks.webp",
+  "status": 200,
+  "sha256": "af0ec95ed05a8eeb2009bcb3c0eaa90402d9f64efd0381f68ba414edc9794490"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/caucasus-film-1975-aul.jpg",
+  "status": 200,
+  "sha256": "2cc2bfa5680795ba3222fb3951be5b270605520d72a5571b9197acbd06bc2557"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/vasnetsov-after-igors-battle.webp",
+  "status": 200,
+  "sha256": "1bc0c52e0c92226b2abc01dde107b95008667d0eeadff5a2679f3f4901bddca4"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/kazaki-film-1961.jpg",
+  "status": 200,
+  "sha256": "0b5b8b55a559cce5795556cb16d53434d6f5b0f49c6b8455170a87d820774448"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/armenian-evangelists.jpg",
+  "status": 200,
+  "sha256": "61e9f1cea165252993482a075487893486af1eb42b3d74c999869fba114d8fe9"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assets/art/mileseva-angel.jpg",
+  "status": 200,
+  "sha256": "cf1c729459d1911a9bab7cb6883f5ad431dfaef941437cd8da64eb4aecdf5d7b"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/before-reading.json",
+  "status": 200,
+  "sha256": "5f64bac14a778b5f8e50e7bd1c5d59c493af3540994b7586d7070bdc57375e2b"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading.json",
+  "status": 200,
+  "sha256": "d2de22c4079fbc35a070582164e9eb3b6a889e372dae012f44a7c49d3e549c10"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-stantsionnyy-smotritel.json",
+  "status": 200,
+  "sha256": "01d07fde70c5cca256bd361e12fb8ce215c789c8b3eae8a5f5d540b7b6e9d672"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-kust-sireni.json",
+  "status": 200,
+  "sha256": "4dcb158189f7a01f5306a21465f3e7e2d330260b664286beb4d0a32f3cf021a8"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-levsha.json",
+  "status": 200,
+  "sha256": "46fd8b55974789c1e0be7b22ac605224b01409017a6ef611cd7090a488ebdc1d"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-signal.json",
+  "status": 200,
+  "sha256": "be07449ffe5ea6e2af67739cf59b675c6588849e396ae512d79049cac6db982f"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-vorobey.json",
+  "status": 200,
+  "sha256": "a652fa8d8b0cfdc722013a9a93e1f08f65d45dc2dd7c8a5661af1158b3bf4075"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-ottsy-i-deti.json",
+  "status": 200,
+  "sha256": "eb504f96e6f39f6f106b61c18fadb1ae21bba8868d8ec7c55d13aa92f0dd13e6"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-gore-ot-uma.json",
+  "status": 200,
+  "sha256": "58a42734d2062457eeb1e1a743639be96eb04483b7ffcf6425b24da50ec70e4c"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-potaennyy-les.json",
+  "status": 200,
+  "sha256": "edd63506203db9816fbde9cd33d14f05003cd3f97103d8be9e69b357b84d385a"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-kavkazskiy-plennik.json",
+  "status": 200,
+  "sha256": "32a65a7418b4b9fa01a4b0f9723462784e324b65cf7cf77394abc38171ba41cc"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-toska.json",
+  "status": 200,
+  "sha256": "847caf24f142eb33c353af78c4db9e26d8a1ec3782986797319f50483ee6b011"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-yushka.json",
+  "status": 200,
+  "sha256": "2a0f89ec6298c51d3264e510a48fa134ccaa3d5171349cf481f4c34ea3d6b55c"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-evgeniy-onegin.json",
+  "status": 200,
+  "sha256": "104ae9cac83cc13672dfd46c44ecc89f49ef52ed25f34cce31aa6b20b7ba0f70"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-tuchi.json",
+  "status": 200,
+  "sha256": "f293b0ecb52611cd446fbc62a3f7e628af28acf6dd0ed602e1a1a8e2db4ae68f"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-vorona-i-lisitsa.json",
+  "status": 200,
+  "sha256": "04ec890b3953d870695bb9b184176611351e41ecac64a0d5331f9abf3bfb72a4"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-nedorosl.json",
+  "status": 200,
+  "sha256": "ad0e4a9035c58000b760d264bb4c5b4449995aa3a6a479428e626c16ead14bde"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-shinel.json",
+  "status": 200,
+  "sha256": "96e95677420acfaabacef83dd7bb353579d81fe0f3d60fe32084072953a65b3c"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-silentium.json",
+  "status": 200,
+  "sha256": "263e7ed1460a6ef6236b383ff4afe5ca277fbc61648e260b14229848ad740655"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-matrenin-dvor.json",
+  "status": 200,
+  "sha256": "4135064d97175ab7bd536a9592f0899f34d0c7f2c0b5ddbed5a919d84c4ed5b6"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-uroki-frantsuzskogo.json",
+  "status": 200,
+  "sha256": "c518f77a28e4651b9f4059e7495580f4cf99eeda13ce6dc8f13182a7252c92a0"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-chudesnyy-doktor.json",
+  "status": 200,
+  "sha256": "9c5fba42848d09b5a01f3f569250497568c5ddef80dbf436116a43b4c9cf2adf"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/after-reading/work-student.json",
+  "status": 200,
+  "sha256": "38d793476702d0b749507f2935576b3d2e441ad6b01e486905fef5a865a2dd1d"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-shinel/during.json",
+  "status": 200,
+  "sha256": "c6cc3ef1988ac98da446eade7f37800ee80f184199e30b61bb08a01f8ed7e1d0"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-shinel/after.json",
+  "status": 200,
+  "sha256": "07bb9bfc431abbf0f9b9feaa5d41427fc6eac3258e283d4293c4835d9aeea2e0"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-shinel/before.json",
+  "status": 200,
+  "sha256": "0ce8027da7ac150d349b2bff92931049b3315081047ed483af3a6fef35e90051"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-chudesnyy-doktor/during.json",
+  "status": 200,
+  "sha256": "1974ee0d6a059a87e15b009abd41f0fc1568ca9cde2f7bf7055084ca70b50101"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-chudesnyy-doktor/after.json",
+  "status": 200,
+  "sha256": "9ffa6b69b5e7cd8ee6fb2f13eed58bf0469ebb879a4828750eb33f2e2b283374"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-chudesnyy-doktor/before.json",
+  "status": 200,
+  "sha256": "8910c85fcde0ce2c26e126854088e552e821da4a07a1ef3e54e38a997fcd00c4"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-vorona-i-lisitsa/during.json",
+  "status": 200,
+  "sha256": "1ddffcff464b9a1948c3e22403e15a7ecac2bf6de37892d04bca7627ea9b0059"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-vorona-i-lisitsa/after.json",
+  "status": 200,
+  "sha256": "0018279b81859fbae9c09787f94e2dbf00d56848400771d01d703f7a0b1edf86"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-vorona-i-lisitsa/before.json",
+  "status": 200,
+  "sha256": "597171771390671cac064bb7fdce79c8e86a6d67fe7143908f723ba420c3541d"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-student/during.json",
+  "status": 200,
+  "sha256": "ce3a5f1e342d496426013142301a01fc89178e82987e760d774bdf31643416c0"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-student/after.json",
+  "status": 200,
+  "sha256": "a7b9bf7d232e70e7758d8c11190b2e38f711a18d0c74044dd451bca7ca89e492"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/assistant/v1/workshop/work-student/before.json",
+  "status": 200,
+  "sha256": "f0cc3b35c8e30047fb1f0a7ae25562fe958a764d358d4c2e536351a0137fa70d"
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/trenazher-gigachat.zip",
+  "status": 200,
+  "sha256": "da951d2878e13073065a93dd85d3e74c50d24a8e068bcfef20c643b75dbf596f",
+  "archive_members": [
+   "index.html",
+   "pamyatka-2026-27.pdf",
+   "catalog.json",
+   "system.ru.md",
+   "README.txt"
+  ]
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/proverka-gigachat.zip",
+  "status": 200,
+  "sha256": "71ba6a9582424ef7677077a325aa0acfb39bf73b02bdeed11b61300e4683de08",
+  "archive_members": [
+   "essay-check.html",
+   "method.json",
+   "practice.html",
+   "README.txt"
+  ]
+ },
+ {
+  "url": "https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/pamyatka-2026-27.pdf",
+  "status": 200,
+  "sha256": "b977716be4d3bf3ebac8e3e9030301ff573eb118f1064df5835baeb328c9e08d"
+ }
+]

@@ -6,8 +6,8 @@
   "internal_errors": [],
   "external_unique": 680,
   "external_counts": {
-    "working": 587,
-    "unverified": 93
+    "working": 658,
+    "unverified": 22
   },
   "external_reused_working": 550,
   "external": [
@@ -16,13 +16,19 @@
       "pages": [
         "/filosofiya/pochemu-dobro-pobedit-zlo/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/biblia/?Apok.21"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/biblia/?Apok.21",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -31,13 +37,19 @@
       "pages": [
         "/filosofiya/nadezhda-bez-garantiy/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/biblia/?Hebr.11"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/biblia/?Hebr.11",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -46,13 +58,19 @@
       "pages": [
         "/filosofiya/istina-i-smirenie/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/biblia/?Jn.20:24-29"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/biblia/?Jn.20:24-29",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -61,13 +79,19 @@
       "pages": [
         "/filosofiya/mir-i-raznoglasie/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/biblia/?Mt.5:9"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/biblia/?Mt.5:9",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -77,13 +101,19 @@
         "/filosofiya/mir-i-raznoglasie/",
         "/filosofiya/pochemu-dobro-pobedit-zlo/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/biblia/?Rom.12"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/biblia/?Rom.12",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -92,13 +122,19 @@
       "pages": [
         "/chtenie/razbory/primary-069/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/chem-pahnut-remesla/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/chem-pahnut-remesla/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -107,13 +143,19 @@
       "pages": [
         "/chtenie/razbory/primary-004/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/devochka-iz-goroda/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/devochka-iz-goroda/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -123,13 +165,19 @@
         "/masterskaya/leto-gospodne-pamyat/",
         "/shkola/8/unit-10/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/leto-gospodne/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/leto-gospodne/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -138,13 +186,19 @@
       "pages": [
         "/chtenie/razbory/senior-005/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/moj-bednyj-marat-aleksej-arbuzov/?full_text=1"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/moj-bednyj-marat-aleksej-arbuzov/?full_text=1",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -153,13 +207,19 @@
       "pages": [
         "/chtenie/razbory/primary-042/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/nedopjosok-jurij-koval/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/nedopjosok-jurij-koval/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -168,13 +228,19 @@
       "pages": [
         "/chtenie/razbory/senior-044/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/petr-pervyj-tolstoj/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/petr-pervyj-tolstoj/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -183,13 +249,19 @@
       "pages": [
         "/chtenie/razbory/klimanova4a-16/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/pro-mysh-zubastuju-da-pro-vorobja-bogatogo/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/pro-mysh-zubastuju-da-pro-vorobja-bogatogo/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -198,13 +270,19 @@
       "pages": [
         "/chtenie/razbory/primary-001/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/rasskazy-baruzdin/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/rasskazy-baruzdin/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -213,13 +291,19 @@
       "pages": [
         "/chtenie/razbory/primary-019/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/samyj-schastlivyj-den-anatolij-aleksin/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/samyj-schastlivyj-den-anatolij-aleksin/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -228,13 +312,19 @@
       "pages": [
         "/chtenie/razbory/senior-048/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/ten-evgenij-shvarc/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/ten-evgenij-shvarc/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -243,13 +333,19 @@
       "pages": [
         "/chtenie/razbory/middle-039/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/zelenyj-shum-sbornik-prishvin/154/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/zelenyj-shum-sbornik-prishvin/154/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -258,13 +354,19 @@
       "pages": [
         "/chtenie/razbory/middle-072/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/zemlja-sannikova-vladimir-obruchev/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/zemlja-sannikova-vladimir-obruchev/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -273,13 +375,19 @@
       "pages": [
         "/chtenie/razbory/middle-072/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/zemlja-sannikova-vladimir-obruchev/28/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/zemlja-sannikova-vladimir-obruchev/28/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -288,13 +396,19 @@
       "pages": [
         "/chtenie/razbory/primary-060/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/fiction/zolotoj-kljuchik-ili-prikljuchenija-buratino-tolstoj/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/fiction/zolotoj-kljuchik-ili-prikljuchenija-buratino-tolstoj/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -303,13 +417,19 @@
       "pages": [
         "/filosofiya/istina-i-smirenie/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/otechnik/Efrem_Sirin/tvorenia/147"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/otechnik/Efrem_Sirin/tvorenia/147",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -318,13 +438,19 @@
       "pages": [
         "/filosofiya/granitsa-zaboty-i-opeki/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/otechnik/Nikodim_Svjatogorets/nevidimaja-bran/2"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/otechnik/Nikodim_Svjatogorets/nevidimaja-bran/2",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -333,13 +459,19 @@
       "pages": [
         "/filosofiya/dobro-i-zhestokost/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/otechnik/Nil_Sinajskij/pisma-tso/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/otechnik/Nil_Sinajskij/pisma-tso/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -348,13 +480,19 @@
       "pages": [
         "/tsitaty/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/otechnik/prochee/sokrovishnitsa-duhovnoj-mudrosti/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/otechnik/prochee/sokrovishnitsa-duhovnoj-mudrosti/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -363,13 +501,19 @@
       "pages": [
         "/filosofiya/istina-i-smirenie/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://azbyka.ru/sovest"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://azbyka.ru/sovest",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -390,6 +534,12 @@
           "method": "GET",
           "status": 502,
           "final_url": "https://bibliogid.ru/knigi/tematicheskie-obzory/1284-georgiev-s-domik-solnechnogo-zajtsa"
+        },
+        {
+          "method": "HEAD",
+          "status": 502,
+          "final_url": "https://bibliogid.ru/knigi/tematicheskie-obzory/1284-georgiev-s-domik-solnechnogo-zajtsa",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -405,6 +555,12 @@
           "method": "GET",
           "status": 403,
           "final_url": "https://classica-online.ru/catalog/detstvo-gorkiy-glava4/"
+        },
+        {
+          "method": "HEAD",
+          "status": 403,
+          "final_url": "https://classica-online.ru/catalog/detstvo-gorkiy-glava4/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -420,6 +576,12 @@
           "method": "GET",
           "status": 403,
           "final_url": "https://media.prosv.ru/content/item/16455/"
+        },
+        {
+          "method": "HEAD",
+          "status": 403,
+          "final_url": "https://media.prosv.ru/content/item/16455/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -437,7 +599,7 @@
         "/iskusstvo/",
         "/shkola/8/unit-01/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
@@ -451,6 +613,12 @@
           "status": null,
           "error": "curl-28",
           "final_url": "https://my.tretyakov.ru/app/masterpiece/8447"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://my.tretyakov.ru/app/masterpiece/8447",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -472,6 +640,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://nimro.ru/gia/soch/"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://nimro.ru/gia/soch/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -492,6 +666,12 @@
           "method": "HEAD",
           "status": 503,
           "final_url": "https://old.spbda.ru/digest/da-ispravitsya-molitva-moya/"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://old.spbda.ru/digest/da-ispravitsya-molitva-moya/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -507,6 +687,12 @@
           "method": "GET",
           "status": 403,
           "final_url": "https://prosv.ru/product/literatura-10-klass-metodicheskie-rekomendatsii76296702/"
+        },
+        {
+          "method": "HEAD",
+          "status": 403,
+          "final_url": "https://prosv.ru/product/literatura-10-klass-metodicheskie-rekomendatsii76296702/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -528,6 +714,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://publication.pravo.gov.ru/document/0001202305160003"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://publication.pravo.gov.ru/document/0001202305160003",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -543,6 +735,12 @@
           "method": "GET",
           "status": 403,
           "final_url": "https://rusneb.ru/catalog/010000_000060_ART-754b1cbd-1496-4dea-b205-f14639f2f0db/"
+        },
+        {
+          "method": "HEAD",
+          "status": 403,
+          "final_url": "https://rusneb.ru/catalog/010000_000060_ART-754b1cbd-1496-4dea-b205-f14639f2f0db/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -563,6 +761,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://smolensklib.ru/sites/default/files/old%20str/tvardov/poimi/pamyat/pamyat.htm"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://smolensklib.ru/sites/default/files/old%20str/tvardov/poimi/pamyat/pamyat.htm",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -583,6 +787,12 @@
           "method": "HEAD",
           "status": 503,
           "final_url": "https://www.culture.ru/live/movies/35899/evgenii-onegin"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/live/movies/35899/evgenii-onegin",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -603,6 +813,12 @@
           "method": "HEAD",
           "status": 503,
           "final_url": "https://www.culture.ru/live/movies/4735/knyaz-igor"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/live/movies/4735/knyaz-igor",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -624,6 +840,12 @@
           "method": "HEAD",
           "status": 503,
           "final_url": "https://www.culture.ru/live/movies/49978/sergei-rakhmaninov-vsenoshnoe-bdenie"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/live/movies/49978/sergei-rakhmaninov-vsenoshnoe-bdenie",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -644,6 +866,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.culture.ru/poems/20000/chto-takoe-khorosho-i-chto-takoe-plokho"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/poems/20000/chto-takoe-khorosho-i-chto-takoe-plokho",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -664,6 +892,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.culture.ru/poems/21363/kem-byt"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/poems/21363/kem-byt",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -684,6 +918,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.culture.ru/poems/27742/sobaka-stikhotvorenie-v-proze"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/poems/27742/sobaka-stikhotvorenie-v-proze",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -704,6 +944,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.culture.ru/poems/39776/pchely"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/poems/39776/pchely",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -724,6 +970,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.culture.ru/poems/40902/tikhaya-moya-rodina"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/poems/40902/tikhaya-moya-rodina",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -744,6 +996,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.culture.ru/poems/4443/skazka-o-zolotom-petushke"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.culture.ru/poems/4443/skazka-o-zolotom-petushke",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -766,6 +1024,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.dionisy.com/rus/museum/123/183/index.shtml"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.dionisy.com/rus/museum/123/183/index.shtml",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -823,6 +1087,12 @@
           "method": "GET",
           "status": 503,
           "final_url": "https://www.hermitagemuseum.org/digital-collection/43413"
+        },
+        {
+          "method": "HEAD",
+          "status": 503,
+          "final_url": "https://www.hermitagemuseum.org/digital-collection/43413",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -831,13 +1101,19 @@
       "pages": [
         "/chtenie/razbory/primary-054/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/albert-ivanov/priklucheniya-homy-i-suslika-i-drugie-skazki-69325153/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/albert-ivanov/priklucheniya-homy-i-suslika-i-drugie-skazki-69325153/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -846,13 +1122,19 @@
       "pages": [
         "/chtenie/razbory/middle-051/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/aleksandr-belyaev/chelovek-amfibiya-24918358/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/aleksandr-belyaev/chelovek-amfibiya-24918358/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -861,13 +1143,19 @@
       "pages": [
         "/chtenie/razbory/klimanova4a-11/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/aleksey-plescheev/stihotvoreniya-3933905/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/aleksey-plescheev/stihotvoreniya-3933905/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -876,13 +1164,19 @@
       "pages": [
         "/chtenie/razbory/middle-065/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/alisa-korotovskih/sochinenie-bez-shablona-70317352/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/alisa-korotovskih/sochinenie-bez-shablona-70317352/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -891,13 +1185,19 @@
       "pages": [
         "/chtenie/razbory/middle-097/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/alisa-strelcova/shishkin-koren-ili-nizhegorodskaya-rapsodiya-65614676/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/alisa-strelcova/shishkin-koren-ili-nizhegorodskaya-rapsodiya-65614676/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -906,13 +1206,19 @@
       "pages": [
         "/chtenie/razbory/middle-001/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/anatoliy-aleksin/tretiy-v-pyatom-ryadu-134235/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/anatoliy-aleksin/tretiy-v-pyatom-ryadu-134235/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -921,13 +1227,19 @@
       "pages": [
         "/chtenie/razbory/lanin5-01/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/anatoliy-aleksin/zvonite-i-priezzhayte-povesti-dlya-detey-67237223/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/anatoliy-aleksin/zvonite-i-priezzhayte-povesti-dlya-detey-67237223/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -936,13 +1248,19 @@
       "pages": [
         "/chtenie/dopolneniya/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/arhimandrit-tihon-shevkunov/gibel-imperii-rossiyskiy-urok-70751089/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/arhimandrit-tihon-shevkunov/gibel-imperii-rossiyskiy-urok-70751089/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -951,13 +1269,19 @@
       "pages": [
         "/chtenie/razbory/primary-005/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/arkadiy-gaydar/goryachiy-kamen-24857017/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/arkadiy-gaydar/goryachiy-kamen-24857017/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -966,13 +1290,19 @@
       "pages": [
         "/chtenie/razbory/senior-041/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/arkadiy-i-boris-strugackie/piknik-na-obochine-127607/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/arkadiy-i-boris-strugackie/piknik-na-obochine-127607/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -981,13 +1311,19 @@
       "pages": [
         "/chtenie/dopolneniya/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/boris-pasternak/doktor-zhivago-134194/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/boris-pasternak/doktor-zhivago-134194/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -996,13 +1332,19 @@
       "pages": [
         "/chtenie/razbory/middle-038/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/boris-polevoy/povest-o-nastoyaschem-cheloveke-27060664/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/boris-polevoy/povest-o-nastoyaschem-cheloveke-27060664/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1011,13 +1353,19 @@
       "pages": [
         "/chtenie/razbory/middle-008/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/boris-vasilev/zavtra-byla-voyna-134145/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/boris-vasilev/zavtra-byla-voyna-134145/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1026,13 +1374,19 @@
       "pages": [
         "/chtenie/razbory/senior-026/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/chingiz-aytmatov/pervyy-uchitel-68862474/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/chingiz-aytmatov/pervyy-uchitel-68862474/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1041,13 +1395,19 @@
       "pages": [
         "/chtenie/razbory/middle-059/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/dmitriy-ischenko/v-poiskah-malchisheskogo-boga-38609977/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/dmitriy-ischenko/v-poiskah-malchisheskogo-boga-38609977/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1056,13 +1416,19 @@
       "pages": [
         "/chtenie/razbory/primary-063/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/eduard-uspenskiy/krokodil-gena-i-ego-druzya-137173/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/eduard-uspenskiy/krokodil-gena-i-ego-druzya-137173/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1071,13 +1437,19 @@
       "pages": [
         "/chtenie/razbory/middle-074/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/evgeniy-rudashevskiy/pozhiratel-ischet-beluu-sovu-68876502/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/evgeniy-rudashevskiy/pozhiratel-ischet-beluu-sovu-68876502/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1086,13 +1458,19 @@
       "pages": [
         "/chtenie/razbory/primary-062/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/evgeniy-shvarc/skazka-o-poteryannom-vremeni-66502446/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/evgeniy-shvarc/skazka-o-poteryannom-vremeni-66502446/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1101,13 +1479,19 @@
       "pages": [
         "/chtenie/razbory/primary-050/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/evgeniy-veltistov/elektronik-malchik-iz-chemodana-23280421/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/evgeniy-veltistov/elektronik-malchik-iz-chemodana-23280421/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1116,13 +1500,19 @@
       "pages": [
         "/chtenie/razbory/middle-031/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/german-matveev/zelenye-cepochki-137820/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/german-matveev/zelenye-cepochki-137820/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1131,13 +1521,19 @@
       "pages": [
         "/chtenie/razbory/senior-037/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/ida-martin/to-chto-delaet-menya-38975079/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/ida-martin/to-chto-delaet-menya-38975079/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1146,13 +1542,19 @@
       "pages": [
         "/chtenie/razbory/middle-007/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/kir-bulychev/mozhno-poprosit-ninu-135350/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/kir-bulychev/mozhno-poprosit-ninu-135350/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1161,13 +1563,19 @@
       "pages": [
         "/chtenie/razbory/senior-022/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/konstantin-simonov/zhivye-i-mertvye-135421/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/konstantin-simonov/zhivye-i-mertvye-135421/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1176,13 +1584,19 @@
       "pages": [
         "/chtenie/razbory/middle-083/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/liliya-volkova-31599254/pod-sozvezdiem-brodyachih-psov-70550875/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/liliya-volkova-31599254/pod-sozvezdiem-brodyachih-psov-70550875/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1191,13 +1605,19 @@
       "pages": [
         "/o-proekte/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/m-v-krasheninnikov/mihail-afanasevich-bulgakov-master-i-margarita-s-kommen-72004738/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/m-v-krasheninnikov/mihail-afanasevich-bulgakov-master-i-margarita-s-kommen-72004738/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1206,13 +1626,19 @@
       "pages": [
         "/chtenie/razbory/middle-092/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/margarita-mamich/relsy-pod-vodoy-71433511/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/margarita-mamich/relsy-pod-vodoy-71433511/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1221,13 +1647,19 @@
       "pages": [
         "/chtenie/razbory/middle-069/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/masha-lukashkina/horoshie-i-plohie-25275359/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/masha-lukashkina/horoshie-i-plohie-25275359/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1236,13 +1668,19 @@
       "pages": [
         "/chtenie/razbory/middle-081/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/nadezhda-borisovna-vasileva/smotri-strahu-v-glaza-70358320/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/nadezhda-borisovna-vasileva/smotri-strahu-v-glaza-70358320/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1251,13 +1689,19 @@
       "pages": [
         "/chtenie/razbory/middle-035/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/nadezhda-nadezhdina/partizanka-lara-7517090/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/nadezhda-nadezhdina/partizanka-lara-7517090/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1266,13 +1710,19 @@
       "pages": [
         "/chtenie/razbory/middle-075/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/nataliya-solomko/belaya-loshad-gore-ne-moe-25204278/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/nataliya-solomko/belaya-loshad-gore-ne-moe-25204278/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1281,13 +1731,19 @@
       "pages": [
         "/chtenie/razbory/primary-052/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/natalya-dze/priklucheniya-lisa-stepy-i-ego-druzey-na-kraynem-severe-70266358/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/natalya-dze/priklucheniya-lisa-stepy-i-ego-druzey-na-kraynem-severe-70266358/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1296,13 +1752,19 @@
       "pages": [
         "/chtenie/razbory/middle-098/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/natalya-spehova/sekrety-staroy-shkoly-70652773/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/natalya-spehova/sekrety-staroy-shkoly-70652773/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1311,7 +1773,7 @@
       "pages": [
         "/chtenie/razbory/primary-003/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
@@ -1324,6 +1786,12 @@
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/nikolay-vnukov-23099708/prikaz-po-shestomu-polku-59796867/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/nikolay-vnukov-23099708/prikaz-po-shestomu-polku-59796867/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1332,13 +1800,19 @@
       "pages": [
         "/chtenie/razbory/middle-086/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/nina-dashevskaya/den-chisla-pi-36980163/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/nina-dashevskaya/den-chisla-pi-36980163/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1347,13 +1821,19 @@
       "pages": [
         "/chtenie/razbory/primary-028/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/oleg-kurguzov/rasskazy-malenkogo-malchika-71942032/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/oleg-kurguzov/rasskazy-malenkogo-malchika-71942032/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1362,13 +1842,19 @@
       "pages": [
         "/chtenie/razbory/middle-061/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/olga-klushina/devochka-kapitan-istoriya-o-tom-kuda-zovet-serdce-70517902/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/olga-klushina/devochka-kapitan-istoriya-o-tom-kuda-zovet-serdce-70517902/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1377,13 +1863,19 @@
       "pages": [
         "/chtenie/razbory/middle-094/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/tamara-miheeva/ne-predavay-menya-45305195/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/tamara-miheeva/ne-predavay-menya-45305195/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1392,13 +1884,19 @@
       "pages": [
         "/chtenie/razbory/middle-063/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/tatyana-kornienko/hersonesity-25099903/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/tatyana-kornienko/hersonesity-25099903/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1407,7 +1905,7 @@
       "pages": [
         "/chtenie/razbory/middle-071/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
@@ -1421,6 +1919,12 @@
           "status": null,
           "error": "curl-28",
           "final_url": "https://www.litres.ru/book/uriy-nechiporenko/smeyatsya-i-svistet-56041714/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/uriy-nechiporenko/smeyatsya-i-svistet-56041714/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1429,13 +1933,19 @@
       "pages": [
         "/chtenie/razbory/senior-039/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/uriy-polyakov/rabota-nad-oshibkami-142199/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/uriy-polyakov/rabota-nad-oshibkami-142199/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1444,13 +1954,19 @@
       "pages": [
         "/chtenie/razbory/senior-020/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/valentin-pikul/malchiki-s-bantikami-125594/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/valentin-pikul/malchiki-s-bantikami-125594/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1460,13 +1976,19 @@
         "/masterskaya/uroki-frantsuzskogo-dostoinstvo/",
         "/shkola/6/unit-15/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/valentin-rasputin/uroki-francuzskogo-69878341/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/valentin-rasputin/uroki-francuzskogo-69878341/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1475,13 +1997,19 @@
       "pages": [
         "/chtenie/razbory/senior-010/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/vasiliy-bykov/kruglyanskiy-most-131721/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/vasiliy-bykov/kruglyanskiy-most-131721/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1490,13 +2018,19 @@
       "pages": [
         "/chtenie/razbory/middle-088/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/vladimir-zheleznikov/chuchelo-6995380/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/vladimir-zheleznikov/chuchelo-6995380/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1505,13 +2039,19 @@
       "pages": [
         "/chtenie/razbory/middle-088/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/vladimir-zheleznikov/chuchelo-70406293/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/vladimir-zheleznikov/chuchelo-70406293/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1520,13 +2060,19 @@
       "pages": [
         "/chtenie/razbory/primary-015/"
       ],
-      "result": "unverified",
+      "result": "working",
       "method": "GET",
       "attempts": [
         {
           "method": "GET",
           "status": 403,
           "final_url": "https://www.litres.ru/book/zahar-artemovich-sorokin/poedinok-v-snezhnoy-pustyne-147111/chitat-onlayn/"
+        },
+        {
+          "method": "HEAD",
+          "status": 200,
+          "final_url": "https://www.litres.ru/book/zahar-artemovich-sorokin/poedinok-v-snezhnoy-pustyne-147111/chitat-onlayn/",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1543,6 +2089,12 @@
           "method": "GET",
           "status": 403,
           "final_url": "https://www.museodelprado.es/en/the-collection/art-work/the-annunciation/9b02b6c9-3618-4a92-a6b7-26f9076fcb67"
+        },
+        {
+          "method": "HEAD",
+          "status": 403,
+          "final_url": "https://www.museodelprado.es/en/the-collection/art-work/the-annunciation/9b02b6c9-3618-4a92-a6b7-26f9076fcb67",
+          "user_agent": "Mozilla/5.0"
         }
       ]
     },
@@ -1581,6 +2133,13 @@
           "status": null,
           "error": "curl-28",
           "final_url": "https://my.tretyakov.ru/app/masterpiece/troyka-ucheniki-masterovye-vezut-vodu/"
+        },
+        {
+          "method": "HEAD",
+          "status": 0,
+          "final_url": "https://my.tretyakov.ru/app/masterpiece/troyka-ucheniki-masterovye-vezut-vodu/",
+          "user_agent": "Mozilla/5.0",
+          "error": "curl-28"
         }
       ]
     },
@@ -13183,5 +13742,7 @@
       "reused_evidence_at": "2027-01-02T14:28:11.716150+00:00"
     }
   ],
-  "user_agent": "UzelSourceAudit/1.0"
+  "user_agent": "UzelSourceAudit/1.0",
+  "followup_checked_at": "2027-01-02T14:40:08Z",
+  "followup_method": "HEAD, Mozilla/5.0. Prior GET evidence retained."
 }
