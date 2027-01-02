@@ -65,7 +65,12 @@ def compose(slug):
     <noscript>Включите JavaScript для сборки текста или воспользуйтесь вопросами из занятий ниже.</noscript>
     <div data-station hidden>
     <label>Задание<select data-mode></select></label>
-    <p data-brief></p><p data-saved role="status"></p>
+    <p data-brief></p>
+    <p class="fine">Шаги помогают выстроить мысль. В своей редакции можно изменить порядок и число абзацев. Объём отдельного упражнения задаёт мастерская.</p>
+    <p class="fine">Пока вы пишете, временная копия остаётся в этой вкладке. После обновления её можно открыть здесь. На общем устройстве перед уходом очистите свою работу.</p>
+    <div class="cp-tools" data-recovery hidden><button type="button" class="button" data-resume>Восстановить черновик вкладки</button>
+    <button type="button" class="button secondary" data-discard>Удалить временную копию</button></div>
+    <p data-backup role="status"></p><p data-saved role="status"></p>
     <details data-source><summary>Прочитать учебный текст</summary><div class="cp-source"></div></details>
     <label>Вопрос или своя тема<textarea rows="2" data-topic></textarea></label>
     <div data-library hidden><label>Книга для собственного аргумента<select data-book></select></label>
@@ -78,10 +83,10 @@ def compose(slug):
     <p role="status" data-count></p><p data-mirror></p>
     <fieldset><legend>Самопроверка</legend><div data-checks></div></fieldset>
     <p class="fine">Считаем слова в вашей редакции без заголовка и отдельных чисел. Инициалы с фамилией и слова через дефис считаются за одно. Счёт ориентировочный. Смысл и точность проверьте с учителем.</p>
-    <p class="fine">Сохранение по кнопке только в этом браузере. На общем устройстве скачайте текст, затем удалите сохранённую копию. Черновики разных заданий и книг хранятся отдельно. Для возврата откройте то же задание с той же книгой.</p>
+    <p class="fine">Кнопка «Сохранить здесь» оставляет копию в этом браузере и после закрытия вкладки. На общем устройстве скачайте текст, затем удалите сохранённую копию. Черновики разных заданий и книг хранятся отдельно. Для возврата откройте то же задание с той же книгой.</p>
     <div class="cp-tools"><button type="button" class="button secondary" data-keep>Сохранить здесь</button>
     <button type="button" class="button secondary" data-restore>Открыть сохранённое</button>
-    <button type="button" class="button secondary" data-erase>Удалить запись</button></div>
+    <button type="button" class="button secondary" data-erase>Очистить поля и удалить запись</button></div>
     <h3>Чистый лист для учителя</h3><p>В лист войдут вопрос, ваша редакция, число слов и отмеченные пункты. Перед передачей проверьте текст и уберите личные сведения. <a href="/proverka/#teachers" target="_blank" rel="noopener noreferrer">Как обсудить работу</a>.</p>
     <div class="cp-tools"><button type="button" class="button" data-copy>Копировать</button>
     <button type="button" class="button secondary" data-txt>Скачать TXT</button>

@@ -65,7 +65,7 @@ def publish_reading_pages(page, lessons, art_library):
                 '<p id="workshop-note">В мастерской отдельный черновик. Перед переходом сохраните ответ '
                 'в этом уроке или скопируйте его.</p>'
                 f'<p><a class="button secondary" href="/masterskaya/{u["lesson"]}/" '
-                'aria-describedby="workshop-note">Мастерская · {e(lesson["work"])}</a></p>'
+                f'aria-describedby="workshop-note">Мастерская · «{e(lesson["work"])}»</a></p>'
             )
         if n < 5:
             writing = 'Покажи в книге место, которое помогло тебе ответить. Скажи своими словами, что ты там заметил. Можно попросить взрослого прочитать это место вместе с тобой.'

@@ -303,6 +303,8 @@ def verify():
         route = '/' + str(file.relative_to(OUT).parent).replace('\\', '/') + '/'
         if route == '/./': route = '/'
         html = file.read_text()
+        if route.startswith('/shkola/') and '{e(' in html:
+            errors.append((route, 'unexpanded template in school page'))
         for stale in ('откроет письмо в вашей почте', 'открыть письмо в мастерскую', 'для отправки на проверку', 'data-email-draft', 'пришлите свой текст'):
             if stale in html.lower():
                 errors.append((route, 'obsolete review instructions', stale))
