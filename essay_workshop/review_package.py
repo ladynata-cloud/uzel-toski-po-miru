@@ -1,5 +1,4 @@
 """Build the full-draft checker for Pages, a single HTML file and the family ZIP."""
-from base64 import b64encode
 from hashlib import sha256
 from itertools import chain
 import json
@@ -122,32 +121,22 @@ def build_review_package(destination, practice_page=None):
     catalog = load_catalog()
     planner = planner_tasks()
     bundle = review_bundle(catalog, planner)
-    source = (SOURCE / 'full_review_server.py').read_text(encoding='utf-8')
-    launcher_data = {'method': {'version': bundle['method']['version']}, 'materialsId': bundle['materialsId'],
-                     'systemPrompt': bundle['systemPrompt'], 'cards': bundle['cards'], 'sceneCards': bundle['sceneCards']}
-    standalone = replace_marker(source, 'None  # __INCLUDE_REVIEW_BUNDLE__', repr(launcher_data))
-    server = standalone.encode('utf-8')
-    guide = (SOURCE / 'gigachat-key-guide.gif').read_bytes()
     html = (SOURCE / 'essay-check.html').read_text(encoding='utf-8')
     replacements = {
-        '__LOCAL_LAUNCHER_B64__': b64encode(server).decode('ascii'),
         '/*__COACH_WORD_COUNTER__*/': (HERE / 'coach.js').read_text(encoding='utf-8'),
         '/*__QUOTE_EVIDENCE__*/': (HERE / 'quote-evidence.js').read_text(encoding='utf-8'),
         '/*__REVIEW_BUNDLE__*/': inline_json(bundle),
         '/*__TOPIC_MENU__*/': inline_json(topic_menu(catalog, planner)),
-        '__KEY_GUIDE_POSTER__': b64encode((SOURCE / 'gigachat-key-poster.png').read_bytes()).decode('ascii'),
-        '__KEY_GUIDE_GIF__': b64encode(guide).decode('ascii'),
     }
     for marker, value in replacements.items():
         html = replace_marker(html, marker, value)
     page = html.encode('utf-8')
     (destination / 'proverka-sochineniya.html').write_bytes(page)
-    (destination / 'gigachat-key-guide.gif').write_bytes(guide)
-    assets = {'essay-check.html': page, 'full_review_server.py': server, 'gigachat-key-guide.gif': guide}
+    assets = {'essay-check.html': page, 'method.json': (SOURCE / 'method.json').read_bytes()}
     if practice_page is not None:
         assets['practice.html'] = practice_page
-    for name in ('start-windows.cmd', 'README.txt', 'method.json'):
-        assets[name] = (SOURCE / name).read_bytes()
+    assets['README.txt'] = ('Статический комплект. Откройте practice.html или essay-check.html в браузере.\n'
+                            'Проверка и хранение черновика работают на устройстве, API не подключён.\n').encode('utf-8')
     with ZipFile(destination / 'proverka-gigachat.zip', 'w') as package:
         for name, data in assets.items():
             info = ZipInfo(name)

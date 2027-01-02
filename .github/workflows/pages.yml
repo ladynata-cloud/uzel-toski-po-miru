@@ -29,11 +29,13 @@ jobs:
       - name: Build and verify all pages
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
-          SITE_ASSISTANT_ORIGIN: ${{ vars.SITE_ASSISTANT_ORIGIN }}
-          ESSAY_ASSISTANT_ORIGIN: ${{ vars.ESSAY_ASSISTANT_ORIGIN }}
+          SITE_ASSISTANT_ORIGIN: ''
+          ESSAY_ASSISTANT_ORIGIN: ''
         run: |
           python3 build.py
           python3 verify_site.py
+          python3 -m unittest discover -s tests
+          python3 scripts/check_links.py --internal-only --output docs/reports/build-internal-links.json
           node --check dist/assets/app.js
           node --check dist/assets/exam-practice.js
           node --check dist/assets/reader-search.js

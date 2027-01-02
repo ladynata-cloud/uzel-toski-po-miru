@@ -323,7 +323,7 @@
   const catalogueBase = catalogue?.href;
   const practiceLink = document.getElementById('memory-practice-link');
   const consent = document.getElementById('memory-server-consent');
-  const serverOrigin = form.dataset.assistantOrigin || '';
+  const serverOrigin = ''; // This edition has no transport for reader input.
   const rows = Array.from(list.children);
   const cards = rows.map(row => ({
     id: row.id, url: new URL(location.pathname + '#' + row.id, location.origin).href,
@@ -352,25 +352,12 @@
     if (!catalogueBase) return;
     const url = new URL(catalogueBase);
     const value = work === null ? memoryQuery(query).core : '';
-    if (value) url.searchParams.set('q', value);
+    if (value) url.hash = 'q=' + encodeURIComponent(value);
     if (catalogueHeader) catalogueHeader.href = url.href;
     catalogue.href = url.href;
     catalogue.hidden = !value;
     const help = document.getElementById('memory-catalogue-help');
     if (help) help.hidden = !value;
-  }
-
-  function serverClient() {
-    if (!serverOrigin || !consent.checked) return Promise.resolve(null);
-    if (window.SiteDialogueClient?.ask) return Promise.resolve(window.SiteDialogueClient);
-    if (!clientLoading) clientLoading = new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = serverOrigin + '/client.js';
-      script.onload = () => resolve(window.SiteDialogueClient?.ask ? window.SiteDialogueClient : null);
-      script.onerror = () => resolve(null);
-      document.head.appendChild(script);
-    });
-    return clientLoading;
   }
 
   function show(visible) {
@@ -522,32 +509,6 @@
       title.focus();
     } else if (!localOnly) {
       field.focus();
-    }
-    if (localOnly || Number.isInteger(result.suggestion) || !serverOrigin || !consent.checked) {serverInSync = false; return;}
-    const client = await serverClient();
-    if (token !== revision || !consent.checked) return;
-    if (!client?.ask || !serverInSync) {serverInSync = false; return;}
-    const controller = new AbortController();
-    request = controller;
-    const context = selected === null ? {surface: 'reader', mode: 'before_reading'} :
-      {surface: 'reader', mode: 'after_reading', workId: cards[selected].id};
-    try {
-      // The selected perspective is a local preference. Never append it to a message.
-      const requestText = q;
-      const reply = await client.ask({site: 'uzel', message: requestText, context, state: serverState || undefined}, {signal: controller.signal});
-      if (token !== revision) return;
-      if (!reply || reply.site !== 'uzel' || reply.version !== 1 || !reply.reply) {
-        serverInSync = false;
-        return;
-      }
-      serverState = reply.state;
-      const links = trustedReplyLinks(reply.links || [], selected === null ? cards : [], record);
-      local.remove();
-      message('Читательский помощник', reply.reply, links);
-    } catch {
-      if (token === revision) serverInSync = false;
-    } finally {
-      if (token === revision) request = null;
     }
   }
 

@@ -114,7 +114,7 @@ SCRIPTURE_LINKS = {
     'signal-prekratit-zlo': ('https://azbyka.ru/biblia/?Rom.12:21', 'Рим. 12:21. О преодолении зла добром'),
     'slovo-plach-yaroslavny': ('https://azbyka.ru/biblia/?Rom.12:15', 'Рим. 12:15. О соучастии в чужой радости и печали'),
     'svyaz-vremen': ('https://azbyka.ru/biblia/?Lk.22:54-62', 'Лк. 22:54–62. Отречение Петра: первичный контекст рассказа Ивана'),
-    'tyutchev-tishina': ('https://azbyka.ru/biblia/?Jas.1:19', 'Иак. 1:19. О готовности слушать и сдержанности речи'),
+    'tyutchev-tishina': ('https://azbyka.ru/biblia/?Jac.1:19', 'Иак. 1:19. О готовности слушать и сдержанности речи'),
     'uroki-frantsuzskogo-dostoinstvo': ('https://azbyka.ru/biblia/?Lk.10:25-37', 'Лк. 10:25–37. Притча о милосердном самарянине'),
     'vorona-i-lisitsa': ('https://azbyka.ru/biblia/?Lk.18:9-14', 'Лк. 18:9–14. Притча о фарисее и мытаре: отдельный вопрос о довольстве собой'),
     'yushka-nevidimoe-dobro': ('https://azbyka.ru/biblia/?Mt.6:1-4', 'Мф. 6:1–4. О помощи без ожидания похвалы'),

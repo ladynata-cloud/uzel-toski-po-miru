@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Найти произведение по памяти | Узел тоски по миру</title>
+<meta name="description" content="Поиск по герою, месту и поступку. Короткие карточки для первого чтения и ссылки на литературные разборы."><meta name="theme-color" content="#132b40"><link rel="canonical" href="https://usel-toski-po-miru.art/poisk-po-pamyati/">
+<meta property="og:title" content="Найти произведение по памяти | Узел тоски по миру"><meta property="og:description" content="Поиск по герою, месту и поступку. Короткие карточки для первого чтения и ссылки на литературные разборы."><meta property="og:type" content="article"><meta property="og:url" content="https://usel-toski-po-miru.art/poisk-po-pamyati/"><meta property="og:locale" content="ru_RU">
+<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css"><link rel="alternate" type="application/json" href="/assistant/v1/before-reading.json" title="Карточки для первого чтения"><script defer src="/assets/reading-lens.js"></script><script defer src="/assets/app.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Найти произведение по памяти | Узел тоски по миру", "url": "https://usel-toski-po-miru.art/poisk-po-pamyati/", "description": "Поиск по герою, месту и поступку. Короткие карточки для первого чтения и ссылки на литературные разборы.", "inLanguage": "ru", "isPartOf": {"@id": "https://usel-toski-po-miru.art/#website"}}</script></head>
+<body><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M9 36C9 15 32 15 40 30S57 49 56 28M8 36C18 53 39 44 39 27S23 16 24 34 47 53 55 29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Узел тоски <br>по миру</span></a><button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Меню</button><nav id="site-nav" class="site-nav" aria-label="Главная навигация"><a href="/katalog/">Каталог</a><a href="/shkola/">1–11 классы</a><a href="/trenazhery/">Тренажёры</a><a href="/chtenie/" aria-current="page">Что читать</a><a href="/masterskaya/">Занятия</a><a href="/filosofiya/">Философия</a><a href="/iskusstvo/">Искусство</a><a href="/muzyka/">Музыка</a><a href="/k-sochineniyu/">К экзаменам</a><a href="/o-proekte/">О проекте</a></nav></div></header>
+<main id="main" tabindex="-1"><div class="wrap memory-search">
+<div class="breadcrumb"><a href="/">Главная</a><span>/</span><a href="/chtenie/">Что читать</a><span>/</span>Поиск по памяти</div>
+<header class="page-title"><h1>Найти произведение по памяти</h1>
+<p class="lead">Вспомните героя, место или поступок. Поиск по памяти охватывает только подборку для первого чтения. Карточки не раскрывают развязку.</p>
+<p class="fine">Карточек в подборке — 21. Все произведения можно искать в <a href="/katalog/">полном каталоге</a>.</p>
+<nav class="first-links" aria-label="Пошаговое чтение">
+<a href="/poisk-po-pamyati/?first=work-student">Чехов. «Студент»</a>
+<a href="/poisk-po-pamyati/?first=work-shinel">Гоголь. «Шинель»</a>
+<a href="/poisk-po-pamyati/?first=work-chudesnyy-doktor">Куприн. «Чудесный доктор»</a>
+<a href="/poisk-po-pamyati/?first=work-vorona-i-lisitsa">Крылов. «Ворона и Лисица»</a>
+</nav>
+<noscript><p>Для пошагового чтения включите JavaScript. Без него доступны <a href="https://ilibrary.ru/text/979/p.1/index.html" target="_blank" rel="noopener noreferrer">рассказ «Студент»</a> и карточки ниже.</p></noscript>
+<p><a id="memory-catalogue-header" href="/katalog/">Каталог по авторам и названиям</a> · <a href="/praktika-chteniya/">Четыре коротких занятия для самостоятельного чтения и для группы</a></p></header>
+<label class="reading-lens-picker">Ракурс занятия <select data-reading-lens-picker><option value="secular">Общелитературный</option><option value="orthodox">Православный</option></select></label><p class="lens-choice-note">Ракурс выбираете вы. Для любого задания достаточно общелитературного прочтения. <a href="/proverka/#teachers">Об оценивании</a></p>
+<section id="memory-dialogue" hidden aria-label="Разговор с читательским помощником">
+<p id="memory-mode">Поиск без спойлеров</p>
+<div id="memory-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Ваш разговор"></div>
+</section>
+<section id="reader-workshop" hidden aria-labelledby="reading-title">
+<h2 id="reading-title" tabindex="-1">Читаем фрагмент вместе</h2>
+<div id="reading-recommendations"><p data-work="work-student" hidden>Для занятия «Одно слово в первой фразе» выберите <strong>«Начать с одной фразы»</strong>. Во всех режимах читаем первую фразу рассказа.</p><p data-work="work-vorona-i-lisitsa" hidden>Для занятия «Услышать интонацию» выберите <strong>«Читаю начало»</strong>.</p><p data-work="work-chudesnyy-doktor" hidden>Для занятия «Проверить свою догадку» выберите <strong>«Начало прочитано. Обсудить»</strong>.</p><p data-work="work-shinel" hidden>Для занятия «Объяснить своё впечатление» выберите <strong>«Начало прочитано. Обсудить»</strong>.</p></div>
+<div id="reading-modes" class="memory-actions" role="group" aria-label="Режим чтения" aria-describedby="reading-recommendations">
+<button class="button secondary" type="button" data-mode="before" aria-pressed="false">Начать с одной фразы</button>
+<button class="button secondary" type="button" data-mode="during" aria-pressed="false">Читаю начало</button>
+<button class="button secondary" type="button" data-mode="after" aria-pressed="false">Начало прочитано. Обсудить</button>
+</div>
+<p id="reading-status" role="status" aria-live="polite"></p>
+<div id="reading-content" hidden>
+<h3 id="reading-fragment-title" tabindex="-1">Фрагмент для чтения</h3>
+<p id="reading-scope" class="context-note"></p>
+<blockquote class="quote"><p id="reading-source-text"></p><cite id="reading-source-credit"></cite></blockquote>
+<a id="reading-source-link" target="_blank" rel="noopener noreferrer">Полный текст у источника — возможны спойлеры</a>
+<p id="reading-goal"></p>
+<p id="reading-lens-question"></p>
+<details id="reading-lens-check"><summary>Как проверить свою заметку?</summary><p id="reading-lens-feedback"></p></details>
+<p>Какая ситуация вам подходит? Выбор можно поменять.</p>
+<div id="reading-branches" class="memory-actions" aria-label="Выберите ситуацию"></div>
+<section id="reading-step" hidden aria-labelledby="reading-step-title">
+<h3 id="reading-step-title" tabindex="-1"></h3><p id="reading-prompt"></p>
+<details id="reading-why"><summary>Зачем этот шаг?</summary><p id="reading-explanation"></p></details>
+<div class="memory-actions"><button class="button secondary" type="button" id="reading-previous">Предыдущий шаг</button>
+<button class="button" type="button" id="reading-next">Следующий шаг</button></div>
+</section>
+<label for="reading-note">Моя заметка к этому фрагменту <span id="reading-note-mode"></span></label>
+<textarea id="reading-note" rows="5" maxlength="4000" aria-describedby="reading-note-help reading-saved"></textarea>
+<p id="reading-note-help">Заметка и шаг сохраняются только в этом браузере и не отправляются помощнику. Здесь нет автоматической оценки ответа. На общем устройстве удалите заметку после работы.</p>
+<p id="reading-saved" role="status" aria-live="polite"></p>
+<button class="button secondary" type="button" id="reading-forget">Удалить заметку и шаг этого режима</button>
+</div>
+<p><button class="button secondary" type="button" id="reading-exit">Вернуться к поиску без спойлеров</button></p>
+</section>
+<form id="memory-form" role="search" data-assistant-origin="" hidden>
+<p id="memory-transport" hidden><input type="checkbox" id="memory-server-consent" hidden disabled autocomplete="off"><bdi id="memory-destination" hidden></bdi></p>
+<div id="memory-first-lens"><p class="reading-lens-question" data-reading-lens-only="secular">Какая вещь, реплика или место помогают вам узнать книгу? Впишите одну запомнившуюся деталь.</p><p class="reading-lens-question" data-reading-lens-only="orthodox" hidden>Вспомните поступок, после которого вам захотелось пожалеть героя или поспорить с ним. Какую деталь можно ввести для поиска?</p></div>
+<label id="memory-label" for="memory-query">Что вам запомнилось?</label>
+<div class="memory-controls">
+<input type="search" id="memory-query" autocomplete="off" maxlength="300" placeholder="Например, разбирали горницу">
+<button id="memory-send" class="button" type="submit">Найти</button>
+<button class="button secondary" type="reset">Начать заново</button></div>
+<p id="memory-catalogue-help" class="fine" hidden>Запрос останется после знака # в адресе каталога. Он не передаётся хостингу, но может попасть в историю браузера или скопированную ссылку. Вводите только сведения о книге. Имена героев указаны лишь для некоторых книг.</p>
+<a id="memory-catalogue" class="button secondary" aria-describedby="memory-catalogue-help" href="/katalog/" hidden>Искать в полном каталоге с тем же запросом</a>
+<p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
+<div class="memory-actions" id="memory-actions" hidden>
+<p id="memory-lens-task" aria-live="polite"></p>
+<button class="button secondary" type="button" data-question="Что разбирает мастерская?">О чём поговорим?</button>
+<button class="button secondary" type="button" data-question="Где сверить источник?">Где сверить источник?</button>
+<button class="button secondary" type="button" id="memory-safe">Без спойлеров</button></div>
+</form>
+<p id="memory-status" role="status" aria-live="polite"></p>
+<p id="memory-practice-link" hidden><a href="/praktika-chteniya/">Выбрать одно из четырёх коротких занятий</a></p>
+<section id="memory-results" aria-label="Карточки произведений"><article class="memory-card" id="work-yushka"
+ data-cues="помощник кузнеца летние отлучки незаметное добро добро замечают слишком поздно люди обижают тихого человека">
+<p class="memory-author">Андрей Платонов</p>
+<h2>Юшка</h2>
+<p class="memory-teaser">В городе все знают помощника кузнеца. Горожане видят, как он живёт, но зачем он каждое лето уходит, им неизвестно.</p><p class="memory-hint">Вы помните кузницу или крестьянский дом с горницей?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Юшка»</button>
+<a href="/masterskaya/yushka-nevidimoe-dobro/" aria-label="Открыть разбор «Юшка» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-matrenin-dvor"
+ data-cues="горница деревенская хозяйка Матрёна три чугунка незаметное добро добро замечают слишком поздно">
+<p class="memory-author">Александр Солженицын</p>
+<h2>Матрёнин двор</h2>
+<p class="memory-teaser">Учитель снимает угол в деревне. По утрам хозяйка ставит в печь три чугунка. Что замечает в чужом доме новый жилец?</p><p class="memory-hint">Вам запомнилась горница или ежегодный уход героя из города?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Матрёнин двор»</button>
+<a href="/masterskaya/matrenin-dvor-neuznannaya/" aria-label="Открыть разбор «Матрёнин двор» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-chudesnyy-doktor"
+ data-cues="семья Мерцаловых праздничная витрина встреча в саду рождественский рассказ">
+<p class="memory-author">Александр Куприн</p>
+<h2>Чудесный доктор</h2>
+<p class="memory-teaser">Перед праздником двое мальчиков задерживаются у нарядной витрины. Как выглядит тот же вечер из дома, куда они возвращаются?</p>
+<button type="button" class="button secondary memory-practice" hidden>Читать начало вместе, шаг за шагом</button>
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Чудесный доктор»</button>
+<a href="/masterskaya/chudesnyy-doktor-pomoshch/" aria-label="Открыть разбор «Чудесный доктор» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-kust-sireni"
+ data-cues="Алмазов и Вера пятно на чертеже портфель с чертежами профессор знает местность">
+<p class="memory-author">Александр Куприн</p>
+<h2>Куст сирени</h2>
+<p class="memory-teaser">Алмазов возвращается домой расстроенным после работы над чертежом. Вера расспрашивает его о пятне и разговоре с профессором. Что именно произошло?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Куст сирени»</button>
+<a href="/stati/kuprin-kust-sireni-dva-vzglyada/" aria-label="Открыть разбор «Куст сирени» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-stantsionnyy-smotritel"
+ data-cues="почтовая станция Дуня Самсон Вырин отец и дочь">
+<p class="memory-author">Александр Пушкин</p>
+<h2>Станционный смотритель</h2>
+<p class="memory-teaser">Проезжий вспоминает почтовую станцию. Увиденное им самим и рассказанное другими людьми складываются в историю смотрителя и его дочери.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Станционный смотритель»</button>
+<a href="/masterskaya/smotritel-vozvrashchenie/" aria-label="Открыть разбор «Станционный смотритель» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-student"
+ data-cues="Иван Великопольский две женщины у костра история об апостоле Петре Страстная пятница">
+<p class="memory-author">Антон Чехов</p>
+<h2>Студент</h2>
+<p class="memory-teaser">Холодным весенним вечером студент греется у костра и рассказывает двум женщинам давнюю историю. Что может услышать в ней каждый из троих?</p>
+<button type="button" class="button secondary memory-practice" hidden>Читать начало вместе, шаг за шагом</button>
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Студент»</button>
+<a href="/masterskaya/svyaz-vremen/" aria-label="Открыть разбор «Студент» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-toska"
+ data-cues="извозчик Иона седоки торопят извозчика хочет поговорить о своей беде военный и трое гуляк">
+<p class="memory-author">Антон Чехов</p>
+<h2>Тоска</h2>
+<p class="memory-teaser">Извозчик Иона пытается заговорить с пассажирами. Седоки торопят его, а он ждёт короткой паузы, чтобы рассказать о своей беде.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Тоска»</button>
+<a href="/stati/chekhov-toska-temp-finala/" aria-label="Открыть разбор «Тоска» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-vorobey"
+ data-cues="птенец на дорожке охотничья собака стихотворение в прозе защита слабого">
+<p class="memory-author">Иван Тургенев</p>
+<h2>Воробей</h2>
+<p class="memory-teaser">Собака на садовой дорожке замечает выпавшего из гнезда птенца. Рассказчик следит за ней вместе с читателем.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Воробей»</button>
+<a href="/masterskaya/vorobey-sila-zaboty/" aria-label="Открыть разбор «Воробей» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-vorona-i-lisitsa"
+ data-cues="кусок сыра лесть похвала голосу басня про лису">
+<p class="memory-author">Иван Крылов</p>
+<h2>Ворона и Лисица</h2>
+<p class="memory-teaser">Пока у Вороны сыр, Лисица расхваливает её внешность и голос. По каким словам можно догадаться, чего хочет собеседница?</p>
+<button type="button" class="button secondary memory-practice" hidden>Читать начало вместе, шаг за шагом</button>
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Ворона и Лисица»</button>
+<a href="/masterskaya/vorona-i-lisitsa/" aria-label="Открыть разбор «Ворона и Лисица» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-tuchi"
+ data-cues="изгнание небесные странники разлука с родиной движение на юг">
+<p class="memory-author">Михаил Лермонтов</p>
+<h2>Тучи</h2>
+<p class="memory-teaser">Путник смотрит на тучи, которые тоже движутся к югу. Прочитайте стихотворение вслух и прислушайтесь, как он обращается к ним.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Тучи»</button>
+<a href="/masterskaya/tuchi-rodina-i-razluka/" aria-label="Открыть разбор «Тучи» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-ottsy-i-deti"
+ data-cues="Базаров Павел Петрович нигилист спор поколений">
+<p class="memory-author">Иван Тургенев</p>
+<h2>Отцы и дети</h2>
+<p class="memory-teaser">Аркадий возвращается домой с приятелем. Домашний разговор о науке, искусстве и привычках вскоре становится спором.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Отцы и дети»</button>
+<a href="/masterskaya/bazarov-za-predelami-spora/" aria-label="Открыть разбор «Отцы и дети» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-shinel"
+ data-cues="Акакий Акакиевич переписчик бумаг насмешки сослуживцев маленький человек">
+<p class="memory-author">Николай Гоголь</p>
+<h2>Шинель</h2>
+<p class="memory-teaser">Петербургский чиновник любит переписывать бумаги. Зимой даже ему приходится отвлечься от любимых букв и присмотреться к своей одежде.</p>
+<button type="button" class="button secondary memory-practice" hidden>Читать начало вместе, шаг за шагом</button>
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Шинель»</button>
+<a href="/masterskaya/shinel-uslyshat-cheloveka/" aria-label="Открыть разбор «Шинель» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-kavkazskiy-plennik"
+ data-cues="Жилин и Костылин плен в ауле Дина глиняная кукла">
+<p class="memory-author">Лев Толстой</p>
+<h2>Кавказский пленник</h2>
+<p class="memory-teaser">Два офицера оказываются в плену. За чем наблюдает Жилин в ауле и что умеет делать своими руками?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Кавказский пленник»</button>
+<a href="/masterskaya/uvidet-drugogo/" aria-label="Открыть разбор «Кавказский пленник» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-nedorosl"
+ data-cues="Митрофанушка госпожа Простакова домашние учителя воспитание дворянина">
+<p class="memory-author">Денис Фонвизин</p>
+<h2>Недоросль</h2>
+<p class="memory-teaser">В доме Простаковых учат Митрофана. Чему он может научиться, просто слушая повседневные разговоры взрослых?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Недоросль»</button>
+<a href="/masterskaya/nedorosl/" aria-label="Открыть разбор «Недоросль» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-levsha"
+ data-cues="тульские мастера стальная блоха оружейник сказ">
+<p class="memory-author">Николай Лесков</p>
+<h2>Левша</h2>
+<p class="memory-teaser">Английская диковинка попадает в руки тульских мастеров. Как рассказал бы о ней человек, впервые увидевший механическую блоху?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Левша»</button>
+<a href="/masterskaya/levsha-master-i-golos/" aria-label="Открыть разбор «Левша» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-uroki-frantsuzskogo"
+ data-cues="Лидия Михайловна французское произношение голодный школьник помочь и не унизить">
+<p class="memory-author">Валентин Распутин</p>
+<h2>Уроки французского</h2>
+<p class="memory-teaser">Мальчик уехал из деревни учиться. Он старателен, но французское произношение ему не даётся, а рассказывать о том, как живётся вдали от дома, он не любит.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Уроки французского»</button>
+<a href="/masterskaya/uroki-frantsuzskogo-dostoinstvo/" aria-label="Открыть разбор «Уроки французского» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-gore-ot-uma"
+ data-cues="Чацкий бал у Фамусова сплетня как распространяется слух">
+<p class="memory-author">Александр Грибоедов</p>
+<h2>Горе от ума</h2>
+<p class="memory-teaser">В доме Фамусова собираются гости. Проследите, как меняется сказанное вскользь слово, когда его передают из уст в уста.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Горе от ума»</button>
+<a href="/masterskaya/gore-ot-uma-sluh/" aria-label="Открыть разбор «Горе от ума» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-signal"
+ data-cues="железнодорожные сторожа Семён и Василий спор о несправедливости железная дорога">
+<p class="memory-author">Всеволод Гаршин</p>
+<h2>Сигнал</h2>
+<p class="memory-teaser">Два железнодорожных сторожа, Семён и Василий, по-разному объясняют, отчего им трудно живётся. Их спор начинается рядом с путями.</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Сигнал»</button>
+<a href="/masterskaya/signal-prekratit-zlo/" aria-label="Открыть разбор «Сигнал» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-silentium"
+ data-cues="молчание трудно выразить мысль свой внутренний мир силентиум">
+<p class="memory-author">Фёдор Тютчев</p>
+<h2>Silentium!</h2>
+<p class="memory-teaser">Поэт ищет слова для разговора о молчании. Прочитайте вторую строфу вслух. Кому могут быть адресованы её вопросы?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Silentium!»</button>
+<a href="/masterskaya/tyutchev-tishina/" aria-label="Открыть разбор «Silentium!» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-evgeniy-onegin"
+ data-cues="письмо Татьяны признание в письме Ларины роман в стихах">
+<p class="memory-author">Александр Пушкин</p>
+<h2>Евгений Онегин</h2>
+<p class="memory-teaser">Татьяна берётся за письмо. С чего начать, если заранее не знаешь, как твои слова поймёт другой человек?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Евгений Онегин»</button>
+<a href="/masterskaya/onegin-dva-pisma/" aria-label="Открыть разбор «Евгений Онегин» со спойлерами">Открыть разбор со спойлерами</a>
+</article><article class="memory-card" id="work-potaennyy-les"
+ data-cues="ребята у костра Енисей и Лёшка тишина на поляне следы в лесу страшные истории">
+<p class="memory-author">Вероника Медведева</p>
+<h2>Потаённый Лес</h2>
+<p class="memory-teaser">Ребята у костра греют хлеб на прутиках. Енисей предлагает друзьям прислушаться. Что слышно на поляне?</p><p class="memory-hint">У костра говорили мальчики или студент и две женщины?</p>
+
+<button type="button" class="button secondary memory-discuss" hidden>Я уже прочитал(а). Обсудить «Потаённый Лес»</button>
+<a href="/chtenie/razbory/middle-093/" aria-label="Открыть разбор «Потаённый Лес» со спойлерами">Открыть разбор со спойлерами</a>
+</article></section>
+</div>
+<style>
+.memory-search{padding-bottom:3rem}
+.first-links{display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;margin-bottom:.8rem}
+.first-links a{padding:.35rem 0;color:var(--accent)}
+.first-links a:hover{color:var(--ink)}
+#reader-workshop{scroll-margin-top:1rem}
+.memory-search .page-title{padding-bottom:.3rem}
+.memory-search .lead{max-width:48rem}
+.memory-search form,.memory-card{max-width:46rem}
+.memory-search label{display:block;margin:.5rem 0;font-weight:600}
+.memory-controls{display:flex;flex-wrap:wrap;gap:.5rem}
+.memory-controls input{flex:1 1 16rem;min-width:0;padding:.7rem;font:inherit;border:1px solid var(--muted);border-radius:2px;background:var(--white);color:var(--ink)}
+.memory-search button{cursor:pointer}
+#memory-catalogue{display:inline-block;white-space:normal;margin:.4rem 0}
+#memory-example{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;margin:.75rem 0}
+#memory-example-query{white-space:normal;text-align:left;min-height:44px}
+.memory-search [hidden]{display:none!important}
+#memory-mode{color:var(--muted);margin:1rem 0 .5rem}
+#memory-log{max-width:46rem;max-height:23rem;overflow-y:auto;overscroll-behavior:contain}
+#memory-log p{white-space:pre-line;margin:.35rem 0 .8rem}
+#memory-log a{display:inline-block;margin:0 .7rem .4rem 0}
+.memory-message{padding:.35rem .8rem;border-left:2px solid var(--line)}
+.memory-message strong{font-size:.92rem}
+.memory-actions,.memory-card .button{margin:.6rem 0}
+.memory-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.memory-discuss{display:block}
+#memory-status{color:var(--muted);margin:1.25rem 0}
+.memory-card{border-top:1px solid var(--line);padding:1.35rem 0;scroll-margin-top:1.5rem}
+.memory-card h2{font-size:clamp(1.6rem,3vw,2rem);line-height:1.2;margin:.25rem 0 .65rem}
+.memory-author{color:var(--muted);margin:0}
+.memory-teaser,.memory-hint{margin:.5rem 0}
+.memory-card a{display:inline-block;margin-top:.3rem}
+#reader-workshop{max-width:46rem;border:1px solid var(--line);padding:1rem;margin:1rem 0}
+#reader-workshop h2{font-size:clamp(1.45rem,3vw,1.9rem)}
+#reader-workshop button{white-space:normal;text-align:left;min-height:44px}
+#reader-workshop button[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:2px}
+#reading-source-text{white-space:pre-line}
+#reading-note{width:100%;box-sizing:border-box;padding:.7rem;font:inherit;line-height:1.6;color:var(--ink);background:var(--white);border:1px solid var(--muted);resize:vertical}
+#reading-note-help,#reading-saved{font-size:.94rem}
+#reading-prompt{font-size:1.1rem;line-height:1.7}
+#reading-step{border-top:1px solid var(--line);padding-top:.6rem;margin-top:1rem}
+#reader-workshop :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.memory-practice{display:block}
+</style>
+<script defer src="/assets/reader-words.js"></script><script defer src="/assets/reader-workshop.js"></script><script defer src="/assets/reader-search.js"></script></main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/proverka/">Работа с учителем и контакты</a><a href="/konfidencialnost/">Конфиденциальность</a><a href="/konfidencialnost/#device">Записи на устройстве</a><a href="/proverka/#teachers">Учителям</a><a href="/o-proekte/#rights">Права и источники</a><a href="/o-proekte/#authors">Авторы</a><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>

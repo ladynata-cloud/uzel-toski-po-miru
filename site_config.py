@@ -83,4 +83,5 @@ def assistant_origin(value):
     return url.scheme + '://' + url.netloc
 
 
-SITE_ASSISTANT_ORIGIN = assistant_origin(os.environ.get('SITE_ASSISTANT_ORIGIN', ''))
+# Public builds are static. Environment variables cannot enable data transport.
+SITE_ASSISTANT_ORIGIN = ''

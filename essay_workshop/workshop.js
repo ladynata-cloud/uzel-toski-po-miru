@@ -349,7 +349,7 @@
       button('route-thesisLab','Уточнить свой тезис')+button('route-drills','Потренировать отдельную правку')+button('route-edit','Открыть редактор моей работы')+'</div></section>'+
       fullReviewControls(false)+
       '<details><summary>Скачать мастерскую и подсказки</summary><p class="ew-small"><a href="'+downloadBase+'proverka-gigachat.zip">Скачать мастерскую для занятий без интернета (ZIP)</a>. Распакуй архив и открой practice.html.</p>'+
-      '<details><summary>Мне нужна подсказка к одной фразе</summary><p><a href="'+downloadBase+'trenazher-gigachat.zip">Скачать домашнюю версию с диалогом по выделенному фрагменту</a></p></details></details>';
+      '<details><summary>Мне нужна подсказка к одной фразе</summary><p><a href="'+downloadBase+'trenazher-gigachat.zip">Скачать домашнюю версию с локальными подсказками</a></p></details></details>';
   }
   function pageAfterTopic() {
     if (state.route==='draftReader') return 'draftReader';

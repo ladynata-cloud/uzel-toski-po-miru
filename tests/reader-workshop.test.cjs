@@ -322,7 +322,7 @@ print(json.dumps({'tags':p.tags,'practice':p.practice}))
   assert.equal(consent.attrs.type, 'checkbox');
   assert.equal(Object.hasOwn(consent.attrs, 'checked'), false);
   const form = inspection.tags.find(t => t.attrs.id === 'memory-form');
-  assert.equal(form.attrs['data-assistant-origin'], 'https://assistant.example');
+  assert.equal(form.attrs['data-assistant-origin'], '');
   const scripts = inspection.tags.filter(t => t.tag === 'script').map(t => t.attrs.src);
   assert.deepEqual(scripts, ['/assets/reader-words.js', '/assets/reader-workshop.js', '/assets/reader-search.js']);
   assert.deepEqual(new Set(inspection.practice.map(p => p.work)),
@@ -387,60 +387,17 @@ test('the example starts a fresh local search even with server consent and focus
   assert.equal(ui.head.children.length, 0);
 });
 
-test('the existing search loads its optional client only after checked consent and a submitted query', async () => {
-  const ui = searchHarness();
-  assert.equal(ui.head.children.length, 0);
-  ui.element('memory-query').value = 'Студент';
-  await ui.element('memory-form').fire('submit'); await flushMicrotasks();
-  assert.equal(ui.head.children.length, 0);
-  ui.element('memory-server-consent').checked = true;
-  await ui.element('memory-server-consent').fire('change');
-  assert.equal(ui.head.children.length, 0);
-  ui.element('memory-query').value = 'Студент';
-  await ui.element('memory-form').fire('submit'); await flushMicrotasks();
-  assert.equal(ui.head.children.length, 1);
-  assert.equal(ui.head.children[0].src, 'https://assistant.example/client.js');
+test('reader input stays local even with a legacy origin or injected client', async () => {
   let calls = 0;
-  ui.window.SiteDialogueClient = {async ask() {calls++; return {version:1,site:'uzel',reply:'Серверный ответ',links:[]};}};
-  ui.head.children[0].onload(); await flushMicrotasks();
-  assert.equal(calls, 1);
-});
-
-test('entering the local workshop aborts a pending server reply and ignores its late result', async () => {
-  const reply = deferred();
-  const calls = [];
-  const ui = searchHarness({ask(payload, options) {calls.push({payload, options}); return reply.promise;}});
+  const ui = searchHarness({ask(){ calls++; throw Error('Must not send'); }});
   ui.element('memory-server-consent').checked = true;
   await ui.element('memory-server-consent').fire('change');
   ui.element('memory-query').value = 'Студент';
   await ui.element('memory-form').fire('submit'); await flushMicrotasks();
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].options.signal.aborted, false);
+  assert.equal(calls,0);
+  assert.equal(ui.head.children.length,0);
   await ui.practices.get('work-student').fire('click');
-  assert.equal(calls[0].options.signal.aborted, true);
-  assert.equal(ui.element('memory-form').hidden, true);
-  assert.equal(ui.opened.length, 1);
-  assert.equal(ui.opened[0].id, 'work-student');
-  assert.equal(ui.element('memory-log').children.length, 0);
-  reply.resolve({version:1,site:'uzel',reply:'LATE SERVER SPOILER',links:[]}); await flushMicrotasks();
-  assert.equal(ui.element('memory-log').children.length, 0);
-  assert.equal(ui.element('memory-form').hidden, true);
-  assert.equal(calls.length, 1);
-});
-
-test('entering practice while the optional client is loading cannot send a queued query', async () => {
-  const ui = searchHarness();
-  ui.element('memory-server-consent').checked = true;
-  await ui.element('memory-server-consent').fire('change');
-  ui.element('memory-query').value = 'Студент';
-  await ui.element('memory-form').fire('submit'); await flushMicrotasks();
-  assert.equal(ui.head.children.length, 1);
-  await ui.practices.get('work-student').fire('click');
-  let calls = 0;
-  ui.window.SiteDialogueClient = {async ask() {calls++; return {version:1,site:'uzel',reply:'unexpected'};}};
-  ui.head.children[0].onload(); await flushMicrotasks();
-  assert.equal(calls, 0);
-  assert.equal(ui.element('memory-form').hidden, true);
+  assert.equal(ui.opened[0].id,'work-student');
 });
 
 test('both perspectives retain the source boundary for every reading stage', () => {

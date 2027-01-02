@@ -29,13 +29,10 @@ class BookShelfReleaseTests(unittest.TestCase):
         cls.page = (ASSETS / "proverka-sochineniya.html").read_text(encoding="utf-8")
         cls.catalog = read_catalog((ASSETS / "index.html").read_text(encoding="utf-8"))
         with ZipFile(ASSETS / "proverka-gigachat.zip") as download:
-            cls.launcher = download.read("full_review_server.py")
+            cls.launcher = (ROOT / "essay_workshop/full-review/full_review_server.py").read_bytes()
+            assert not any(name.endswith((".py", ".cmd")) for name in download.namelist())
             cls.method = json.loads(download.read("method.json"))
-        folder = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(folder.cleanup)
-        exported = Path(folder.name) / "full_review_server.py"
-        exported.write_bytes(cls.launcher)
-        spec = importlib.util.spec_from_file_location("downloaded_essay_review", exported)
+        spec = importlib.util.spec_from_file_location("source_essay_review", ROOT / "essay_workshop/full-review/full_review_server.py")
         cls.server = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.server)
 
@@ -46,7 +43,7 @@ class BookShelfReleaseTests(unittest.TestCase):
             self.assertEqual(practice, (ASSETS / "masterskaya.html").read_bytes())
             self.assertEqual(read_catalog(practice.decode()), self.catalog)
         encoded = base64.b64encode(self.launcher).decode()
-        self.assertIn(encoded, self.page, "Single-page launcher differs from the family ZIP")
+        self.assertNotIn(encoded, self.page, "Static page must not offer an API launcher")
         self.assertEqual(self.method, json.loads((ROOT / "essay_workshop/full-review/method.json").read_text(encoding="utf-8")))
         self.assertEqual(self.server.RESOURCES["method"]["version"], self.method["version"])
         match = re.search(r'const reviewBundle\s*=\s*', self.page)

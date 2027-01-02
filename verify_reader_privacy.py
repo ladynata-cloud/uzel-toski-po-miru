@@ -1,6 +1,9 @@
 """Release guard for externally visible data flows and attribution metadata."""
 import json
 from pathlib import Path
+from html.parser import HTMLParser
+from zipfile import ZipFile
+import re
 from urllib.parse import urlsplit
 from site_config import site_path
 
@@ -26,6 +29,8 @@ def verify_privacy(pages, errors):
             totals['teacher_copies'] += 1
     if 'mailto:' in (ROOT/'dist/assets/app.js').read_text():
         errors.append('mail payload in common draft script')
+    static = verify_static_publication(ROOT / 'dist', errors)
+    totals.update(static)
     def data(name):
         return json.loads((ROOT / (name+'.json')).read_text(encoding='utf-8'))
     pictures = set()
@@ -51,3 +56,57 @@ def verify_privacy(pages, errors):
             errors.append(('missing source or context for writing extract', quote['id']))
     totals['attributed_writing_excerpts'] = len(quotes)
     return totals
+
+
+class StaticMarkup(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.policies = []
+        self.transports = []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'meta' and a.get('http-equiv', '').lower() == 'content-security-policy':
+            self.policies.append(a.get('content', ''))
+        if tag == 'form' and (a.get('action') or a.get('method', '').lower() == 'post'):
+            self.transports.append(('form', a.get('action')))
+        if tag in ('iframe', 'object', 'embed'):
+            self.transports.append((tag, 'embedded content'))
+        if tag == 'input' and a.get('type') == 'password':
+            self.transports.append(('input', 'API credential field'))
+        if tag in ('script', 'img', 'video', 'audio', 'source') and urlsplit(a.get('src', '')).netloc:
+            self.transports.append((tag, a['src']))
+
+
+def verify_static_publication(directory, errors):
+    """Verify every shipped HTML and ZIP, including non-canonical download files."""
+    inspected = 0
+    def inspect(name, text):
+        nonlocal inspected
+        inspected += 1
+        parser = StaticMarkup(); parser.feed(text)
+        if len(parser.policies) != 1 or not all(rule in parser.policies[0] for rule in ("connect-src 'self'", "form-action 'none'", "object-src 'none'", "frame-src 'none'")):
+            errors.append((name, 'missing static publication policy'))
+        if parser.transports:
+            errors.append((name, 'unexpected submission or embedded transport', parser.transports))
+        executable = '\n'.join(re.findall(r'<script(?![^>]*type="application/(?:json|ld\+json)")[^>]*>(.*?)</script>', text, re.S)) if name.endswith('.html') else text
+        for marker in ('sendBeacon', 'XMLHttpRequest', 'new WebSocket', 'document.modelContext', 'SiteDialogueClient', "fetch('/api/", "fetch('/v1/", "method:'POST'", 'method: "POST"'):
+            if marker in executable:
+                errors.append((name, 'unexpected data transport', marker))
+    for file in directory.rglob('*.html'):
+        inspect(str(file.relative_to(directory)), file.read_text(encoding='utf-8'))
+    for file in (directory / 'assets').glob('*.js'):
+        text = file.read_text(encoding='utf-8')
+        # JS resources share the same policy as their parent page.
+        for marker in ('sendBeacon', 'XMLHttpRequest', 'new WebSocket', 'document.modelContext', 'SiteDialogueClient', "method:'POST'", 'method: "POST"'):
+            if marker in text:
+                errors.append((str(file), 'unexpected data transport', marker))
+    archives = 0
+    for file in directory.rglob('*.zip'):
+        archives += 1
+        with ZipFile(file) as archive:
+            for item in archive.namelist():
+                if item.endswith(('.py', '.cmd', '.exe', '.sh')):
+                    errors.append((str(file), 'executable transport in public archive', item))
+                if item.endswith('.html'):
+                    inspect(str(file.relative_to(directory)) + ':' + item, archive.read(item).decode('utf-8'))
+    return {'static_html_files': inspected, 'static_archives': archives}

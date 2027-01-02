@@ -1,15 +1,15 @@
 ﻿МАТЕРИАЛЫ ДЛЯ ЛИТЕРАТУРНОЙ МАСТЕРСКОЙ
-Проверено 12 октября 2026 года.
-ОГЭ и ЕГЭ 2027: проекты ФИПИ. Итоговое сочинение: 2026/27.
+Статус документов проверен 2 января 2027 года.
+ОГЭ и ЕГЭ 2027: документы ФИПИ. Итоговое сочинение: 2026/27.
 Файлы по ссылкам открываются на сайте источника. Нужен интернет.
 Пособия 2026 года не заменяют критерии 2027 года.
 
 ОГЭ · РУССКИЙ ЯЗЫК
 Начните с изложения или одного сочинения. В демоверсии найдите задание и критерии его проверки.
-Демоверсия, критерии, спецификация и кодификатор — Проект 2027
+Демоверсия, критерии, спецификация и кодификатор — ФИПИ · 2027
 https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/ru_9_2027.zip
-Планируемые изменения OGE 2027 — Планируемые изменения
-https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_OGE_2027.pdf
+Изменения в КИМ ОГЭ 2027 года — ФИПИ · изменения 2027 года
+https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_OGE_2027.pdf
 Пособие для проверяющих — Для экзамена 2026 года
 https://doc.fipi.ru/oge/dlya-predmetnyh-komissiy-subektov-rf/2026/mr_oge_russkiy_yazyk_2026.pdf
 Демоверсия, критерии, спецификация и кодификатор — Архив 2026
@@ -24,10 +24,10 @@ https://rus-oge.sdamgia.ru/test?category_id=159&filter=all
 
 ОГЭ · ЛИТЕРАТУРА
 Тренируйте ответ по тексту, сопоставление и сочинение. Проверяйте, какие произведения указаны в самом задании.
-Демоверсия, критерии, спецификация и кодификатор — Проект 2027
+Демоверсия, критерии, спецификация и кодификатор — ФИПИ · 2027
 https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/li_9_2027.zip
-Планируемые изменения OGE 2027 — Планируемые изменения
-https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_OGE_2027.pdf
+Изменения в КИМ ОГЭ 2027 года — ФИПИ · изменения 2027 года
+https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_OGE_2027.pdf
 Пособие для проверяющих — Для экзамена 2026 года
 https://doc.fipi.ru/oge/dlya-predmetnyh-komissiy-subektov-rf/2026/mr_oge_literatura_2026.pdf
 Демоверсия, критерии, спецификация и кодификатор — Архив 2026
@@ -44,10 +44,10 @@ https://lit-oge.sdamgia.ru/test?filter=all&category_id=4
 
 ЕГЭ · РУССКИЙ ЯЗЫК
 Работаем с заданием 27: понимаем позицию автора, объясняем примеры и их связь, обосновываем своё отношение.
-Демоверсия, критерии, спецификация и кодификатор — Проект 2027
+Демоверсия, критерии, спецификация и кодификатор — ФИПИ · 2027
 https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip
-Планируемые изменения EGE 2027 — Планируемые изменения
-https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_EGE_2027.pdf
+Изменения в КИМ ЕГЭ 2027 года — ФИПИ · изменения 2027 года
+https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf
 Пособие для проверяющих — Для экзамена 2026 года
 https://doc.fipi.ru/ege/dlya-predmetnyh-komissiy-subektov-rf/2026/russki_yazyk_mr_ege_2026.pdf
 Демоверсия, критерии, спецификация и кодификатор — Архив 2026
@@ -60,10 +60,10 @@ https://rus-ege.sdamgia.ru/test?category_id=399&filter=all
 
 ЕГЭ · ЛИТЕРАТУРА
 Здесь собраны материалы для развёрнутых ответов. Нужные произведения и объём работы определяются конкретным заданием.
-Демоверсия, критерии, спецификация и кодификатор — Проект 2027
+Демоверсия, критерии, спецификация и кодификатор — ФИПИ · 2027
 https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/li_11_2027.zip
-Планируемые изменения EGE 2027 — Планируемые изменения
-https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_EGE_2027.pdf
+Изменения в КИМ ЕГЭ 2027 года — ФИПИ · изменения 2027 года
+https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf
 Пособие для проверяющих — Для экзамена 2026 года
 https://doc.fipi.ru/ege/dlya-predmetnyh-komissiy-subektov-rf/2026/literatura_mr_ege_2026.pdf
 Демоверсия, критерии, спецификация и кодификатор — Архив 2026
@@ -95,12 +95,10 @@ https://doc.fipi.ru/itogovoe-sochinenie/2026/06_Metodicheskie_rekomendazii_itogo
 Черновик мастерской: https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/?practice=external#practice
 
 ИТОГОВОЕ СОБЕСЕДОВАНИЕ
-В проекте 2027 года изменился формат. Для подготовки используйте документы 2027 года: чтение, беседа по тексту и монолог.
-Демоверсия, критерии, спецификация и кодификатор — Проект 2027
-https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/ru_9_2027.zip
-Планируемые изменения OGE 2027 — Планируемые изменения
-https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_OGE_2027.pdf
-Демоверсия, критерии, спецификация и кодификатор — Архив 2026
-https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2026/ru_9_2026.zip
+В 2027 году изменился формат. Для подготовки используйте документы 2027 года: чтение, беседа по тексту и монолог.
+Демоверсия собеседования 2027 — ФИПИ · 2027
+https://doc.fipi.ru/itogovoye-sobesedovaniye/RU-9_demo_itog_sobesedovanie_2027.pdf
+Спецификация собеседования 2027 — ФИПИ · 2027
+https://doc.fipi.ru/itogovoye-sobesedovaniye/RU-9_spec_itog_sobesedovanie_2027.pdf
 Черновик мастерской: https://usel-toski-po-miru.art/k-sochineniyu/sobesedovanie/?practice=external#practice
 

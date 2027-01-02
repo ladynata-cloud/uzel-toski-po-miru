@@ -62,7 +62,7 @@ jobs:
           # Same Playwright pin as MathExam public-navigator.yml.
           npm install --prefix "$RUNNER_TEMP/reader-browser-deps" --no-save --no-package-lock --ignore-scripts playwright@1.62.1
           "$RUNNER_TEMP/reader-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Build a local site with the optional assistant configured
+      - name: Build static site with legacy transport settings ignored
         env:
           SITE_URL: http://127.0.0.1:8074
           SITE_ASSISTANT_ORIGIN: https://assistant.invalid

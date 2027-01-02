@@ -5,7 +5,6 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
-const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
 const base = (process.env.READER_BASE_URL || 'http://127.0.0.1:8074').replace(/\/?$/, '/');
@@ -53,8 +52,8 @@ async function seed(page, report, blockStorage = false) {
       Object.defineProperty(window, 'localStorage', {get() {throw new DOMException('Storage blocked for this test', 'SecurityError');}});
       return;
     }
-    // Each scenario starts in a fresh browser context. In the file:// case a
-    // sessionStorage marker alone cannot tell us whether a local draft exists.
+    // Each scenario starts in a fresh browser context. A stored snapshot belongs
+    // to the original report even after the writer has edited the current draft.
     // Never re-seed on reload, even when the draft has gone missing.
     if (performance.getEntriesByType('navigation')[0]?.type === 'reload' ||
         localStorage.getItem(draftKey) !== null) return;
@@ -105,25 +104,24 @@ async function withPage(browser, source, width, report, name, exercise, options 
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   const errors = [], outgoing = [], reviewRequests = [];
+  const testOrigin = new URL(source.url).origin;
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
-    if (/^https?:\/\//u.test(request.url()) && (source.offline || new URL(request.url()).origin !== new URL(base).origin)) outgoing.push(request.url());
+    if (request.method() !== 'GET') reviewRequests.push({url:request.url(),method:request.method()});
+    if (/^https?:\/\//u.test(request.url()) && new URL(request.url()).origin !== testOrigin) outgoing.push(request.url());
   });
   await context.route(/^https?:\/\//u, async route => {
     const request = route.request();
-    if (source.offline || new URL(request.url()).origin !== new URL(base).origin) {
+    if (source.offline && request.url().split('#')[0] === source.url) {
+      await route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:source.html});
+      return;
+    }
+    if (source.offline || new URL(request.url()).origin !== testOrigin) {
       await route.abort();
       return;
     }
     await route.continue();
   });
-  if (!source.offline) {
-    await page.route('**/api/status', route => route.fulfill({status: 404, body: 'No real service in this test'}));
-    await page.route('**/api/review', async route => {
-      reviewRequests.push(route.request().postDataJSON());
-      await route.fulfill({status: 503, body: 'Unexpected request'});
-    });
-  }
   if (source.offline) await context.setOffline(true);
   await seed(page, report, options.blockStorage);
   try {
@@ -135,7 +133,7 @@ async function withPage(browser, source, width, report, name, exercise, options 
     await fits(page);
     assert.deepEqual(errors, [], 'The reviewer must not throw JavaScript errors');
     assert.deepEqual(outgoing, [], 'No request leaves the test origin; the ZIP stays fully offline');
-    if (!options.expectReview) assert.deepEqual(reviewRequests, [], 'Restoration and quotation navigation do not request a new model review');
+    assert.deepEqual(reviewRequests, [], 'Writing, restoration, downloads and quotation navigation make no POST or other transmission request');
     results.push({source: source.name, width, scenario: name, pageErrors: errors.length, externalRequests: outgoing.length});
   } catch (error) {
     if (artifacts) {
@@ -257,62 +255,28 @@ async function rejectedReport(page) {
   assert.equal(await page.locator('#essay').inputValue(), edited, 'The editor remains usable');
 }
 
-async function liveMock(browser, source) {
-  let responseReady;
-  const delivery = new Promise(resolve => {responseReady = resolve;});
-  const calls = [];
-  const fakeKey = 'QA_FAKE_KEY_NEVER_SENT_TO_A_PROVIDER';
-  await withPage(browser, source, 390, null, 'mock-response', async page => {
-    try {
-      await page.locator('#online > summary').click();
-      await page.locator('#api-controls').waitFor({state: 'visible'});
-      await page.locator('#gigakey').fill(fakeKey);
-      await page.locator('#consent').check();
-      await page.locator('#consent-privacy').check();
-      await Promise.all([
-        page.waitForRequest(request => new URL(request.url()).pathname === '/api/review' && request.method() === 'POST'),
-        page.locator('#send').click()
-      ]);
-      assert.equal(await page.locator('#gigakey').inputValue(), '');
-      await page.locator('#essay').fill(edited);
-      await page.locator('#topic').fill(newTopic);
-      await page.locator('#review-lens').selectOption('orthodox');
-      responseReady();
-      await page.locator('#review-panel').waitFor({state: 'visible'});
-      assert.equal(calls.length, 1);
-      assert.deepEqual(calls[0], {key: fakeKey, ...sent});
-      assert.equal(await page.locator('#essay').inputValue(), edited, 'A late mock reply must not overwrite newer writing');
-      assert.ok(await page.locator('#stale').isVisible());
-      const visible = await page.locator('#result').innerText();
-      for (const value of forbiddenFeedback) assert.ok(!visible.includes(value), 'New API replies use the same quotation guard as saved reports');
-      assert.equal(await locate(page, 'K2').count(), 0);
-      await locate(page, 'K1').click();
-      await highlighted(page, 'Первая запись.', 0);
-      const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), reportKey);
-      assert.deepEqual(stored.draft, sent);
-      assert.deepEqual(stored.review.unverified, ['K2']);
-      assert.notEqual(stored.review.priority, forbiddenFeedback[2]);
-      assert.ok(!(await page.evaluate(() => JSON.stringify(Object.entries(localStorage)))).includes(fakeKey));
-    } finally {
-      responseReady();
-    }
-  }, {
-    expectReview: true,
-    beforeOpen: async page => {
-      await page.unroute('**/api/status');
-      await page.unroute('**/api/review');
-      await page.route('**/api/status', route => route.fulfill({json: {
-        service: 'uzel-essay-full-review', version: 1, methodVersion: release.method.version,
-        materialsId: release.materialsId, maxCards: 2
-      }}));
-      await page.route('**/api/review', async route => {
-        calls.push(route.request().postDataJSON());
-        await delivery;
-        const {review} = makeReport('missing');
-        await route.fulfill({json: {review, unverifiedQuotes: [], methodVersion: release.method.version, materialsId: release.materialsId}});
-      });
-    }
-  });
+async function staticWriting(page) {
+  assert.equal(await page.locator('#online,#api-controls,#gigakey,#consent,#consent-privacy,#send').count(), 0,
+    'The static reviewer has no online submission or key-entry interface');
+  assert.equal(await page.locator('form[action^="http"], iframe, script[src^="http"]').count(), 0);
+  await page.locator('#local-check').click();
+  const result = page.locator('#local-result');
+  assert.ok((await result.innerText()).trim(), 'The local rereading questions remain available');
+  assert.equal(await page.locator('#essay').inputValue(), original);
+  assert.equal(await page.evaluate(() => globalThis.__quotePayloadExecuted), undefined);
+  await page.locator('#essay').fill(edited);
+  await page.locator('#topic').fill(newTopic);
+  await page.locator('#local-check').click();
+  assert.ok((await result.innerText()).trim());
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#download').click()]);
+  const exported = await fs.readFile(await file.path(), 'utf8');
+  assert.ok(exported.includes(edited), 'TXT download preserves the current draft literally');
+  assert.ok(exported.includes(newTopic));
+  assert.match(await page.locator('#share-work').innerText(), /Прикрепи файл к письму/);
+  await page.reload();
+  assert.equal(await page.locator('#essay').inputValue(), edited);
+  assert.equal(await page.locator('#topic').inputValue(), newTopic);
+  assert.equal(await page.locator('#review-panel').isHidden(), true, 'Local rereading creates no model report');
 }
 
 (async () => {
@@ -329,7 +293,9 @@ async function liveMock(browser, source) {
     assert.equal(await fs.readFile(extracted, 'utf8'), built, 'The standalone reviewer and the family ZIP contain identical code');
     const sources = [
       {name: 'web', url: publicUrl, offline: false},
-      {name: 'family-file', url: pathToFileURL(extracted).href, offline: true}
+      // Fulfil the exact saved bytes with networking disabled. This exercises
+      // standalone behavior in browsers whose policy blocks file:// navigation.
+      {name: 'family-file', url: 'https://offline-review.invalid/essay-check.html', html: await fs.readFile(extracted,'utf8'), offline: true}
     ];
     browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
     for (const source of sources) {
@@ -348,7 +314,7 @@ async function liveMock(browser, source) {
         assert.match(await page.locator('#saved').textContent(), /не сохранил.*Скачай TXT/u);
       }, {blockStorage: true});
     }
-    await liveMock(browser, sources[0]);
+    for (const source of sources) await withPage(browser, source, 390, null, 'static-writing', staticWriting);
     const report = {gate: 'ESSAY_REVIEW_QUOTES_BROWSER_PASS', results};
     if (artifacts) {
       await fs.mkdir(artifacts, {recursive: true});

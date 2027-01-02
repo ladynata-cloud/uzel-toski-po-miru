@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head>
+<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Домашний тренажёр итогового сочинения. Выберите тему, вспомните поступок героя и объясните, что он доказывает. Писать и проверять себя можно без интернета.">
@@ -249,24 +249,6 @@ details p, .wordcount { overflow-wrap:anywhere; }
   <div class="actions"><button class="secondary" type="button" id="copyHomeNav" disabled>Скопировать задание</button><a id="homeNavChat" target="_blank" rel="noopener noreferrer">Открыть ГигаЧат</a></div>
   <p id="homeNavStatus" role="status"></p>
   </div>
-</details>
-<details class="hint" id="gigachat-api-guide">
-  <summary>Как получить ключ ГигаЧата и проверить сочинение через API</summary>
-  <p>Для обычной проверки в бесплатном чате ключ не нужен. Если вы хотите получить ответ прямо в домашнем редакторе, понадобится личный ключ взрослого, компьютер и интернет.</p>
-  <h4>1. Получите ключ</h4>
-  <ol>
-    <li>Войдите в <a href="https://developers.sber.ru/studio/workspaces/my-space/get/gigachat-api" target="_blank" rel="noopener noreferrer">личный кабинет Сбера</a> через Сбер ID. Нажмите «Создать проект». В разделе «AI-модели» выберите «GigaChat API».</li>
-    <li>Назовите проект, например «Домашнее сочинение», прочитайте соглашение и подтвердите создание проекта. Если проект уже есть, откройте его.</li>
-    <li>В меню проекта откройте «Настройки API» и нажмите «Получить ключ». Скопируйте строку <strong lang="en">Authorization Key</strong> и сохраните в своём менеджере паролей. Эту строку показывают один раз. <a href="https://developers.sber.ru/docs/ru/gigachat/quickstart/ind-using-api" target="_blank" rel="noopener noreferrer">Посмотреть, как выглядит окно с ключом</a>.</li>
-  </ol>
-  <h4>2. Проверьте весь текст дома</h4>
-  <ol>
-    <li><a href="https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/proverka-gigachat.zip">Скачайте комплект для проверки целого сочинения (ZIP)</a> и распакуйте его. Для запуска установите <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python</a> версии 3.9 или новее.</li>
-    <li>В Windows дважды нажмите <code>start-windows.cmd</code>. В macOS или Linux откройте терминал в распакованной папке и выполните <code>python3 full_review_server.py --html essay-check.html --open</code>. Откроется страница на вашем компьютере.</li>
-    <li>Вставьте тему и сочинение. Раскройте «Получить разбор от GigaChat» и прочитайте текст для передачи. Вставьте ключ <strong>только в поле «Ключ авторизации GigaChat»</strong> на локальной странице, отметьте согласие и нажмите «Отправить на разбор». Ответ появится в редакторе.</li>
-  </ol>
-  <p class="wordcount">Взрослый владелец аккаунта сам отправляет работу. Личный API доступен полностью дееспособным резидентам РФ от 18 лет. У бесплатного режима есть лимит. <a href="https://developers.sber.ru/docs/ru/gigachat/tariffs/individual-tariffs" target="_blank" rel="noopener noreferrer">Тарифы</a> · <a href="https://developers.sber.ru/docs/ru/policies/gigachat-agreement/individuals" target="_blank" rel="noopener noreferrer">Условия личного API</a>.</p>
-  <p class="wordcount">При ошибке сертификата откройте <a href="https://developers.sber.ru/docs/ru/gigachat/certificates" target="_blank" rel="noopener noreferrer">инструкцию Сбера</a>. <a href="https://usel-toski-po-miru.art/k-sochineniyu/itogovoe/pomoshchnik/gigachat-key-guide.gif" target="_blank" rel="noopener noreferrer">Посмотреть шаги в картинках</a>. В скачанном комплекте та же памятка открывается без интернета.</p>
 </details>
 </main>
 <footer class="foot"><span>Литературный кружок «Узел тоски по миру»</span><a id="downloadApp" href="domashniy-trenazher.html" download="domashniy-trenazher.html" hidden>Скачать тренажёр для занятий без интернета</a><span>Писать и сохранять можно без интернета</span></footer>
@@ -630,15 +612,6 @@ function mountAiReview(root, getWork, onFeedback) {
     return emptyState();
   }
   let state = readState();
-  function openKeyGuide() {
-    if (location.hash === '#gigachat-api-guide') {
-      const guide = $('gigachat-api-guide');
-      guide.open = true;
-      requestAnimationFrame(() => guide.scrollIntoView({block:'start'}));
-    }
-  }
-  window.addEventListener('hashchange', openKeyGuide);
-  openKeyGuide();
   const lensKey = 'uzel-reading-lens-v1';
   let lens = 'secular';
   try { if (localStorage.getItem(lensKey) === 'orthodox') lens = 'orthodox'; } catch (_) {}

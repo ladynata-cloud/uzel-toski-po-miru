@@ -188,6 +188,11 @@ READING_PAUSES = {
 }
 
 
+def source_reference(url, label):
+    """A bibliographic reference remains readable when no verified URL exists."""
+    return f'<a href="{e(url, quote=True)}">{e(label)}</a>' if url else e(label)
+
+
 def essay_body(x):
     if 'catalogue' in x:
         band = x['catalogue'].rsplit('-', 1)[0]
@@ -212,12 +217,12 @@ def essay_body(x):
     first = COMPARISONS.get(slug) or FIRST_TRIES.get(slug)
     if paired:
         body += f'<p><strong>Читаем вместе</strong> · {e(x["author"])}</p><ul class="sources">'
-        body += ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources)
+        body += ''.join(f'<li>{source_reference(url, label)}</li>' for url, label in sources)
         body += '</ul>'
         if slug == 'klimanova4b-17':
             body += '<p>По ссылкам можно узнать о повестях. Для сравнения возьмите сами книги в доступном вам издании.</p>'
     else:
-        body += f'<p><strong>Читаем:</strong> {e(x["author"])}. <a href="{e(x["source"], quote=True)}">{e(x["source_label"])}</a>.</p>'
+        body += f'<p><strong>Читаем:</strong> {e(x["author"])}. {source_reference(x["source"], x["source_label"])}.</p>'
     body += f'<p class="context-note"><strong>Объём разбора:</strong> {e(scope)}</p>'
     body += lens_picker()
     origin_note = f'<p><a href="{e(origin_path, quote=True)}">{e(origin_label)}</a>.</p>'
@@ -293,7 +298,7 @@ def essay_body(x):
     body += book_links('read-' + slug)
     if x.get('note'):
         body += f'<aside class="context-note"><h2>Исторический текст и современные знания</h2><p>{e(x["note"])}</p><p><a href="{x["note_url"]}">Проверить справку ВОЗ</a></p></aside>'
-    body += '<h2>Тексты и источники разбора</h2><ul>' + ''.join(f'<li><a href="{e(url, quote=True)}">{e(label)}</a></li>' for url, label in sources) + '</ul>'
+    body += '<h2>Тексты и источники разбора</h2><ul>' + ''.join(f'<li>{source_reference(url, label)}</li>' for url, label in sources) + '</ul>'
     if origin_in_navigation:
         body += '<h2>Откуда выбрано произведение</h2>' + origin_note
     body += f'<p class="fine">{revision_note(essay_path(x))}Разбор и вопросы подготовлены мастерской с помощью ИИ. По ссылке в духовной цитате можно прочитать источник. Толкование рядом с ней принадлежит мастерской. Иллюстрации и музыку создали люди. Вы можете предложить другое прочтение и обосновать его текстом. Религиозное согласие не оценивается.</p><p><a href="{ROOT}">Вернуться к дополнительному чтению</a></p>'

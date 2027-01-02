@@ -137,27 +137,11 @@ test('unreadable or malformed storage does not prevent writing or an explicit re
   }
 });
 
-test('browser assistant must obtain a separate decision for every read and write', () => {
-  const decisions = [false,true,false,false,true];
-  const bridge = {ask(message) { assert.match(message,/помощник/);return decisions.shift(); }};
+test('the draft editor never registers browser tools that expose pupil text', () => {
+  const bridge = {ask() { assert.fail('No browser handoff'); }};
   const ui = open(storage(),bridge);
-  ui.type('Моя фраза');
-  ui.taskSource.value='https://school.example/private';
-  const read=()=>bridge.read_lesson_draft.execute({});
-  const write=()=>bridge.replace_lesson_draft.execute({text:'Вариант'});
-  assert.equal(JSON.stringify(read()),'{"shared":false}');
-  const allowed=read();
-  assert.equal(allowed.draft,'Моя фраза');
-  assert.equal(allowed.prompt,'Первый вопрос');
-  assert.ok(!JSON.stringify(allowed).includes('school.example'));
-  assert.equal(read().shared,false);
-  assert.equal(write().updated,false);
-  assert.equal(ui.area.value,'Моя фраза');
-  assert.equal(write().updated,true);
-  assert.equal(ui.area.value,'Вариант');
-  assert.equal(decisions.length,0);
-  bridge.close();
-  bridge.ask=()=>assert.fail('stale assistant command');
-  assert.equal(read().shared,false);
-  assert.equal(write().updated,false);
+  ui.type('Моя частная запись');
+  assert.equal(bridge.read_lesson_draft,undefined);
+  assert.equal(bridge.replace_lesson_draft,undefined);
+  assert.equal(ui.area.value,'Моя частная запись');
 });

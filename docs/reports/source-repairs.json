@@ -1,0 +1,91 @@
+{
+  "checked_on": "2027-01-02",
+  "method": "Изменены ссылки и библиографические подписи. Авторская аналитическая проза, цитаты и репродукции не изменялись. Указание источника и автора сохранено для учебного разбора и атрибуции. Проверка не устанавливает отдельно правомерность всего цитирования по статье 1274 ГК РФ.",
+  "repairs": [
+    {
+      "id": "james-1-19",
+      "old_url": "https://azbyka.ru/biblia/?Jas.1:19",
+      "new_url": "https://azbyka.ru/biblia/?Jac.1:19",
+      "mode": "verified_same_fragment",
+      "bibliography": "Библия. Синодальный перевод. Послание Иакова, глава 1, стих 19. Электронная публикация «Азбуки веры».",
+      "evidence": "HTTP 200. Заголовок называет Иак.1:19 и Синодальный перевод. Сверены слова о готовности слышать и сдержанности речи.",
+      "evidence_sha256": "06c5c0fc29ae021eb15887ace3b93ec77395b04f77fa896686bdbe14dd38fc8b",
+      "pages": [
+        "/masterskaya/tyutchev-tishina/"
+      ]
+    },
+    {
+      "id": "rudashchevsky-preview",
+      "old_url": "https://books.yandex.ru/books/nQ09hlCC/read-online",
+      "new_url": "https://www.litres.ru/book/evgeniy-rudashevskiy/pozhiratel-ischet-beluu-sovu-68876502/chitat-onlayn/",
+      "mode": "verified_same_fragment",
+      "bibliography": "Евгений Рудашевский. Пожиратель ищет Белую сову. КомпасГид, 2023. ISBN 978-5-907514-65-2. Лицензионный ознакомительный фрагмент на Литрес.",
+      "evidence": "HTTP 200. Проверены автор, ISBN, правообладатель. В главах первой и «В брюхе у кита» сверены Анипа и Матыхлюк, землянка из китовых костей, осмотр ладоней и помятые растения. Данные старого электронного издания Яндекса недоступны, тождество ISBN старой карточки не заявляется.",
+      "evidence_sha256": "c2df9410df0563ea7e88da8a8a40a978d52a71c38c99ef489d74da4674db391d",
+      "pages": [
+        "/chtenie/razbory/middle-074/"
+      ]
+    },
+    {
+      "id": "ege-2027",
+      "old_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_EGE_2027.pdf",
+      "new_url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf",
+      "mode": "official_current_document",
+      "bibliography": "ФИПИ. Изменения в КИМ ЕГЭ 2027 года. Официальная публикация.",
+      "evidence": "Ссылка взята с официальной страницы демоверсий ФИПИ. PDF HTTP 200, заголовок и разделы проверены. Недоступный проект Plan заменён опубликованным документом того же экзаменационного года. Подпись больше не объявляет документ планируемым.",
+      "evidence_sha256": "d4608bb9d724fb6c8c5daf40b68a9b946154c05e1f3483955b6d584bc2c2eab5",
+      "pages": [
+        "/k-sochineniyu/materialy/"
+      ]
+    },
+    {
+      "id": "oge-2027",
+      "old_url": "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_OGE_2027.pdf",
+      "new_url": "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_OGE_2027.pdf",
+      "mode": "official_current_document",
+      "bibliography": "ФИПИ. Изменения в КИМ ОГЭ 2027 года. Официальная публикация.",
+      "evidence": "Ссылка взята с официальной страницы демоверсий ФИПИ. PDF HTTP 200. Проверены заголовок, раздел русского языка с пояснениями к примерам в заданиях 13.1–13.3 и итоговое собеседование. Проект Plan заменён опубликованным документом 2027 года.",
+      "evidence_sha256": "7df6147f2a820dd7ba307d9e88f7478909013b020ff570c46f29010411229280",
+      "pages": [
+        "/k-sochineniyu/materialy/",
+        "/k-sochineniyu/oge-russkiy/"
+      ]
+    },
+    {
+      "id": "varnakova-preview",
+      "old_url": "https://fenixbooks.ru/_booksimg/ean13_t/9785222384206_t.pdf",
+      "new_url": null,
+      "mode": "bibliography",
+      "bibliography": "Ю. Варнакова. Где-то синий Енисей. Феникс. ISBN 978-5-222-38420-6. Издательский ознакомительный фрагмент, 14 страниц PDF, сцены первого семейного обеда, знакомства с детьми, бабушкиной медведицы и работы у забора.",
+      "evidence": "Исходный PDF вернул 404. Wayback Availability API обнаружил снимок 20260513043347 того же PDF, но повторная выдача снимка вернула HTTP 429. Непроверенная архивная ссылка не опубликована. Сохранены идентификатор издания и объём ранее прочитанного фрагмента, год не выдуман.",
+      "archive_timestamp_found": "20260513043347",
+      "pages": [
+        "/chtenie/razbory/primary-021/"
+      ]
+    },
+    {
+      "id": "lanin-methodology-preview",
+      "old_url": "https://storage.yandexcloud.net/prod-file-public/b762/4b85/9d7f/aa3faa81-b762-4b85-9d7f-13db335a4f3d-preview.pdf",
+      "new_url": null,
+      "mode": "bibliography",
+      "bibliography": "Литература. 10 класс. Методические рекомендации / под редакцией Б. А. Ланина. Просвещение, 2024. Издательский ознакомительный фрагмент, введение и принципы организации работы.",
+      "evidence": "Объект в хранилище вернул 404. Точного доступного архивного снимка не найдено. Библиография относится к пособию 2024 года, уже названному на странице, а не к другому учебнику. Прямые цитаты этого пособия на сайте не публиковались.",
+      "pages": [
+        "/uchebniki/"
+      ]
+    },
+    {
+      "id": "rublev-trinity",
+      "old_url": "https://www.tretyakovgallery.ru/events/o/lektsiya-andrey-rublev-freski-i-ikony-uspenskogo-sobora-vo-vladimire-ikona-svyatoy-troitsy-01-2026/",
+      "new_url": "https://artsandculture.google.com/asset/wd/xAHfUdaiKn8EBA",
+      "mode": "verified_same_object",
+      "bibliography": "Андрей Рублёв. Троица. 1425–1427. Государственная Третьяковская галерея. Музейная публикация в Google Arts & Culture. Источник репродукции Google Art Project / Wikimedia Commons сохранён.",
+      "evidence": "HTTP 200. Ссылка взята со страницы уже используемой репродукции Commons. Проверены Holy Trinity (Troitsa), Andrey Rublev, 1425–1427 и The State Tretyakov Gallery. Лекция заменена карточкой того же произведения.",
+      "evidence_sha256": "8a66e0a3820f68d18e57bbd970bd82ee99cfe1d55a6e711f2e7dce3f85b04b9a",
+      "pages": [
+        "/filosofiya/pochemu-dobro-silnee-zla/",
+        "/iskusstvo/"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Сопоставить два произведения. Тренажёр | Узел тоски по миру</title>
+<meta name="description" content="Напишите абзац о двух книгах. Выберите одну из 14 пар, найдите две детали, проверьте свою мысль по текстам и сравните две версии ответа."><meta name="theme-color" content="#132b40"><link rel="canonical" href="https://usel-toski-po-miru.art/trenazhery/sopostavlenie/">
+<meta property="og:title" content="Сопоставить два произведения. Тренажёр | Узел тоски по миру"><meta property="og:description" content="Напишите абзац о двух книгах. Выберите одну из 14 пар, найдите две детали, проверьте свою мысль по текстам и сравните две версии ответа."><meta property="og:type" content="article"><meta property="og:url" content="https://usel-toski-po-miru.art/trenazhery/sopostavlenie/"><meta property="og:locale" content="ru_RU">
+<link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/app.js"></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Сопоставить два произведения. Тренажёр | Узел тоски по миру", "url": "https://usel-toski-po-miru.art/trenazhery/sopostavlenie/", "description": "Напишите абзац о двух книгах. Выберите одну из 14 пар, найдите две детали, проверьте свою мысль по текстам и сравните две версии ответа.", "inLanguage": "ru", "isPartOf": {"@id": "https://usel-toski-po-miru.art/#website"}, "mainEntity": {"@type": "LearningResource", "name": "Сопоставить два произведения. Тренажёр", "inLanguage": "ru", "url": "https://usel-toski-po-miru.art/trenazhery/sopostavlenie/", "isAccessibleForFree": true, "description": "Напишите абзац о двух книгах. Выберите одну из 14 пар, найдите две детали, проверьте свою мысль по текстам и сравните две версии ответа."}}</script></head>
+<body><a class="skip" href="#main">Перейти к содержанию</a><header class="site-head"><div class="wrap head-inner"><a class="brand" href="/" aria-label="Узел тоски по миру — главная"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M9 36C9 15 32 15 40 30S57 49 56 28M8 36C18 53 39 44 39 27S23 16 24 34 47 53 55 29" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Узел тоски <br>по миру</span></a><button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Меню</button><nav id="site-nav" class="site-nav" aria-label="Главная навигация"><a href="/katalog/">Каталог</a><a href="/shkola/">1–11 классы</a><a href="/trenazhery/" aria-current="page">Тренажёры</a><a href="/chtenie/">Что читать</a><a href="/masterskaya/">Занятия</a><a href="/filosofiya/">Философия</a><a href="/iskusstvo/">Искусство</a><a href="/muzyka/">Музыка</a><a href="/k-sochineniyu/">К экзаменам</a><a href="/o-proekte/">О проекте</a></nav></div></header>
+<main id="main" tabindex="-1"><style>.pp { max-width: 990px; padding-bottom: 3rem; overflow-wrap: anywhere }
+.pp [hidden] { display: none }
+.pp .breadcrumb { padding: 1.2rem 0 }
+.pp h1 { font-size: clamp(2rem, 4vw, 3.5rem); margin-bottom: 1.1rem }
+.pp h2 { font-size: clamp(1.65rem, 3vw, 2.3rem); margin-bottom: 1rem }
+.pp h3 { font-size: 1.5rem; margin-bottom: .7rem }
+.pp label { display: block; font-size: .94rem; font-weight: bold; margin-bottom: .3rem }
+.pp textarea, .pp select {
+  display: block; width: 100%; max-width: 100%; min-width: 0;
+  background: var(--white); color: var(--ink); border: 1px solid #82939f;
+  border-radius: 2px; padding: .55rem .8rem; line-height: 1.5; resize: vertical
+}
+.pp select { max-width: 39rem; min-height: 44px }
+.pp textarea { font: 1.2rem/1.5 var(--serif) }
+.pp textarea[readonly] { border-color: var(--line); background: transparent }
+.pp .pp-choice, .pp .pp-actions { display: flex; gap: .85rem; align-items: center }
+.pp .pp-choice label { flex: none; margin: 0 }
+#pp-status { color: var(--muted); font-size: .88rem; margin: .45rem 0 1.5rem }
+.pp-books, .pp-versions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2rem }
+.pp-book { display: flex; flex-direction: column; border-top: 2px solid var(--accent); padding-top: 1rem }
+.pp-book h3 a { text-decoration-color: var(--gold) }
+.pp-book label { margin-top: auto }
+.pp-answer { margin: 2rem auto; border-block: 1px solid var(--line); padding: 1.5rem 0 0 }
+.pp-answer h3 { font-size: 1.9rem }
+.pp-answer details { max-width: 70ch; margin-bottom: .8rem }
+.pp-answer summary { padding: .4rem 0; color: var(--accent) }
+.pp-answer .button, .pp-answer section, #pp-result { margin: 1rem 0 }
+.pp [role="alert"] { color: var(--accent); margin: .6rem 0 0 }
+.pp [role="alert"]:empty { margin: 0 }
+.pp-versions mark { background: #f6e1b5; color: inherit }
+.pp-versions p { white-space: pre-wrap; font: 1.2rem/1.5 var(--serif) }
+.pp-notes { border-left: 3px solid var(--gold); margin: 1rem 0; padding-left: 1rem }
+.pp-notes p { margin-bottom: 0 }
+.pp-actions { flex-wrap: wrap; margin-bottom: 1.5rem }
+@media (max-width: 730px) {
+  .pp-books, .pp-versions { grid-template-columns: minmax(0,1fr); gap: 1rem }
+  .pp .breadcrumb { padding: .6rem 0 }
+  .pp h1 { font-size: clamp(1.65rem, 7.3vw, 2rem); margin-bottom: .6rem }
+  .pp h2, .pp-answer h3 { font-size: 1.45rem; margin-bottom: .75rem }
+  .pp-book h3 { font-size: 1.25rem; margin-bottom: .4rem }
+  .pp .pp-choice label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  #pp-status { margin: .4rem 0 .8rem; line-height: 1.3 }
+  .pp-book { padding-top: .65rem }
+  .pp-book p { font-size: 1rem; line-height: 1.4; margin-bottom: .5rem }
+  .pp .button { width: 100% }
+}
+</style>
+<div class="wrap pp">
+<nav class="breadcrumb" aria-label="Путь к тренажёру"><a href="/">Главная</a><span>/</span><a href="/trenazhery/">Тренажёры</a></nav>
+<h1>Сопоставить две книги</h1>
+<noscript>Для работы с черновиком включите JavaScript или откройте
+<a href="/chtenie/sopostavleniya/">14 заданий с подсказками</a> и напишите ответ на бумаге.</noscript>
+<div id="pp-desk" hidden>
+<div class="pp-choice"><label for="pp-select">Пара книг</label><select id="pp-select"><optgroup label="Что уже знает читатель?"><option value="metel-i-zhuk">«Метель» и «Золотой жук»</option><option value="pervoe-vpechatlenie">«Собака Баскервилей» и «Гордость и предубеждение»</option><option value="nahodka">«Два капитана» и «Зимородок»</option></optgroup><optgroup label="Как прошлое входит в сегодняшний день?"><option value="golosa">«Ваганов» и «Баллада о матери»</option><option value="semeynaya-veshch">«Отцовская куртка» и «Бабушкин кактус»</option><option value="pisma">«Треугольное письмо» и «Материнское поле»</option></optgroup><optgroup label="Как заметить, что тебя услышали?"><option value="chekhov">«Тоска» и «Студент»</option><option value="vopros">«Куст сирени» и «Последний дюйм»</option><option value="pomoshch">«Чудесный доктор» и «Сколько стоит долг»</option></optgroup><optgroup label="Кого затрагивает наш выбор?"><option value="derevya">«Белая берёза» и «Три пальмы»</option><option value="zvon">«Слепая лошадь» и «Белый Бим Чёрное ухо»</option><option value="obeshchanie">«Чёрная курица, или Подземные жители» и «Сказка о золотом петушке»</option></optgroup><optgroup label="Кто вправе судить?"><option value="shkola">«Третий в пятом ряду» и «Ночь после выпуска»</option><option value="mest">«Чучело» и «Граф Монте-Кристо»</option></optgroup></select></div>
+<p id="pp-status" role="status"></p>
+<h2 id="pp-question" tabindex="-1"></h2>
+<div class="pp-books">
+<div class="pp-book">
+<h3><a target="_blank" rel="noopener" id="pp-left-title"></a></h3>
+<p id="pp-left-question"></p>
+<label for="pp-left">Деталь из первой книги</label>
+<textarea id="pp-left" rows="3" aria-describedby="pp-left-question" maxlength="5000"></textarea>
+<p id="pp-left-message" role="alert"></p></div>
+<div class="pp-book">
+<h3><a target="_blank" rel="noopener" id="pp-right-title"></a></h3>
+<p id="pp-right-question"></p>
+<label for="pp-right">Деталь из второй книги</label>
+<textarea id="pp-right" rows="3" aria-describedby="pp-right-question" maxlength="5000"></textarea>
+<p id="pp-right-message" role="alert"></p></div>
+</div>
+<div class="pp-answer">
+<h3>Один абзац о двух книгах</h3>
+<p id="pp-task"></p>
+<details id="pp-help"><summary>Нужна подсказка</summary><p id="pp-hint"></p></details>
+<label for="pp-text" id="pp-label">Как связаны эти детали?</label>
+<textarea id="pp-text" rows="5" maxlength="30000" aria-describedby="pp-task"></textarea>
+<p id="pp-text-message" role="alert"></p>
+<button type="button" id="pp-check" class="button">Перейти к самопроверке</button>
+<section id="pp-review" hidden>
+<h3 id="pp-revise" tabindex="-1">Зачем здесь обе книги?</h3>
+<div class="pp-versions pp-notes">
+<div><strong id="pp-left-name"></strong><p id="pp-left-note"></p></div>
+<div><strong id="pp-right-name"></strong><p id="pp-right-note"></p></div>
+</div>
+<p id="pp-challenge"></p>
+<p>Перечитайте первую деталь. Что во втором эпизоде уточняет вашу мысль или заставляет с ней поспорить?</p>
+<label for="pp-edit">Моя новая версия</label>
+<textarea id="pp-edit" rows="5" maxlength="30000" aria-describedby="pp-challenge"></textarea>
+<button type="button" id="pp-compare" class="button">Сравнить версии</button>
+<p id="pp-edit-message" role="alert"></p>
+<div id="pp-result" hidden>
+<h3 id="pp-result-title" tabindex="-1">Что изменилось?</h3>
+<div class="pp-versions"><div><strong>Было</strong><p id="pp-before"></p></div>
+<div><strong>Стало</strong><p id="pp-after"></p></div></div>
+<p>Покажите фразу, для которой понадобились обе детали. Сохранится ли её смысл, если убрать один пример?</p>
+<button type="button" class="button secondary" id="pp-again">Уточнить абзац</button>
+<p>Для работы над отдельной фразой скопируйте свой абзац и вставьте его в
+<a href="/k-sochineniyu/itogovoe/pomoshchnik/?start=paragraph" target="_blank" rel="noopener">тренажёр сочинения</a>.</p>
+</div></section>
+<p><a href="/chtenie/sopostavleniya/" id="pp-back">К этой паре в подборке</a></p>
+</div>
+<p class="fine">За общим компьютером удалите свои записи перед уходом. Текстовый файл можно сохранить у себя.</p>
+<p id="pp-conflict" class="fine" hidden></p>
+<div class="pp-actions">
+<button type="button" id="pp-download" class="button secondary" disabled>Скачать запись (.txt)</button>
+<button type="button" id="pp-clear" class="button secondary" disabled>Удалить запись этой пары</button>
+<button type="button" id="pp-next" class="button secondary">Другая пара</button>
+</div>
+</div>
+<p class="fine"><a href="/chtenie/sopostavleniya/#abzats">Пример абзаца о «Метели» и «Золотом жуке»</a> · <a href="/trenazhery/">Все тренажёры</a></p>
+<p class="fine">Вопросы подготовлены мастерской с помощью ИИ. Ваш ответ остаётся у вас.</p>
+</div>
+<script type="application/json" id="pp-pairs">{"metel-i-zhuk": {"question": "Зачем откладывать объяснение до конца?", "left": {"name": "А. С. Пушкин. «Метель»", "url": "/stati/pushkin-metel-rasskaz-burmina/", "prompt": "Владимир добирается до церкви на рассвете. Что можно узнать о венчании, стоя перед запертой дверью?"}, "right": {"name": "Эдгар Аллан По. «Золотой жук»", "url": "/chtenie/razbory/senior-059/", "prompt": "Легран уверен, что нарисовал у жука усики. Почему его друг никак не может их разглядеть? Что замечает Легран, когда берёт пергамент обратно?"}, "task": "Попробуйте рассказать обе истории по порядку, без возвращений в прошлое. Как изменится для читателя сцена у церкви? А спор об усиках?", "hint": "Перечитайте, что увидел Легран, перевернув пергамент при свече. Вспомните, чего Бурмин ещё не знает, когда начинает своё признание. Кому из двоих предстоит удивиться ответу собеседника?", "challenge": "Сравните Бурмина и Леграна в ту секунду, когда они начинают объяснение. Можно ли по вашему абзацу понять, кому из рассказчиков самому ещё нужна разгадка?"}, "pervoe-vpechatlenie": {"question": "Как читатель разделяет заблуждение героя?", "left": {"name": "Артур Конан Дойл. «Собака Баскервилей»", "url": "/chtenie/razbory/middle-102/", "prompt": "Вспомните, как звучит семейная легенда на фоне ночных шумов болота. Что Ватсон слышит сам, а что достраивает?"}, "right": {"name": "Джейн Остин. «Гордость и предубеждение»", "url": "/chtenie/razbory/senior-058/", "prompt": "Перечитайте письмо Дарси вместе с Элизабет. Какое впечатление от Уикхема ей теперь приходится проверять?"}, "task": "Назовите по одной подробности, которая вначале казалась доказательством. Как изменилось её значение?", "hint": "У Ватсона есть веские причины бояться за друга. Элизабет приятно слушать обаятельного собеседника. Отделите чувство, которое нам понятно, от вывода, с которым мы поспешили согласиться.", "challenge": "Одинаково ли мы рискуем ошибиться вместе с Ватсоном и с Элизабет? Проверьте свою мысль на одном звуке с болота и одной подробности из письма Дарси."}, "nahodka": {"question": "Кто первым узнаёт историю находки?", "left": {"name": "Вениамин Каверин. «Два капитана»", "url": "/chtenie/razbory/senior-033/", "prompt": "В начале романа тётя Даша читает найденные письма. Какое из них Саня запоминает наизусть?"}, "right": {"name": "Юрий Яковлев. «Зимородок»", "url": "/chtenie/razbory/senior-024/", "prompt": "Прежде чем мальчики находят старый парашют, мы уже видим его в другой сцене. Что мы знаем о раненом парашютисте?"}, "task": "Если начать «Зимородка» сразу с находки мальчиков, станет ли читатель похож на Саню? В чём именно?", "hint": "Саня успевает выучить чужие слова, хотя ещё не понимает, какое место они займут в его жизни. У Яковлева читатель раньше мальчиков встречает раненого парашютиста. Поэтому игра с находкой может тревожить нас с первых строк.", "challenge": "Если читатель узнает историю парашюта вместе с мальчиками, что он потеряет? Помогает ли пример Сани объяснить эту потерю?"}, "golosa": {"question": "Что значит увидеть живым того, кого ждёшь?", "left": {"name": "Юрий Нагибин. «Ваганов»", "url": "/chtenie/razbory/middle-034/", "prompt": "Выслушайте доводы Гришина в начале рассказа. Сопоставьте их с тем, что рассказчик сообщает о гибели Ваганова."}, "right": {"name": "Андрей Дементьев. «Баллада о матери»", "url": "/chtenie/razbory/senior-013/", "prompt": "Вспомните зал, где мать узнаёт сына на экране. Как меняется поведение зрителей, когда они слышат имя солдата?"}, "task": "Где мы знаем судьбу человека, а где можем говорить только о том, что случилось в минуту съёмки?", "hint": "Гришин убеждён, что Ваганов тайно воюет, хотя рассказчик уже знает о его гибели. В балладе один кадр можно увидеть снова, но он не скажет матери, что стало с сыном потом.", "challenge": "Кто в каждом эпизоде знает о судьбе солдата больше зрителя или собеседника? Проверьте, не решили ли вы за мать, что случилось с сыном после съёмки."}, "semeynaya-veshch": {"question": "Почему на знакомую вещь вдруг смотришь по-другому?", "left": {"name": "В. А. Осеева. «Отцовская куртка»", "url": "/chtenie/razbory/primary-011/", "prompt": "В начале рассказа Лёнька мечтает надеть отцовскую куртку. Что он делает с ней после проводов?"}, "right": {"name": "Ирина Никулина. «Бабушкин кактус»", "url": "/chtenie/razbory/primary-010/", "prompt": "Ромка спрашивает, сколько лет кактусу. Что появляется на его рисунке после разговора с бабушкой?"}, "task": "Как догадаться по работе Лёньки и рисунку Ромки, что мальчики услышали взрослых?", "hint": "Лёнька складывает куртку и берётся за домашние дела. Ромка награждает кактус медалью на рисунке. Попробуйте рассказать о перемене в каждом мальчике, ни разу не сказав, что он «всё понял».", "challenge": "Что для Лёньки значит куртка, а для Ромки — кактус? Подойдут ли обоим одни и те же слова? Проверьте по поступкам мальчиков."}, "pisma": {"question": "Нужно ли близкому рассказывать всё сразу?", "left": {"name": "Анатолий Митяев. «Треугольное письмо»", "url": "/chtenie/razbory/primary-009/", "prompt": "Прочитайте письмо Бориса глазами матери. Что вам известно о дне между написанием и отправкой письма?"}, "right": {"name": "Чингиз Айтматов. «Материнское поле»", "url": "/chtenie/razbory/senior-002/", "prompt": "Остановитесь на первом разговоре Толгонай с полем. Что ей трудно объяснить внуку в двух словах?"}, "task": "У кого слова готовы, а у кого разговор с близким пока только впереди? Почему оба медлят?", "hint": "Борис перечитывает спокойные строки после боя. Толгонай только примеряется к рассказу о прошлом. Спросите, чего лишится адресат в каждом случае, если так и не услышит остального.", "challenge": "Попробуйте объяснить обе паузы одной причиной. Что в письме Бориса и в разговоре Толгонай с полем поддержит вашу версию, а что заставит её уточнить?"}, "chekhov": {"question": "Можно ли ответить собеседнику без слов?", "left": {"name": "А. П. Чехов. «Тоска»", "url": "/stati/chekhov-toska-temp-finala/", "prompt": "Сравните паузы на улице и в конюшне. Когда Иона может сам решить, сколько ему молчать?"}, "right": {"name": "А. П. Чехов. «Студент»", "url": "/masterskaya/svyaz-vremen/", "prompt": "Что делает каждая из двух женщин, пока Иван рассказывает об отречении Петра? Что Иван думает об их реакции?"}, "task": "Что в поведении слушателей мог бы заметить любой, кто стоял рядом? О чём мы можем только догадываться?", "hint": "Лошадёнка дышит Ионе на руки. У костра Василиса плачет, Лукерья краснеет. Иона наконец может рассказать всё. Иван же, уходя от костра, заново обдумывает свою историю. Как поступки слушателей повлияли на обоих?", "challenge": "Прочитайте только то, что вы написали о лошадёнке и женщинах у костра. Где кончается видимое и начинается догадка о том, что слушатель понял?"}, "vopros": {"question": "Когда вопрос полезнее распоряжения?", "left": {"name": "А. И. Куприн. «Куст сирени»", "url": "/stati/kuprin-kust-sireni-dva-vzglyada/", "prompt": "Почему Вера дважды спрашивает мужа про пятно? Какой выход она уже видит, когда Алмазов ещё думает о позоре?"}, "right": {"name": "Джеймс Олдридж. «Последний дюйм»", "url": "/chtenie/razbory/senior-057/", "prompt": "Бен знает, как посадить самолёт. Что ему нужно узнать о Дэви, чтобы мальчик мог выполнить его указания?"}, "task": "В какой момент каждый из героев вынужден остановиться и понять, что думает другой?", "hint": "Алмазов заранее угадывает, зачем Вера зовёт его ехать, и ошибается. Бену приходится соразмерять каждую команду с возможностями сына. Проверьте по финалам, означает ли решённая задача полное взаимопонимание.", "challenge": "Попробуйте заменить вопросы Веры и Бена приказами. Чей ответ тогда останется неуслышанным? Чем это грозит в каждой сцене?"}, "pomoshch": {"question": "Что делать, если человек сердится на того, кто хочет помочь?", "left": {"name": "А. И. Куприн. «Чудесный доктор»", "url": "/masterskaya/chudesnyy-doktor-pomoshch/", "prompt": "Мерцалов срывается на старика в саду. Что успевает сделать доктор, прежде чем увидеть больную девочку?"}, "right": {"name": "Радий Погодин. «Сколько стоит долг»", "url": "/chtenie/razbory/middle-095/", "prompt": "В начале рассказа Роман вспоминает собственную молодость и берётся помочь Павлухе. Отчего мальчик протестует?"}, "task": "Сравните первые действия доктора и Романа. В какой момент человек получает возможность сам объяснить, что ему нужно?", "hint": "Доктор даёт Мерцалову высказаться. Роман сначала попросту переносит мальчика силой. Вернитесь к репликам Павлухи. Что мог бы узнать Роман, если бы остановился на минуту?", "challenge": "Кто первым решает, какая помощь нужна Мерцалову и Павлухе? Какая реплика в каждом эпизоде могла бы изменить это решение?"}, "derevya": {"question": "Что останется после ухода людей?", "left": {"name": "С. Романовский. «Белая берёза»", "url": "/chtenie/razbory/primary-012/", "prompt": "Быстро перечислите, что берут у берёзы. А теперь найдите слова о том, каким должно остаться дерево."}, "right": {"name": "М. Ю. Лермонтов. «Три пальмы»", "url": "/chtenie/razbory/klimanova4a-03/", "prompt": "Сравните начало и конец стихотворения. Как чувствует себя родник до прихода каравана и после его ухода?"}, "task": "Какие слова из «Белой берёзы» стоило бы прочесть вслух у костра путников? Подберите к ней ответ из пейзажа Лермонтова.", "hint": "Остановитесь на тени. Караван здесь на одну стоянку, а роднику тень нужна каждый день. Что потерял вместе с пальмами тот, кто не мог уйти вслед за караваном?", "challenge": "Уберите из абзаца слова о том, как надо беречь деревья. Что в судьбе родника поможет объяснить просьбу из «Белой берёзы»?"}, "zvon": {"question": "Как просить о защите, если у тебя нет слов?", "left": {"name": "К. Д. Ушинский. «Слепая лошадь»", "url": "/chtenie/razbory/slepaya-loshad/", "prompt": "В разборе двух рассказов выберите первый. Как Догони-Ветер созывает жителей города? Кому поручено следить за исполнением решения?"}, "right": {"name": "Г. Н. Троепольский. «Белый Бим Чёрное ухо»", "url": "/chtenie/razbory/middle-077/", "prompt": "Вспомните одну встречу Бима в дороге. Что человек узнал о нём по поведению и что сделал дальше?"}, "task": "В одном случае люди собираются вместе, в другом встречают животное по очереди. Как это влияет на судьбу каждого животного?", "hint": "Колокол только созывает людей. За решением горожан следует ещё и надзор за его исполнением. Найдите на пути Бима место, где помощь одного человека мог бы подхватить другой.", "challenge": "Если бы жители города только пришли на звон колокола и разошлись, стала бы история слепой лошади больше похожа на историю Бима? Проверьте догадку по поступку человека в каждой книге."}, "obeshchanie": {"question": "О чём приходится вспомнить после чудесного подарка?", "left": {"name": "Антоний Погорельский. «Чёрная курица, или Подземные жители»", "url": "/chtenie/razbory/middle-076/", "prompt": "Алёша получает семечко. В каких обстоятельствах он открывает тайну и кого подводит?"}, "right": {"name": "А. С. Пушкин. «Сказка о золотом петушке»", "url": "/chtenie/razbory/klimanova4a-02/", "prompt": "Вспомните обещание Дадона. Что делает царь, когда звездочёт приходит за наградой?"}, "task": "Оба нарушили слово. Можно ли судить одинаково о мальчике перед наказанием и о царе перед просителем?", "hint": "В пансионе взрослые требуют от ребёнка ответа. А царь сам распоряжается чужой судьбой. Сравните, у кого в каждой сцене есть власть наказывать.", "challenge": "Прочтите своё суждение об Алёше так, словно оно относится к Дадону. Как меняет вашу оценку то, в чьих руках власть наказать?"}, "shkola": {"question": "Всё ли видно с учительского места?", "left": {"name": "А. Г. Алексин. «Третий в пятом ряду»", "url": "/chtenie/razbory/middle-001/", "prompt": "В начале повести Вера Матвеевна вспоминает Ваню Белова. Почему её внучка слышит эти рассказы по-своему?"}, "right": {"name": "Владимир Тендряков. «Ночь после выпуска»", "url": "/chtenie/razbory/senior-047/", "prompt": "В первой главе сравните напутствие директора с ответом Юлии Студенцевой. Чего о себе не знает отличница?"}, "task": "Сначала дайте каждому из этих школьников характеристику в одну строку. Какая реплика или подробность заставит её переписать?", "hint": "На фотографии легко найти Ваню по месту в ряду. На выпускном легко назвать лучших по отметкам. Кто в каждой повести первым показывает, как мало мы узнали о человеке?", "challenge": "Что общего у фотографии класса и школьных отметок как свидетельств о человеке? В какой момент сравнение перестаёт работать? Ответьте с опорой на Ваню и Юлию."}, "mest": {"question": "Когда обиженный человек останавливается?", "left": {"name": "В. К. Железников. «Чучело»", "url": "/chtenie/razbory/middle-088/", "prompt": "Когда правда становится известна, класс готов назначить нового виноватого. Что решает Лена?"}, "right": {"name": "Александр Дюма. «Граф Монте-Кристо»", "url": "/chtenie/razbory/middle-101/", "prompt": "В главе «Искупление» проследите за руками графа в доме Вильфора. Кого он пытается спасти?"}, "task": "Сравните два момента отказа от расправы. Что каждый герой ещё может предотвратить?", "hint": "У Лены есть возможность не поддержать новую травлю. Граф пробует вернуть к жизни ребёнка, которого уже нельзя спасти. Изменится ли ваша оценка обоих поступков, если вы учтёте, когда именно герой остановился?", "challenge": "Если оставить только слова о том, что оба героя остановились, что станет непонятно? Уточните, кому каждый из них ещё мог помочь в эту минуту."}}</script>
+<script>// Compare the complete stored record just before saving or deleting. A timestamp
+// alone cannot distinguish two edits in one millisecond, or an external deletion.
+const practiceDrafts = (() => {
+  'use strict';
+  const baseline = new Map();
+  const conflicts = new Set();
+
+  function read(key) {
+    const raw = localStorage.getItem(key);
+    baseline.set(key, raw);
+    conflicts.delete(key);
+    return JSON.parse(raw);
+  }
+
+  function write(key, draft) {
+    const current = localStorage.getItem(key);
+    if (conflicts.has(key) || current !== baseline.get(key)) {
+      conflicts.add(key);
+      return false;
+    }
+    const raw = draft === null ? null : JSON.stringify(draft);
+    if (raw === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, raw);
+    baseline.set(key, raw);
+    return true;
+  }
+
+  function warning(key, hasText) {
+    if (!conflicts.has(key)) return '';
+    return 'Запись изменили или удалили в другой вкладке. Автосохранение остановлено. ' +
+      (hasText ? 'Скачайте свою версию и обновите страницу.' : 'Обновите страницу.');
+  }
+
+  return {read, write, warning};
+})();
+(() => {
+  'use strict';
+  const el = id => document.getElementById('pp-' + id);
+  const pairs = JSON.parse(el('pairs').textContent);
+  const select = el('select');
+  const fields = ['left', 'right', 'text', 'edit'];
+  const key = id => 'uzel-pair-v1:' + id;
+  // Keep an in-page fallback when the browser blocks storage or runs out of space.
+  const pending = new Map();
+  const own = id => Object.prototype.hasOwnProperty.call(pairs, id);
+  const selected = new URL(location.href).searchParams.get('para');
+  const note = 'Автосохранение в этом браузере.';
+  const unavailable = 'Записи только на этой странице. Скачайте их перед уходом.';
+
+  function hasText() {
+    return fields.some(id => el(id).value.trim());
+  }
+
+  function refresh() {
+    el('download').disabled = el('clear').disabled = !hasText();
+    el('result').hidden = true;
+    for (const side of ['left', 'right']) {
+      el(side + '-note').textContent = el(side).value;
+    }
+    el('before').textContent = el('after').textContent = '';
+    for (const field of fields) el(field + '-message').textContent = '';
+  }
+
+  function status(text) {
+    // Do not trigger a live-region announcement on every keystroke.
+    const warning = practiceDrafts.warning(key(select.value), hasText());
+    el('conflict').hidden = !warning;
+    el('conflict').textContent = warning;
+    const message = warning || text;
+    if (el('status').textContent !== message) el('status').textContent = message;
+  }
+
+  function snapshot() {
+    const draft = {review: !el('review').hidden, updated: Date.now()};
+    for (const field of fields) draft[field] = el(field).value;
+    return draft;
+  }
+
+  function save() {
+    const id = select.value;
+    const draft = snapshot();
+    try {
+      if (!practiceDrafts.write(key(id), hasText() ? draft : null)) {
+        pending.set(id, draft);
+        status(unavailable);
+        return;
+      }
+      pending.delete(id);
+      status(hasText() ? 'Сохранено в этом браузере. На общем устройстве это видно другим.' : note);
+    } catch {
+      pending.set(id, draft);
+      status(unavailable);
+    }
+  }
+
+  function showReview(visible) {
+    el('review').hidden = !visible;
+    el('check').hidden = visible;
+    el('text').readOnly = visible;
+    el('label').textContent = visible ? 'Моя первая версия' : 'Как связаны эти детали?';
+  }
+
+  function open(id) {
+    select.value = id;
+    const pair = pairs[id];
+    for (const side of ['left', 'right']) {
+      const title = el(side + '-title');
+      title.href = pair[side].url;
+      title.textContent = el(side + '-name').textContent = pair[side].name;
+      title.setAttribute('aria-label', title.textContent + '. Открыть разбор в новой вкладке');
+      el(side + '-question').textContent = pair[side].prompt;
+    }
+    for (const part of ['question', 'task', 'hint', 'challenge']) el(part).textContent = pair[part];
+    el('back').hash = id;
+    el('help').open = false;
+    let draft = pending.get(id);
+    let message = unavailable;
+    if (!draft) {
+      try {
+        draft = practiceDrafts.read(key(id));
+        message = draft ? 'Открыта запись из этого браузера.' : note;
+      } catch { /* Keep working in memory. */ }
+    }
+    for (const field of fields) {
+      el(field).value = typeof draft?.[field] === 'string' ? draft[field] : '';
+    }
+    status(message);
+    showReview(draft?.review === true && !!el('text').value.trim());
+    refresh();
+  }
+
+  function switchPair() {
+    open(select.value);
+    const url = new URL(location.href);
+    url.searchParams.set('para', select.value);
+    try { history.replaceState(history.state, '', url); } catch { /* Local files can restrict history updates. */ }
+  }
+
+  select.addEventListener('change', switchPair);
+  el('next').addEventListener('click', () => {
+    select.selectedIndex = (select.selectedIndex + 1) % select.options.length;
+    switchPair();
+    select.focus();
+  });
+  for (const field of fields) el(field).addEventListener('input', () => {
+    refresh();
+    save();
+  });
+
+  el('check').addEventListener('click', () => {
+    const value = field => el(field).value.trim();
+    function ask(field, text) {
+      el(field + '-message').textContent = text;
+      el(field).focus();
+    }
+    for (const side of ['left', 'right']) {
+      if (!value(side)) return ask(side, pairs[select.value][side].name + '. Назовите одно действие или слово из этой сцены.');
+    }
+    if (value('left') === value('right')) {
+      return ask('right', 'Записи совпадают. Уточните, чьи это слова или действия в каждой книге.');
+    }
+    if (!value('text') || ['left', 'right'].some(side => value(side) === value('text'))) {
+      return ask('text', 'Теперь соедините наблюдения. Как вторая деталь помогает понять первую?');
+    }
+    showReview(true);
+    el('edit').value = el('text').value;
+    save();
+    el('revise').focus();
+  });
+
+  // Mark a single changed passage. Leave a complete rewrite uncoloured.
+  function compare(before, after) {
+    const versions = [before, after].map(text => text.split(/(\s+)/));
+    const [a, b] = versions;
+    const limit = Math.min(a.length, b.length);
+    let start = 0, end = 0;
+    while (start < limit && a[start] === b[start]) start++;
+    while (end < limit - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++;
+    ['before', 'after'].forEach((id, index) => {
+      const words = versions[index];
+      const last = words.length - end;
+      if ((!start && !end) || start === last) {
+        el(id).textContent = words.join('');
+        return;
+      }
+      const mark = document.createElement('mark');
+      mark.textContent = words.slice(start, last).join('');
+      el(id).replaceChildren(words.slice(0, start).join(''), mark, words.slice(last).join(''));
+    });
+  }
+
+  el('compare').addEventListener('click', () => {
+    const before = el('text').value.trim(), after = el('edit').value.trim();
+    if (!after || before === after) {
+      el('edit-message').textContent = after ?
+        'Версии пока совпадают. Уточните одну фразу для сравнения или скачайте первую запись.' :
+        'Запишите новый вариант абзаца, чтобы сравнить его с первым.';
+      el('edit').focus();
+      return;
+    }
+    compare(before, after);
+    el('result').hidden = false;
+    el('result-title').focus();
+  });
+  el('again').addEventListener('click', () => el('edit').focus());
+
+  el('download').addEventListener('click', () => {
+    const pair = pairs[select.value];
+    const lines = [pair.question];
+    for (const side of ['left', 'right']) lines.push(pair[side].name, el(side).value);
+    if (el('text').value.trim()) lines.push('Мой абзац', el('text').value);
+    if (el('edit').value.trim() && el('text').value.trim() !== el('edit').value.trim()) {
+      lines.push('После правки', el('edit').value);
+    }
+    const url = URL.createObjectURL(new Blob([lines.join('\n\n')], {type: 'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'sopostavlenie-' + select.value + '.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  el('clear').addEventListener('click', () => {
+    if (!confirm('Удалить заметки и обе версии абзаца для этой пары с экрана и из браузера?')) return;
+    const id = select.value;
+    try {
+      if (!practiceDrafts.write(key(id), null)) {
+        pending.set(id, snapshot());
+        status(unavailable);
+        return;
+      }
+      pending.delete(id);
+    } catch {
+      pending.set(id, {});
+    }
+    open(id);
+    el('left').focus();
+    if (pending.has(id)) {
+      el('clear').disabled = false;
+      status('Экран очищен. Не удалось проверить удаление записи в браузере.');
+    } else {
+      status('Запись этой пары удалена.');
+    }
+  });
+  open(own(selected) ? selected : select.options[0].value);
+  el('desk').hidden = false;
+})();
+</script></main><footer class="footer"><div class="wrap footer-inner"><div><p><strong>Узел тоски по миру</strong> · Литературная мастерская</p><p>Литература, православная мысль и самостоятельное письмо.</p></div><div class="footer-links"><a href="/proverka/">Работа с учителем и контакты</a><a href="/konfidencialnost/">Конфиденциальность</a><a href="/konfidencialnost/#device">Записи на устройстве</a><a href="/proverka/#teachers">Учителям</a><a href="/o-proekte/#rights">Права и источники</a><a href="/o-proekte/#authors">Авторы</a><a href="/o-proekte/#principles">Принципы</a><a href="/tsitaty/">Проверенные цитаты</a><a href="/uchebniki/">Учебные линии</a><a href="/kurs/">Тематические маршруты</a><a href="/k-sochineniyu/materialy/">Материалы к экзаменам</a></div></div></footer></body></html>

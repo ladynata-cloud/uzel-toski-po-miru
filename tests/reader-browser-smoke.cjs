@@ -87,8 +87,8 @@ async function visit(page, reload = false) {
     : await page.goto(searchUrl, {waitUntil:'networkidle', timeout:20000});
   check(response?.ok(), 'Reader page loads successfully', {status:response?.status()});
   await page.locator('#memory-form').waitFor({state:'visible'});
-  check((await page.locator('#memory-form').getAttribute('data-assistant-origin')) === 'https://assistant.invalid',
-    'A configured assistant origin is present during the no-network test');
+  check((await page.locator('#memory-form').getAttribute('data-assistant-origin')) === '',
+    'The static release ignores a configured assistant origin');
   check(!(await page.locator('#memory-server-consent').isChecked()), 'Server consent starts unchecked');
   check((await page.locator('#memory-results .memory-practice:visible').count()) === 4, 'All four books expose the integrated reading action');
   check(packetRequests(start).length === 0, 'No JSON is loaded on initial navigation', packetRequests(start));

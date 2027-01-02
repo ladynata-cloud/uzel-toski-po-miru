@@ -20,7 +20,7 @@ def article(x):
     reflection = x['reflection']
     for prefix in ('Комментарий мастерской. ', 'Комментарий мастерской: '):
         reflection = reflection.removeprefix(prefix)
-    sources = [(s['url'], s['label']) for s in x['sources']]
+    sources = [(s.get('url'), s['label']) for s in x['sources']]
     if x['id'] in READING_LINKS:
         sources = [READING_LINKS[x['id']]]
     elif x['id'] == 'primary-010':

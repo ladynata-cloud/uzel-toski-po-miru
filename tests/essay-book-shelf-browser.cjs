@@ -384,30 +384,21 @@ async function topicPicker(page) {
 
 async function family(page, browser, release) {
   const requests = [];
-  await page.route('**/api/status', route => route.fulfill({json:{
-    service:'uzel-essay-full-review', version:1, methodVersion:release.method.version, materialsId:release.materialsId, maxCards:2
-  }}));
-  await page.route('**/api/review', async route => {
-    requests.push(route.request().postDataJSON());
-    await route.fulfill({json:{methodVersion:release.method.version, materialsId:release.materialsId, unverifiedQuotes:[], review:{
-      priority:'Перечитай вторую фразу.', criteria:['K1','K2','K3','K4','K5'].map(id => ({
-        id, quote:'У меня своё чтение.', comment:'Вижу твою запись.', action:'Объясни одну деталь.'
-      }))
-    }}});
-  });
+  page.on('request',request=>{if(request.method()!=='GET')requests.push(request.url());});
   await page.goto(reviewer.href);
   await page.locator('#topic').fill(topic);
   await page.locator('#essay').fill(essay);
   await topicPicker(page);
+  if (await page.locator('#shelf-clear').isVisible()) await page.locator('#shelf-clear').click();
   await page.locator('#book-shelf > summary').click();
-  const preview = async () => JSON.parse(await page.locator('#preview').textContent());
-  assert.deepEqual(await preview(), {topic, essay, mode:'secular'});
+  const selectedCards = async target => (JSON.parse(await target.locator('#preview').textContent()).cards || []).map(card=>card.id);
+  assert.deepEqual(await selectedCards(page),[]);
   await page.locator('#local-check').click();
   const withoutCards = await page.locator('#local-result').textContent();
   const query = page.locator('#book-search');
   await query.fill('КуПрИн');
   await page.locator('[data-card-id="doctor"]').check();
-  assert.deepEqual((await preview()).cards.map(c => c.id), ['doctor']);
+  assert.deepEqual(await selectedCards(page),['doctor']);
   await query.fill('ЧЕХОВ');
   await page.locator('[data-card-id="student"]').check();
   await query.fill('');
@@ -415,40 +406,14 @@ async function family(page, browser, release) {
   assert.equal(await third.isEnabled(), false);
   await page.locator('#local-check').click();
   assert.equal(await page.locator('#local-result').textContent(), withoutCards);
-  const material = await preview();
-  assert.deepEqual(material.cards.map(c => c.id), selected);
-  for (const c of material.cards) assert.deepEqual(Object.keys(c).sort(), ['fact','id','title','url']);
-  await page.locator('#online > summary').click();
-  await page.locator('#gigakey').fill(key);
-  assert.equal(await page.locator('#manual-actions').isVisible(), false);
-  assert.equal(await page.locator('#manual-text').textContent(), '');
-  await page.locator('#consent').check();
-  assert.equal(await page.locator('#send').isEnabled(), false);
-  assert.equal(await page.locator('#manual-actions').isVisible(), false);
-  await page.locator('#consent-privacy').check();
-  const manual = await page.locator('#manual-text').textContent();
-  assert.ok(manual.endsWith(JSON.stringify(material, null, 2)));
-  assert.ok(!manual.includes(key));
+  assert.deepEqual(await selectedCards(page),selected);
   const transferred = await collectTransfer(page);
-  await page.locator('#send').click();
-  await page.locator('#review-panel').waitFor({state:'visible'});
-  assert.deepEqual(requests, [{key,topic,essay,mode:'secular',cardIds:selected}]);
-  assert.equal(await page.locator('#gigakey').inputValue(), '');
-  assert.equal(await page.locator('#essay').inputValue(), essay);
-  const persistent = await page.evaluate(() => JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]));
-  assert.ok(!persistent.includes(key));
+  assert.deepEqual(transferred.cardIds,selected);
+  assert.equal(await page.locator('input[type="password"], #review-form').count(),0);
+  assert.deepEqual(requests,[],'The local shelf and editor have no submission request');
   await page.reload();
-  assert.deepEqual(await preview(), material);
-  await page.unroute('**/api/status');
-  await page.route('**/api/status', route => route.fulfill({json:{
-    service:'uzel-essay-full-review', version:1, methodVersion:release.method.version,
-    materialsId:'different-release', maxCards:2
-  }}));
-  await page.reload();
-  await page.locator('#online > summary').click();
-  await page.locator('#version-warning').waitFor({state:'visible'});
-  assert.equal(await page.locator('#api-controls').isVisible(), false);
-  assert.equal(await page.locator('#essay').inputValue(), essay);
+  assert.deepEqual(await selectedCards(page),selected);
+  assert.equal(await page.locator('#essay').inputValue(),essay);
   const offline = await browser.newPage();
   const outgoing = [];
   await offline.route(/^https?:/, async route => {outgoing.push(route.request().url()); await route.abort();});
@@ -458,10 +423,10 @@ async function family(page, browser, release) {
       name:'работа.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(transferred))
     });
     await offline.waitForFunction(text => document.getElementById('essay').value === text, essay);
-    assert.deepEqual(JSON.parse(await offline.locator('#preview').textContent()), material);
+    assert.deepEqual(await selectedCards(offline),selected);
     await offline.locator('#book-shelf > summary').click();
     await offline.locator('#shelf-clear').click();
-    assert.deepEqual(JSON.parse(await offline.locator('#preview').textContent()), {topic,essay,mode:'secular'});
+    assert.deepEqual(await selectedCards(offline),[]);
     assert.deepEqual(outgoing, [], 'Opening and importing a file does not contact a provider');
   } finally {await offline.close();}
 }

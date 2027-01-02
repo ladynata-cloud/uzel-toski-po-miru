@@ -47,23 +47,23 @@
     },
     {
       "id": "ege-changes",
-      "title": "Планируемые изменения EGE 2027",
-      "description": "Что ФИПИ предлагает изменить по сравнению с 2026 годом. Документ относится ко всем предметам.",
+      "title": "Изменения в КИМ ЕГЭ 2027 года",
+      "description": "Официальный документ ФИПИ об изменениях по сравнению с 2026 годом. Сверены название и разделы по предметам.",
       "tracks": [
         "ege-russkiy",
         "ege-literatura"
       ],
       "role": "changes",
       "year": "2027",
-      "status": "Планируемые изменения",
+      "status": "ФИПИ · изменения 2027 года",
       "format": "PDF",
-      "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_EGE_2027.pdf",
+      "url": "https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_EGE_2027.pdf",
       "source_page": "https://fipi.ru/ege/demoversii-specifikacii-kodifikatory",
-      "size_bytes": 217700,
-      "sha256": "3e88c4f506dd5f21d530675d326282d6c15a24fbe97e709e0eb22880d2df633d",
+      "size_bytes": 380036,
+      "sha256": "d4608bb9d724fb6c8c5daf40b68a9b946154c05e1f3483955b6d584bc2c2eab5",
       "downloaded_for_review": true,
       "source_files": [
-        "Plan_izmeneniya_KIM_EGE_2027.pdf"
+        "Izmeneniya_KIM_EGE_2027.pdf"
       ]
     },
     {
@@ -198,8 +198,8 @@
     },
     {
       "id": "oge-changes",
-      "title": "Планируемые изменения OGE 2027",
-      "description": "Что ФИПИ предлагает изменить по сравнению с 2026 годом. Документ относится ко всем предметам.",
+      "title": "Изменения в КИМ ОГЭ 2027 года",
+      "description": "Официальный документ ФИПИ об изменениях по сравнению с 2026 годом. Сверены название и разделы по предметам.",
       "tracks": [
         "oge-russkiy",
         "oge-literatura",
@@ -207,15 +207,15 @@
       ],
       "role": "changes",
       "year": "2027",
-      "status": "Планируемые изменения",
+      "status": "ФИПИ · изменения 2027 года",
       "format": "PDF",
-      "url": "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Plan_izmeneniya_KIM_OGE_2027.pdf",
+      "url": "https://doc.fipi.ru/oge/demoversii-specifikacii-kodifikatory/2027/Izmeneniya_KIM_OGE_2027.pdf",
       "source_page": "https://fipi.ru/oge/demoversii-specifikacii-kodifikatory",
-      "size_bytes": 221175,
-      "sha256": "82bc966d0558edc0b6cbe9bdb98aacdd666ee8ec61e6777a89f93066b8876e7f",
+      "size_bytes": 388382,
+      "sha256": "7df6147f2a820dd7ba307d9e88f7478909013b020ff570c46f29010411229280",
       "downloaded_for_review": true,
       "source_files": [
-        "Plan_izmeneniya_KIM_OGE_2027.pdf"
+        "Izmeneniya_KIM_OGE_2027.pdf"
       ]
     },
     {

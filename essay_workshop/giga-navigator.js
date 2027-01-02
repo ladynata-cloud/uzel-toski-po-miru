@@ -2,8 +2,6 @@
   'use strict';
   const root = document.getElementById('essay-workshop');
   const steps = /*__NAVIGATION_STEPS__*/ [];
-  const personal = root.dataset.essayAssistantOrigin === 'personal' &&
-    location.protocol === 'http:' && location.hostname === '127.0.0.1';
   const lens = {secular:'Литературный разбор', orthodox:'Православный ракурс'};
   const errors = {
     authorization_failed:'ГигаЧат отклонил ключ. Взрослый может проверить его при перезапуске программы.',
@@ -48,7 +46,7 @@
       '<a id="ew-ai-chat" href="https://giga.chat/" target="_blank" rel="noopener noreferrer">Открыть ГигаЧат ↗</a></div>'+
       '<p class="ew-small">Вставь задание в чат и вернись сюда с номером шага. До 18 лет пользуйся чатом с согласия и под контролем родителя. '+
       '<a href="https://developers.sber.ru/docs/ru/policies/gigachat/agreement" target="_blank" rel="noopener noreferrer">Условия ГигаЧата</a></p>'+
-      (personal ? '<button id="ew-ai-ask" type="button">Спросить через мой личный ГигаЧат</button><p class="ew-small">Взрослый может отправить описание трудности и ракурс через свою локальную программу. Номер шага появится здесь.</p>' : '')+
+
       '</details></details>';
   }
 
@@ -84,38 +82,6 @@
     box.querySelector('#ew-ai-status').textContent = '';
   });
 
-  async function ask(box, situation) {
-    request?.abort();
-    const current = new AbortController();
-    request = current;
-    const askButton = box.querySelector('#ew-ai-ask');
-    const status = box.querySelector('#ew-ai-status');
-    askButton.disabled = true;
-    resetChoice(box);
-    status.textContent = 'ГигаЧат подбирает шаг…';
-    const timer = setTimeout(() => current.abort(),75000);
-    try {
-      const response = await fetch('/v1/essay/navigate',{method:'POST',headers:{'Content-Type':'application/json'},
-        credentials:'omit',cache:'no-store',referrerPolicy:'same-origin',signal:current.signal,
-        body:JSON.stringify({version:1,situation,mode:box.dataset.mode})});
-      const data = await response.json();
-      if (!box.isConnected || request !== current || current.signal.aborted) return;
-      if (!response.ok) {
-        status.textContent = Object.hasOwn(errors,data.error) ? errors[data.error] : 'ГигаЧат сейчас недоступен. Можно выбрать шаг самостоятельно.';
-        return;
-      }
-      if (data.version !== 1 || !Number.isInteger(data.step) || !steps[data.step-1]) throw Error('invalid step');
-      offer(box,data.step,'ГигаЧат предложил шаг');
-    } catch {
-      if (box.isConnected && request === current && status.textContent === 'ГигаЧат подбирает шаг…')
-        status.textContent = 'Не удалось получить ответ. Можно выбрать шаг самостоятельно.';
-    } finally {
-      clearTimeout(timer);
-      if (request === current) request = null;
-      if (box.isConnected) askButton.disabled = false;
-    }
-  }
-
   root.addEventListener('click', async event => {
     const box = event.target.closest('#ew-ai-entry');
     if (!box) return;
@@ -145,7 +111,6 @@
       }
       return;
     }
-    if (id === 'ew-ai-ask' && personal) return ask(box,field.value.trim());
     const prompt = box.querySelector('#ew-ai-prompt');
     try {
       await navigator.clipboard.writeText(prompt.value);

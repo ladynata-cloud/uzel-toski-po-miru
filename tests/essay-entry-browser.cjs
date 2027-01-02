@@ -386,27 +386,14 @@ async function personal(browser, folder) {
     const requests = [];
     const packageHtml = await fs.readFile(path.join(folder,'trenazher-gigachat.zip','index.html'));
     await page.route(url, route => route.fulfill({contentType:'text/html; charset=utf-8', body:packageHtml}));
-    const endpoint = new URL('v1/essay/navigate', url).href;
-    await page.route(endpoint, async route => {
-      requests.push(route.request().postDataJSON());
-      if (requests.length === 1) await route.fulfill({status:503, body:'{}'});
-      else await route.fulfill({json:{version:1,step:4}});
-    });
+    page.on('request',request=>{if(request.method()!=='GET')requests.push(request.url());});
     await page.goto(url);
     await page.locator('#ew-mode').selectOption('orthodox');
     await openManual(page);
     assert.deepEqual(requests, [], 'Reading and editing the prompt must not send it');
-    await Promise.all([
-      page.waitForResponse(response => response.url() === endpoint),
-      page.locator('#ew-ai-ask').click(),
-    ]);
-    await page.locator('#ew-ai-ask:enabled').waitFor();
-    assert.equal(await page.locator('#ew-ai-situation').inputValue(), situation);
-    assert.ok(await page.locator('#ew-ai-choice').isEnabled(), 'Manual navigation survives provider failure');
-    await page.locator('#ew-ai-ask').click();
-    await page.waitForFunction(() => document.querySelector('#ew-ai-choice').value === '4');
-    assert.ok(await page.locator('#ew-situations').isVisible(), 'A suggestion needs the pupil’s choice');
-    assert.deepEqual(requests, Array(2).fill({version:1, situation, mode:'orthodox'}));
+    assert.equal(await page.locator('#ew-ai-ask').count(),0,'The static package exposes no API control');
+    await page.locator('#ew-ai-choice').selectOption('4');
+    assert.deepEqual(requests,[], 'Typing and choosing a step stay on the device');
     await page.locator('#ew-ai-go').click();
     await page.locator(targets.paragraph).waitFor();
   } finally { await page.close(); }
@@ -427,7 +414,7 @@ async function personal(browser, folder) {
     await offline(browser, folder);
     await personal(browser, folder);
     await require('./home-essay-lens.cjs')(browser, base);
-    console.log('Essay navigator: seven routes, direct links, local drafts, offline HTML/ZIPs and optional model passed.');
+    console.log('Essay navigator: seven routes, direct links, local drafts, offline HTML/ZIPs and local-only navigation passed.');
   } finally {
     await browser.close();
     await fs.rm(folder, {recursive:true, force:true});

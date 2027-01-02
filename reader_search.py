@@ -44,15 +44,14 @@ READING_LENS_PICKER
 </section>
 WORKSHOP_MARKUP
 <form id="memory-form" role="search" data-assistant-origin="ASSISTANT_ORIGIN" hidden>
-<p id="memory-transport" hidden><label><input type="checkbox" id="memory-server-consent" autocomplete="off">Отправлять мои реплики серверному помощнику</label>
-Для ответа загрузится программа с адреса <bdi id="memory-destination"></bdi>. Сервер получит вашу реплику, этап диалога и, после выбора, код книги. Не вводите личные сведения. Чтобы продолжить без передачи реплик, снимите отметку. Режим «Читать начало вместе» всегда работает на сайте без отправки реплик.</p>
+<p id="memory-transport" hidden><input type="checkbox" id="memory-server-consent" hidden disabled autocomplete="off"><bdi id="memory-destination" hidden></bdi></p>
 <div id="memory-first-lens">FIRST_LENS_QUESTIONS</div>
 <label id="memory-label" for="memory-query">Что вам запомнилось?</label>
 <div class="memory-controls">
 <input type="search" id="memory-query" autocomplete="off" maxlength="300" placeholder="Например, разбирали горницу">
 <button id="memory-send" class="button" type="submit">Найти</button>
 <button class="button secondary" type="reset">Начать заново</button></div>
-<p id="memory-catalogue-help" class="fine" hidden>По этой кнопке запрос попадёт в адрес страницы и журнал хостинга. Вводите только сведения о книге. Имена героев указаны лишь для некоторых книг.</p>
+<p id="memory-catalogue-help" class="fine" hidden>Запрос останется после знака # в адресе каталога. Он не передаётся хостингу, но может попасть в историю браузера или скопированную ссылку. Вводите только сведения о книге. Имена героев указаны лишь для некоторых книг.</p>
 <a id="memory-catalogue" class="button secondary" aria-describedby="memory-catalogue-help" href="/katalog/" hidden>Искать в полном каталоге с тем же запросом</a>
 <p id="memory-example">Попробуйте найти рассказ по детали <button class="button secondary" id="memory-example-query" type="button">двое мальчиков у витрины</button></p>
 <div class="memory-actions" id="memory-actions" hidden>

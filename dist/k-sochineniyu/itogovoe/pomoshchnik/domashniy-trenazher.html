@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="ru">
+<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Домашний тренажёр итогового сочинения. Выберите тему, вспомните поступок героя и объясните, что он доказывает. Писать и проверять себя можно без интернета.">
+<title>Итоговое сочинение · Домашний тренажёр «Узла тоски по миру»</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f8f5ec;
+  --card: #fffdf7;
+  --ink: #282d28;
+  --muted: #5b6259;
+  --green: #245342;
+  --green-dark: #173d31;
+  --rust: #91452d;
+  --line: #d7d5c6;
+  --wash: #edf1e8;
+  --serif: Georgia, "Times New Roman", serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-size: 17px; line-height: 1.55; }
+button, input, textarea, select { font: inherit; }
+button, summary, label.choice, input[type="radio"], input[type="checkbox"] { cursor: pointer; }
+a { color: var(--green); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #98582c; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.masthead, .page, .foot { width: min(1040px, calc(100% - 64px)); margin-inline: auto; }
+.masthead { min-height: 76px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; color: var(--green-dark); font: bold 20px/1.2 var(--serif); }
+.brandmark { display: inline-grid; place-items: center; flex: none; width: 34px; height: 37px; border-radius: 4px 4px 12px 4px; color: var(--card); background: var(--green); font: 24px/1 var(--serif); }
+.product { color: var(--muted); font-size: 14px; }
+.save-state { margin-left: auto; color: var(--green); font-size: 14px; text-align: right; }
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 24px 0; }
+.intro-copy { max-width: 760px; }
+.kicker, .step-meta { color: var(--rust); font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.kicker { margin: 0 0 8px; }
+h1, h2, h3, p { overflow-wrap: break-word; }
+h1, h2, h3 { font-family: var(--serif); color: var(--green-dark); font-weight: 500; }
+h1 { margin: 0; font-size: clamp(38px, 5vw, 62px); line-height: 1.03; letter-spacing: -.045em; }
+.intro-desc { max-width: 660px; margin: 12px 0 0; font-size: 18px; color: var(--muted); }
+.book-art { flex: 0 0 155px; text-align: center; color: var(--green); }
+.book-art svg { display: block; width: 100%; height: auto; max-height: 110px; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
+.workspace:has(.side-card:not([hidden])) { grid-template-columns: minmax(0, 2.3fr) minmax(225px, 1fr); }
+.work-card, .side-card { min-width: 0; border: 1px solid var(--line); border-radius: 13px; }
+.work-card { padding: clamp(23px, 3.2vw, 38px); background: var(--card); box-shadow: 0 3px 13px #37301c0a; }
+.side-card { padding: 24px; background: #efefe3; }
+.side-card h2, .side-card h3 { margin: 0 0 10px; font-size: 26px; }
+.side-card p { font-size: 15px; }
+.step-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.progress-track { height: 4px; overflow: hidden; margin: 0 0 22px; background: #e8e5d8; border-radius: 9px; }
+.progress-track > i { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+.work-card h2 { margin: 0 0 10px; font-size: clamp(28px, 3.3vw, 40px); line-height: 1.15; letter-spacing: -.03em; }
+.lead { margin: 0 0 20px; color: var(--muted); font-size: 18px; }
+fieldset { padding: 0; margin: 18px 0; min-width: 0; border: 0; }
+legend, .field-label { display: block; padding: 0; margin: 0 0 8px; color: var(--ink); font-weight: 650; }
+.choice-list { display: grid; gap: 8px; }
+.choice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); }
+.choice:hover { border-color: #7d8c7b; }
+.choice:has(input:checked) { background: var(--wash); border-color: var(--green); }
+.choice input, .checklist input { flex: none; width: 19px; height: 19px; margin: 4px 0 0; accent-color: var(--green); }
+.choice span { min-width: 0; }
+.choice strong, .choice small { display: block; }
+.choice strong { font-weight: 650; }
+.choice small { margin-top: 3px; color: var(--muted); font-size: 15px; }
+textarea, input[type="text"], select { display: block; width: 100%; max-width: 100%; padding: 12px 14px; border: 1px solid #889282; border-radius: 7px; background: #fffefb; color: var(--ink); font-size: 18px; line-height: 1.55; }
+textarea { min-height: 132px; resize: vertical; }
+textarea::placeholder, input::placeholder { color: #697166; opacity: 1; }
+.hint { margin: 15px 0; padding: 9px 13px; border-left: 3px solid #be7953; background: #f6f0e3; border-radius: 0 6px 6px 0; }
+.hint summary { color: #73402d; font-weight: 650; }
+.hint p { margin: 8px 0; }
+.context { margin: 15px 0; padding: 12px 15px; border-left: 3px solid #6d826d; background: var(--wash); }
+.context > :first-child { margin-top: 0; }
+.context > :last-child { margin-bottom: 0; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
+.primary, .secondary, .back { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: 9px 19px; border: 1px solid transparent; border-radius: 7px; font-weight: 650; text-align: center; text-decoration: none; }
+.primary { background: var(--green); color: #fff; }
+.primary:hover { background: var(--green-dark); }
+.secondary { background: var(--card); color: var(--green); border-color: #8d9b8b; }
+.secondary:hover, .back:hover { background: var(--wash); }
+.back { color: var(--green); background: transparent; }
+.text-action, .actions-link { padding: 4px 0; border: 0; background: transparent; color: var(--green); font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
+button:disabled { opacity: .6; cursor: default; }
+.consent-box { margin:16px 0; padding:12px 15px; background:var(--wash); border:1px solid var(--line); border-radius:7px; }
+.consent-box legend { padding:0 5px; }
+.consent-box label { display:flex; align-items:flex-start; gap:10px; margin:7px 0; cursor:pointer; }
+.consent-box input { width:20px; height:20px; margin:3px 0 0; flex:none; accent-color:var(--green); }
+.wordcount, .feedback { font-size: 15px; color: var(--muted); }
+.feedback:not(:empty) { margin: 10px 0; color: var(--rust); }
+.draft-piece { padding: 11px 0; border-top: 1px solid #cfcebd; overflow-wrap: anywhere; }
+.draft-piece p { margin: 3px 0; white-space: pre-wrap; }
+.checklist { display: grid; gap: 8px; }
+.checklist label { display: flex; align-items: flex-start; gap: 10px; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 35px; padding: 15px 0 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.foot p { margin: 0; }
+@media (max-width: 760px) {
+  .masthead, .page, .foot { width: min(100% - 32px, 650px); }
+  .workspace:has(.side-card:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .product { display: none; }
+  .book-art { flex-basis: 104px; }
+  .intro { gap: 14px; padding: 25px 0 20px; }
+}
+@media (max-width: 540px) {
+  .masthead { min-height: 58px; gap: 10px; }
+  .brand { font-size: 17px; }
+  .brandmark { width: 27px; height: 29px; font-size: 20px; }
+  .save-state { max-width: 40%; font-size: 12px; }
+  .book-art { display: none; }
+  h1 { font-size: 37px; }
+  .intro-desc, .lead { font-size: 16px; }
+  .work-card, .side-card { padding: 19px 16px; }
+  .step-meta, .kicker { font-size: 12px; }
+  .progress-track { margin-bottom: 16px; }
+  .actions { gap: 6px; margin-top: 16px; }
+  .actions > :is(.primary, .secondary) { flex: 1 1 auto; }
+  .foot { margin-top: 23px; }
+}
+
+.home-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-bottom:18px; }
+.lens-picker { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:650; }
+.lens-picker select { width:auto; padding:6px 8px; font-size:16px; }
+.home-controls .mode-tabs { margin:0; }
+#side .home-step { text-align:left; font:inherit; color:var(--green-dark); border:0; background:transparent; padding:3px 0; text-decoration:underline; text-underline-offset:3px; }
+.mode-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+.mode-tabs button { padding:8px 14px; border:1px solid #a3aa9b; border-radius:20px; color:var(--green-dark); background:transparent; font-weight:600; font-size:15px; }
+.mode-tabs button[aria-pressed="true"] { background:var(--green); color:white; border-color:var(--green); }
+.mode-tabs button:hover { box-shadow:inset 0 0 0 1px var(--green); }
+.work-card h3 { font-size:25px; margin:20px 0 5px; }
+.work-card label { margin-top:12px; }
+#essay { min-height:245px; }
+#aiReview { margin-top:22px; border-top:1px solid var(--line); }
+.topic-picker { display:flex; align-items:center; gap:10px; margin:0 0 14px; }
+.topic-picker select { width:auto; min-width:0; padding:6px 8px; min-height:42px; font-size:16px; }
+.topic-picker label { margin:0; font-weight:650; }
+.preserved, .work-card, .side-card, .hint, summary { overflow-wrap:anywhere; }
+.preserved { max-height:13em; overflow:auto; }
+.work-card :is(.primary,.secondary,.back) { max-width:100%; }
+.work-card .choice { margin-top:0; }
+.home-controls :is(button,select), .text-action, #side .home-step { min-height:42px; }
+.home-controls .lens-picker { min-width:0; font-size:15px; }
+.lens-picker select { min-width:0; flex:1; }
+.home-controls { justify-content:space-between; }
+.save-state { font-size:14px; padding:6px 0; }
+#save[data-warning], #storageWarning { color:var(--rust); }
+.storage-tools { margin-top:18px; padding:12px 0; border-block:1px solid var(--line); }
+.storage-tools summary { color:var(--green); font-weight:650; }
+.storage-tools .actions { margin:8px 0; }
+.storage-tools p { max-width:68ch; }
+.work-card .notice { color:var(--rust); margin:0; }
+.work-card .notice:not(:empty) { margin:10px 0; }
+.hint summary { padding-block:3px; }
+.editor-tools { display:flex; align-items:baseline; gap:6px 18px; flex-wrap:wrap; }
+.editor-tools .wordcount { flex:1 1 180px; }
+#homeDestination { margin-bottom:12px; }
+#aiReview h3 { font-size:22px; }
+#side .draft-piece { margin-top:10px; }
+.work-card .review-question { margin:8px 0 14px; }
+.work-card .review-question p { margin:6px 0; }
+.work-card h2 { text-wrap:balance; }
+@media(min-width:761px){
+  .work-card { padding-block:26px; }
+  .work-card h2 { font-size:clamp(28px,3vw,36px); }
+  #thought { min-height:108px; }
+}
+.notes { padding-left:20px; }
+.notes li + li { margin-top:8px; }
+details p, .wordcount { overflow-wrap:anywhere; }
+.small { font-size:15px; color:var(--muted); }
+.preserved { white-space:pre-wrap; }
+#side ol { padding-left:22px; }
+#side li { color:var(--muted); padding:5px 0 5px 4px; }
+#side li[aria-current="step"] { color:var(--green-dark); font-weight:bold; }
+#side ol li::marker { font-family:var(--serif); color:var(--rust); }
+.shelf { position:relative; width:150px; height:83px; margin:auto; transform:rotate(-5deg); }
+.shelf b { display:block; position:absolute; height:22px; border:2px solid var(--book); background:linear-gradient(90deg,var(--book) 0 10px,transparent 10px),repeating-linear-gradient(#f8f0db 0 3px,#cfc3a6 4px,#f8f0db 5px); border-radius:5px 1px 1px 5px; border-left-width:6px; box-shadow:0 2px 0 #dcd4be; }
+.shelf b:nth-child(1) { --book:#355748; width:139px; left:5px; bottom:10px; transform:rotate(4deg); }
+.shelf b:nth-child(2) { --book:#b45e42; width:126px; left:14px; bottom:32px; transform:rotate(-2deg); }
+.shelf b:nth-child(3) { --book:#7d8571; width:114px; left:9px; bottom:53px; transform:rotate(-3deg); }
+.shelf b:nth-child(3)::after { content:""; position:absolute; right:15px; top:0; width:11px; height:27px; background:#aa5639; clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); }
+@media(max-width:760px){ .shelf { transform:scale(.72); transform-origin:left center; } }
+@media(max-width:540px){
+  .intro{padding:14px 0} .intro-desc{display:none} h1{font-size:clamp(28px,8.4vw,37px)} .kicker{margin-bottom:4px}
+  .mode-tabs{ gap:5px; } .mode-tabs button{ font-size:15px; padding:6px 12px; }
+  .home-controls { gap:8px; margin-bottom:12px; }
+  .home-controls .lens-picker { font-size:14px; width:100%; }
+  .work-card h2 { font-size:25px; }
+  .work-card .field-label { font-size:16px; margin:10px 0 6px; }
+  .progress-track { margin-bottom:12px; }
+  .topic-picker { margin-bottom:10px; }
+  #thought { min-height:98px; }
+  .save-state { font-size:13px; }
+  .work-card .choice { padding:8px 10px; }
+  .choice strong, .choice small { line-height:1.35; }
+  .work-card .hint { margin:10px 0; }
+  .work-card .actions { margin-top:10px; }
+}
+@media(max-width:380px){
+  .intro { padding:10px 0; } .kicker { display:none; }
+  .work-card { padding:14px 12px; }
+  .work-card h2 { font-size:23px; }
+  .home-controls { gap:6px; margin-bottom:8px; }
+  .mode-tabs button { padding-inline:10px; }
+}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="brand"><span class="brandmark" aria-hidden="true">У</span>Узел тоски по миру</div><button class="save-state text-action" type="button" id="save" aria-controls="storageTools">Мои записи</button></header>
+<main class="page">
+<div class="intro"><div class="intro-copy"><p class="kicker">Домашний тренажёр</p><h1>Итоговое сочинение</h1><p class="intro-desc">Начни с одной мысли или перечитай готовый текст. Можно без интернета.</p></div><div class="book-art" aria-hidden="true"><div class="shelf"><b></b><b></b><b></b></div></div></div>
+<noscript><p>Для ввода текста открой этот файл в браузере с включённым JavaScript.</p></noscript>
+<div class="home-controls"><nav class="mode-tabs" aria-label="Как начать занятие"><button id="modeGuide" type="button">По шагам</button><button id="modePaste" type="button">Вставить свой текст</button></nav>
+<label class="lens-picker" for="homeReadingLens">Ракурс <select id="homeReadingLens"><option value="secular">Общелитературный</option><option value="orthodox">Православный</option></select></label></div>
+<div id="storageWarning" role="status" hidden><span id="storageReason"></span> <button class="text-action" type="button" id="rescue">Скачать все записи</button></div>
+<div class="workspace"><section class="work-card" id="card" aria-labelledby="heading"></section><aside class="side-card" id="side"></aside></div>
+<details id="storageTools" class="storage-tools">
+  <summary>Скачать или удалить записи</summary>
+  <p>Тренажёр сохраняет записи в этом браузере, если это разрешено. На общем устройстве их могут увидеть другие. Перед закрытием файла скачай копию. После переноса файла или очистки браузера записи могут пропасть.</p>
+  <p>В один файл войдут записи по всем темам и книгам, вставленное сочинение, описание трудности и замечания из чата. Тренажёр сам ничего не отправляет.</p>
+  <div class="actions">
+    <button class="secondary" type="button" id="downloadAll">Скачать все записи</button>
+    <button class="text-action" type="button" id="eraseAll">Удалить записи тренажёра</button>
+  </div>
+  <p class="small">Скачанные файлы, буфер обмена и открытые вкладки останутся. Закрой их на общем устройстве.</p>
+  <p id="storageStatus" tabindex="-1" role="status"></p>
+</details>
+<details class="hint" id="homeGuide">
+  <summary>Как выбрать следующий шаг?</summary>
+  <label class="field-label" for="homeDestination">Выбери, с чего хочешь начать</label>
+  <select id="homeDestination"></select>
+  <button class="secondary" type="button" id="openHomeDestination">Перейти к шагу</button>
+  <h3>Спросить у ГигаЧата по желанию</h3>
+  <p>Чтобы попросить совет через интернет, опиши трудность. Если сам отправишь сообщение в чат, в него попадут описание, выбранный ракурс и список шагов. Сочинение остаётся в редакторе.</p>
+  <label class="field-label" for="homeSituation">Что у тебя уже есть и где возникла трудность?</label>
+  <textarea id="homeSituation" rows="2" maxlength="600" placeholder="Книгу помню, но пока получается только пересказ"></textarea>
+  <fieldset class="consent-box">
+    <legend>Перед обращением в чат поставь две галочки</legend>
+    <label><input type="checkbox" autocomplete="off" id="homeNavConsent"><span>Я согласен (согласна) передать ГигаЧату моё описание трудности и выбранный ракурс.</span></label>
+    <label><input type="checkbox" autocomplete="off" id="homeNavPrivacy"><span>Я проверил(а) описание и убрал(а) личные сведения, если они были.</span></label>
+  </fieldset>
+  <p class="wordcount">Если тебе нет 18 лет, обратись к чату вместе с родителем или опекуном, который принял <a href="https://developers.sber.ru/docs/ru/policies/gigachat/agreement" target="_blank" rel="noopener noreferrer">условия ГигаЧата</a>.</p>
+  <div id="homeNavTransfer" hidden>
+  <label class="field-label" for="homeNavMessage">Задание для чата</label>
+  <textarea id="homeNavMessage" readonly rows="5"></textarea>
+  <div class="actions"><button class="secondary" type="button" id="copyHomeNav" disabled>Скопировать задание</button><a id="homeNavChat" target="_blank" rel="noopener noreferrer">Открыть ГигаЧат</a></div>
+  <p id="homeNavStatus" role="status"></p>
+  </div>
+</details>
+</main>
+<footer class="foot"><span>Литературный кружок «Узел тоски по миру»</span><a id="downloadApp" href="domashniy-trenazher.html" download="domashniy-trenazher.html" hidden>Скачать тренажёр для занятий без интернета</a><span>Писать и сохранять можно без интернета</span></footer>
+<script id="topics" type="application/json">[
+  {
+    "id": "kindness",
+    "label": "Доброта",
+    "title": "Как понять, что человек по-настоящему добр?",
+    "thoughtHint": "Вспомни, как кто-то заметил чужую беду. По какому поступку ты понял, что ему есть дело до другого человека?",
+    "books": [
+      {
+        "id": "doctor",
+        "author": "А. И. Куприн",
+        "title": "Чудесный доктор",
+        "scene": "Мерцалов рассказывает незнакомцу в саду о больной дочери. Доктор идёт с ним домой, осматривает девочку и выписывает лекарство. Под рецептом семья находит деньги.",
+        "question": "Почему для семьи Мерцаловых так важно, что вместе с рецептом доктор оставил деньги?",
+        "orthodoxQuestion": "После ухода доктора семья находит деньги. Как эта деталь помогает тебе подумать о милосердии?"
+      },
+      {
+        "id": "captive",
+        "author": "Л. Н. Толстой",
+        "title": "Кавказский пленник",
+        "scene": "Жилин сидит в глубокой яме. Ночью Дина приносит длинный шест и спускает его пленнику. Когда Жилин выбирается, он просит её унести шест, пока никто не заметил пропажи.",
+        "question": "Чем рисковала Дина, когда помогала Жилину выбраться из ямы?",
+        "orthodoxQuestion": "Дина приносит шест человеку, которого держат в плену. Что в её поступке заставляет тебя задуматься о любви к ближнему?"
+      }
+    ],
+    "orthodoxThought": "Милосердие бывает тихим. По какому поступку в твоём примере можно о нём судить?"
+  },
+  {
+    "id": "conscience",
+    "label": "Совесть",
+    "title": "Почему бывает трудно поступить по совести?",
+    "thoughtHint": "Представь, что ты знаешь, как поступить, но боишься последствий. Что делает такой выбор трудным?",
+    "books": [
+      {
+        "id": "captains-daughter",
+        "author": "А. С. Пушкин",
+        "title": "Капитанская дочка",
+        "scene": "После захвата крепости Пугачёв предлагает Гринёву служить ему. Молодой офицер помнит свою присягу императрице и прямо говорит об этом Пугачёву.",
+        "question": "Почему сказать правду именно Пугачёву для Гринёва опасно?",
+        "orthodoxQuestion": "Какие слова Гринёва в разговоре с Пугачёвым помогут тебе рассуждать о верности данному слову?"
+      },
+      {
+        "id": "sentry",
+        "author": "Н. С. Лесков",
+        "title": "Человек на часах",
+        "scene": "Часовой Постников слышит крики тонущего в Неве. Уходить с поста запрещено. Постников всё же сбегает на лёд и вытаскивает человека.",
+        "question": "Что могло случиться, если бы Постников выполнил приказ и остался на месте?",
+        "orthodoxQuestion": "В какой момент тонущий человек становится для Постникова важнее опасности наказания?"
+      }
+    ],
+    "orthodoxThought": "Когда послушание и забота о ближнем тянут в разные стороны, что помогает человеку сделать выбор?"
+  },
+  {
+    "id": "family",
+    "label": "Семья",
+    "title": "Почему заботу о близких опасно откладывать?",
+    "thoughtHint": "Какие слова или дела могут потерять смысл, если отложить их на потом?",
+    "books": [
+      {
+        "id": "telegram",
+        "author": "К. Г. Паустовский",
+        "title": "Телеграмма",
+        "scene": "Катерина Петровна просит дочь приехать. Настя занята выставкой художника в Ленинграде. Когда она наконец приезжает в деревню, мать уже похоронили.",
+        "question": "Что Настя ещё могла сделать, когда получила письмо матери?",
+        "orthodoxQuestion": "Что письмо Катерины Петровны позволяет заметить о заботе, которую можно отложить слишком надолго?"
+      },
+      {
+        "id": "stationmaster",
+        "author": "А. С. Пушкин",
+        "title": "Станционный смотритель",
+        "scene": "В конце повести мальчик рассказывает о барыне, приехавшей с тремя детьми. Она спрашивает о старом смотрителе, узнаёт о его смерти и долго лежит на его могиле.",
+        "question": "По какой детали в рассказе мальчика видно, что встреча с отцом была важна для Дуни? Почему теперь эта встреча невозможна?",
+        "orthodoxQuestion": "Что рассказ мальчика даёт узнать о позднем приезде Дуни и о чём он позволяет только догадываться?"
+      }
+    ],
+    "orthodoxThought": "Что в повседневной жизни даёт близкому почувствовать, что его любят?"
+  },
+  {
+    "id": "opinion",
+    "label": "Чужое мнение",
+    "title": "Почему люди иногда принимают чужое мнение без проверки?",
+    "thoughtHint": "Вспомни слух, которому легко поверить. Что делает его убедительным для тех, кто ничего не видел сам?",
+    "books": [
+      {
+        "id": "woe",
+        "author": "А. С. Грибоедов",
+        "title": "Горе от ума",
+        "scene": "На балу у Фамусова расходится слух о сумасшествии Чацкого. Загорецкий добавляет свою подробность: будто дядя уже упёк Чацкого в больницу.",
+        "question": "Почему подробность, которую добавил Загорецкий, могла убедить других гостей?",
+        "orthodoxQuestion": "Как слова Загорецкого отражаются на человеке, о котором он говорит в его отсутствие?"
+      },
+      {
+        "id": "chameleon",
+        "author": "А. П. Чехов",
+        "title": "Хамелеон",
+        "scene": "Хрюкин показывает укушенный палец. Пока люди спорят, генеральская ли это собака, надзиратель Очумелов то требует избавиться от неё, то обвиняет самого Хрюкина.",
+        "question": "Почему для Очумелова слова о хозяине собаки оказываются важнее того, как произошёл укус?",
+        "orthodoxQuestion": "Как в обращении Очумелова с Хрюкиным сказывается его отношение к власти?"
+      }
+    ],
+    "orthodoxThought": "Как меняется твоя ответственность за чужую репутацию, если ты повторяешь чужие слова?"
+  },
+  {
+    "id": "change",
+    "label": "Перемены",
+    "title": "Может ли один случай изменить взгляд человека на жизнь?",
+    "thoughtHint": "Вспомни случай, после которого ты изменил своё мнение. Что тебе пришлось увидеть или узнать?",
+    "books": [
+      {
+        "id": "after-ball",
+        "author": "Л. Н. Толстой",
+        "title": "После бала",
+        "scene": "На балу Иван Васильевич любуется полковником, который танцует с дочерью. Утром он видит того же полковника во время жестокого наказания солдата.",
+        "question": "Почему утро после бала изменило отношение Ивана Васильевича к военной службе?",
+        "orthodoxQuestion": "Какая деталь утренней сцены побуждает тебя задуматься, за что человек отвечает, когда видит чужое страдание?"
+      },
+      {
+        "id": "war-peace",
+        "author": "Л. Н. Толстой",
+        "title": "Война и мир",
+        "scene": "Перед Аустерлицем князь Андрей мечтает отличиться. Раненый, он лежит на поле и смотрит в высокое небо. Рядом останавливается Наполеон, которым князь прежде восхищался.",
+        "question": "Почему встреча с Наполеоном теперь так мало значит для князя Андрея?",
+        "orthodoxQuestion": "Что в восприятии Наполеона раненым князем Андреем даёт повод задуматься о цене земной славы?"
+      }
+    ],
+    "orthodoxThought": "По каким словам или поступкам человека можно заметить, что он пересмотрел прежние ценности?"
+  },
+  {
+    "id": "nature",
+    "label": "Природа",
+    "title": "В каких поступках видна забота о природе?",
+    "thoughtHint": "Представь, что животному или растению нужна помощь. Как понять, что твоя помощь ему действительно подходит?",
+    "books": [
+      {
+        "id": "hares",
+        "author": "Н. А. Некрасов",
+        "title": "Дедушка Мазай и зайцы",
+        "scene": "Во время разлива Мазай собирает зайцев в лодку. Заметив ещё нескольких на плывущем бревне, он цепляет бревно багром и тянет за лодкой к берегу.",
+        "question": "Что показывает эпизод с бревном о том, как Мазай относится к попавшим в беду зайцам?",
+        "orthodoxQuestion": "Мазай замечает зайцев на плывущем бревне. Какая деталь его поступка помогает тебе говорить о бережном отношении к живому?"
+      },
+      {
+        "id": "flower",
+        "author": "А. П. Платонов",
+        "title": "Неизвестный цветок",
+        "scene": "Даша замечает на пустыре цветок, выросший между камнем и глиной. Она приводит ребят из лагеря. Несколько дней они удобряют землю на пустыре.",
+        "question": "Почему ребята решили изменить землю на пустыре? Кому это могло помочь?",
+        "orthodoxQuestion": "Как меняется забота Даши, когда она приводит на пустырь других ребят?"
+      }
+    ],
+    "orthodoxThought": "Как можно распорядиться своей силой, когда рядом оказывается живое существо, которое от тебя зависит?"
+  }
+]
+</script>
+<script>
+function mountAiReview(root, getWork, onFeedback) {
+  const chatUrl = 'https://giga.chat/';
+  root.innerHTML = `
+    <h3>По желанию — разбор в ГигаЧате</h3>
+    <p>Кнопка скопирует тему, ракурс, всё сочинение и вопросы для проверки в буфер обмена. В открывшемся чате ты сам решаешь, вставлять и отправлять ли сообщение. Ответ прочитаешь там же.</p>
+    <p class="wordcount">Личный чат бесплатный. Нужен интернет. Если ученику нет 18 лет, согласие подтверждает родитель или опекун. Он участвует в проверке и принимает <a href="https://developers.sber.ru/docs/ru/policies/gigachat/agreement" target="_blank" rel="noopener noreferrer">условия ГигаЧата</a>.</p>
+    <fieldset class="consent-box">
+    <legend>Перед проверкой поставь две галочки</legend>
+    <label><input type="checkbox" autocomplete="off" data-consent-send><span>Я разрешаю передать в ГигаЧат тему, выбранный ракурс и весь текст этого сочинения для проверки.</span></label>
+    <label><input type="checkbox" autocomplete="off" data-consent-privacy><span>Я проверил(а), что в тексте нет личных сведений об учениках: фамилий, адресов, телефонов или номера школы.</span></label>
+  </fieldset>
+    <button class="primary" type="button" data-ai-check disabled>Проверить в ГигаЧате</button>
+    <p class="feedback" data-ai-status role="status" hidden></p>
+    <details class="hint" data-ai-transfer hidden>
+      <summary>Как вставить текст? Что делать, если чат не открылся?</summary>
+      <p>В поле чата нажми Ctrl+V (на Mac — ⌘V). На телефоне удерживай пустое поле и выбери «Вставить». При входе ГигаЧат может попросить номер телефона.</p>
+      <label class="field-label">Сообщение для ГигаЧата
+        <textarea data-ai-prompt readonly rows="4"></textarea>
+      </label>
+      <p>Выдели сообщение целиком и выбери «Копировать». На компьютере можно нажать Ctrl+C (на Mac — ⌘C).</p>
+      <a href="https://giga.chat/" target="_blank" rel="noopener noreferrer">Открыть ГигаЧат в новой вкладке</a>
+    </details>
+    <details class="hint" data-ai-notes>
+      <summary>Сохранить ответ ГигаЧата рядом с работой</summary>
+      <label class="field-label">Скопируй ответ из чата и вставь сюда
+        <textarea data-ai-feedback rows="4" placeholder="Замечания к моему тексту"></textarea>
+      </label>
+      <p>Выбери один совет и поправь свой текст в редакторе выше.</p>
+    </details>`;
+
+  const control = root.querySelector('[data-ai-check]');
+  const status = root.querySelector('[data-ai-status]');
+  const transfer = root.querySelector('[data-ai-transfer]');
+  const message = root.querySelector('[data-ai-prompt]');
+  const notes = root.querySelector('[data-ai-notes]');
+  const feedback = root.querySelector('[data-ai-feedback]');
+  feedback.value = getWork().feedback || '';
+  notes.open = Boolean(feedback.value);
+  feedback.addEventListener('input', () => onFeedback(feedback.value));
+
+  const boxes = [...root.querySelectorAll('.consent-box input')];
+  const hasConsent = () => boxes.every(box => box.checked);
+  let busy = false;
+  let revision = 0;
+  function syncConsent() {
+    revision++;
+    const allowed = hasConsent();
+    control.disabled = busy || !allowed;
+    transfer.hidden = !allowed;
+    if (!allowed) {
+      transfer.open = false;
+      message.value = '';
+      status.hidden = true;
+      status.textContent = '';
+    }
+  }
+  function resetConsent() {
+    boxes.forEach(box => { box.checked = false; });
+    syncConsent();
+  }
+  for (const box of boxes) box.addEventListener('change', syncConsent);
+  root.addEventListener('work-changed', resetConsent);
+  resetConsent();
+
+  function showStatus(text) {
+    status.textContent = text;
+    status.hidden = false;
+  }
+
+  function prepareMessage() {
+    if (!hasConsent()) return false;
+    const { topic, essay, lens } = getWork();
+    if (!topic.trim() || !essay.trim()) {
+      message.value = '';
+      showStatus(!topic.trim() ? 'Впиши тему сочинения в поле выше.' : 'Сначала напиши или вставь сочинение в поле выше.');
+      return false;
+    }
+    message.value = [
+      'Помоги мне самостоятельно улучшить итоговое сочинение. Прочитай всё, включая последний абзац.',
+      'Коротко и доброжелательно разбери пять сторон работы: К1 — отвечаю ли я на вопрос темы; К2 — подтверждаю ли мысль примером из литературы и объясняю ли связь; К3 — понятны ли ход рассуждения, переходы и вывод; К4 — точны и ясны ли формулировки; К5 — есть ли конкретные грамматические, орфографические и пунктуационные ошибки.',
+      'Достаточно одного литературного произведения. Если текст короче 250 слов или ещё не закончен, рассматривай его как учебный черновик и подскажи, какую мысль можно развить. Для полного сочинения минимум 250 слов, рекомендовано от 350. Не выноси экзаменационный вердикт и не оценивай самостоятельность по стилю.',
+      'Назови одно удачное место и предложи одну или две самые важные правки. Для каждой укажи мою короткую дословную фразу и задай вопрос, который поможет мне самому её исправить. Если приводишь ошибку, привяжи её к точному месту моего текста. Если сомневаешься в детали книги или цитате, предложи сверить её с оригиналом. Не выдумывай цитаты, поступки и мотивы. Не пиши за меня готовые фразы или абзацы.',
+      lens === 'orthodox'
+        ? 'Ракурс чтения — православный. Если он помогает разобрать мой пример, задай один вопрос о поступке или словах героя, которые поддерживают либо ставят под сомнение моё прочтение. Не приписывай герою веру, мотив или покаяние. Оценивай по тем же критериям и сохраняй моё право на другое объяснение.'
+        : 'Ракурс чтения — общелитературный. Обсуди мой пример через детали произведения и мой вывод; оставь выбор интерпретации за мной.',
+      '\nТема сочинения:\n' + topic,
+      '\nМой текст:\n' + essay
+    ].join('\n');
+    return true;
+  }
+
+  // Copy inside the click event first, including when opening this page as a file.
+  // While the source has focus it can copy without a browser clipboard permission prompt.
+  function copySelected() {
+    try {
+      message.focus({ preventScroll: true });
+      message.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    }
+  }
+
+  function openChat() {
+    let tab;
+    try {
+      tab = window.open('about:blank', '_blank');
+      if (!tab) return false;
+      tab.opener = null;
+      tab.location.replace(chatUrl);
+      return true;
+    } catch {
+      if (tab) tab.close();
+      return false;
+    }
+  }
+
+  transfer.addEventListener('toggle', () => {
+    if (transfer.open) prepareMessage();
+  });
+  root.addEventListener('lens-updated', () => { if (transfer.open) prepareMessage(); });
+  message.addEventListener('focus', () => {
+    if (prepareMessage()) message.select();
+  });
+  message.addEventListener('click', () => message.select());
+
+  control.addEventListener('click', async () => {
+    if (!prepareMessage()) return;
+    const started = revision;
+    busy = true;
+    control.disabled = true;
+    try {
+      transfer.open = true;
+      let copied = copySelected();
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(message.value);
+          copied = true;
+        } catch {
+          // Selecting the read-only message below also works without clipboard access.
+        }
+      }
+      if (started !== revision || !root.isConnected || !hasConsent()) return;
+      if (!copied) {
+        showStatus('Выделенное сообщение нужно скопировать вручную. Затем открой ГигаЧат по ссылке ниже.');
+        message.focus();
+        message.select();
+        return;
+      }
+      if (!openChat()) {
+        showStatus('Сообщение скопировано. Открой ГигаЧат по ссылке ниже, вставь сообщение и отправь.');
+        return;
+      }
+      transfer.open = false;
+      showStatus('Сообщение скопировано. Вставь его в поле ГигаЧата (Ctrl+V или команда «Вставить») и нажми стрелку отправки. Ответ появится в чате. Вернись сюда, чтобы внести правку.');
+    } finally {
+      busy = false;
+      control.disabled = !hasConsent();
+    }
+  });
+}
+
+(() => {
+  'use strict';
+  const topics = JSON.parse(document.getElementById('topics').textContent);
+  const key = 'uzel.home-essay.v1';
+  const steps = ['Моя мысль', 'Поступок героя', 'Что доказывает пример', 'Моё сочинение'];
+  const guideSteps = [
+    'Ответить на вопрос темы своей фразой',
+    'Выбрать книгу и записать поступок героя',
+    'Объяснить связь эпизода с мыслью',
+    'Перечитать и поправить собранное сочинение',
+    'Вставить и проверить готовое сочинение'
+  ];
+  const $ = id => document.getElementById(id);
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+  const emptyState = () => ({mode:'guide', topicId:topics[0].id, drafts:[], paste:{topic:'', essay:'', feedback:''}});
+  const warning = {
+    unavailable: 'Браузер не сохранил записи. Скачай их до закрытия страницы.',
+    changed: 'В другой вкладке записи изменили или удалили. Здесь они больше не сохраняются. Скачай свою копию перед обновлением.',
+    invalid: 'Старые записи не удалось прочитать. Они остались в браузере. Скачай новые записи перед закрытием.'
+  };
+  let lastSaved = null;
+  let problem = '';
+  function readState() {
+    try { lastSaved = localStorage.getItem(key); }
+    catch { problem = 'unavailable'; return emptyState(); }
+    if (lastSaved === null) return emptyState();
+    try {
+      const saved = JSON.parse(lastSaved);
+      const valid = saved && typeof saved.paste?.essay === 'string' && typeof saved.paste.topic === 'string' &&
+        Array.isArray(saved.drafts) && saved.drafts.every(d => {
+          const t = topics.find(t => t.id === d.id);
+          return t && (d.bookId === 'own' || t.books.some(b => b.id === d.bookId)) &&
+            Number.isInteger(d.step) && d.step >= 1 && d.step <= 4 && typeof d.thought === 'string' &&
+            d.entries && typeof d.entries === 'object' && !Array.isArray(d.entries) &&
+            Object.values(d.entries).every(e => typeof e.episode === 'string' &&
+              typeof e.linkText === 'string' && (e.edited === null || typeof e.edited === 'string'));
+        });
+      if (valid) return saved;
+    } catch { /* Keep the original copy intact if it cannot be opened. */ }
+    problem = 'invalid';
+    return emptyState();
+  }
+  let state = readState();
+  const lensKey = 'uzel-reading-lens-v1';
+  let lens = 'secular';
+  try { if (localStorage.getItem(lensKey) === 'orthodox') lens = 'orthodox'; } catch (_) {}
+  const routes = ['#mysl', '#epizod', '#svyaz', '#redaktor'];
+  function readRoute() {
+    if (location.hash === '#proverka') { state.mode = 'paste'; return true; }
+    const step = routes.indexOf(location.hash);
+    if (step < 0) return false;
+    state.mode = 'guide';
+    draft().step = step + 1;
+    return true;
+  }
+  const onlinePage = ['https:', 'http:'].includes(location.protocol);
+  $('downloadApp').hidden = !onlinePage;
+  function updateStorage() {
+    const label = problem ? 'Не сохранено' : (lastSaved === null ? 'Мои записи' : 'Сохранено здесь');
+    if ($('save').textContent !== label) $('save').textContent = label;
+    $('save').toggleAttribute('data-warning', Boolean(problem));
+    $('storageWarning').hidden = !problem;
+    if ($('storageReason').textContent !== (warning[problem] || '')) $('storageReason').textContent = warning[problem] || '';
+  }
+  function stillCurrent() {
+    if (problem === 'changed') return false;
+    if (localStorage.getItem(key) === lastSaved) return true;
+    problem = 'changed';
+    updateStorage();
+    return false;
+  }
+  function save() {
+    $('storageStatus').textContent = '';
+    if (problem === 'invalid') return;
+    try {
+      if (!stillCurrent()) return;
+      const value = JSON.stringify(state);
+      localStorage.setItem(key, value);
+      lastSaved = value;
+      problem = '';
+    } catch { problem = 'unavailable'; }
+    updateStorage();
+  }
+  function checkStorage() {
+    try { stillCurrent(); } catch { problem = 'unavailable'; updateStorage(); }
+  }
+  window.addEventListener('pageshow', checkStorage);
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) checkStorage();
+  });
+  function openStorage() {
+    $('storageTools').open = true;
+    $('storageTools').querySelector('summary').focus();
+    $('storageTools').scrollIntoView({block:'start'});
+  }
+  $('save').onclick = openStorage;
+  $('eraseAll').onclick = () => {
+    if (!confirm('Удалить из этого браузера все записи домашнего тренажёра, включая вставленное сочинение, замечания и описание трудности? Восстановить их здесь не получится.')) return;
+    let message = 'Записи домашнего тренажёра удалены из браузера.';
+    try {
+      if (stillCurrent()) {
+        localStorage.removeItem(key);
+        lastSaved = null;
+        problem = '';
+      } else {
+        message = 'Очищена только эта вкладка. Записи другой вкладки остались без изменений.';
+      }
+    } catch {
+      problem = 'unavailable';
+      message = 'Очищена только эта вкладка. Очистить хранилище не удалось. Проверь настройки браузера.';
+    }
+    state = emptyState();
+    $('homeSituation').value = '';
+    resetGuideConsent();
+    clearRoute();
+    render();
+    updateStorage();
+    $('storageStatus').textContent = message;
+    $('storageStatus').focus();
+  };
+  const currentTopic = () => topics.find(topic => topic.id === state.topicId) || topics[0];
+  function draft() {
+    const t = currentTopic();
+    let d = state.drafts.find(item => item.id === t.id);
+    if (!d) {
+      d = {id:t.id, thought:'', bookId:t.books[0].id, customBook:'', step:1, entries:{}};
+      state.drafts.push(d);
+    }
+    return d;
+  }
+  function bookNotes() {
+    const d = draft();
+    return d.entries[d.bookId] ??= {episode:'', linkText:'', edited:null, basedOn:'', feedback:''};
+  }
+  const selectedBook = () => currentTopic().books.find(book => book.id === draft().bookId);
+  function assembled() {
+    const entry = bookNotes();
+    return [draft().thought.trim(), [entry.episode.trim(),entry.linkText.trim()].filter(Boolean).join(' ')].filter(Boolean).join('\n\n');
+  }
+  const finalText = () => state.mode === 'paste' ? state.paste.essay : (bookNotes().edited ?? assembled());
+  const finalTopic = () => state.mode === 'paste' ? state.paste.topic : currentTopic().title;
+  function wordCount(value) {
+    const joined = value.replace(/(?:[А-ЯЁA-Z]\.\s*){1,3}(?=[А-ЯЁA-Z][а-яёa-z])/gu,'');
+    return (joined.match(/\p{L}+(?:[-‐‑’']\p{L}+)*/gu) || []).length;
+  }
+  const field = (id,label,value,placeholder='') =>
+    '<label class="field-label" for="'+id+'">'+escape(label)+'</label><textarea id="'+id+'" placeholder="'+escape(placeholder)+'">\n'+escape(value)+'</textarea>';
+  const hint = (title,body) => '<details class="hint"><summary>'+escape(title)+'</summary><p>'+escape(body)+'</p></details>';
+  const readingHint = title => '<details class="hint"><summary>'+escape(title)+'</summary><p id="readingHint"></p></details>';
+  function evidenceQuestion() {
+    const book = selectedBook();
+    if (book) return lens === 'orthodox' ? book.orthodoxQuestion : book.question;
+    return lens === 'orthodox' ? 'Какой выбор был у героя? Что в его поступке помогает тебе говорить о совести или милосердии?'
+      : 'Что герой мог сделать иначе? Почему выбранный им поступок важен для твоей мысли?';
+  }
+  function refreshLens() {
+    const orthodox = lens === 'orthodox';
+    $('homeReadingLens').value = lens;
+    const t = currentTopic(), step = draft().step;
+    const box = $('readingHint');
+    if (box && step === 1) box.textContent = orthodox ? t.orthodoxThought : t.thoughtHint;
+    if (box && step === 2) box.textContent = orthodox
+      ? 'В чём для героя состоял выбор? Назови действие или точные слова из сцены, от которых отталкиваешься.'
+      : 'По какому поступку, жесту или реплике читатель узнает этот эпизод?';
+    if (box && step === 3) box.textContent = evidenceQuestion();
+    if ($('reviewLens')) $('reviewLens').textContent = orthodox
+      ? 'Какая деталь подтверждает твоё понимание нравственного выбора героя?'
+      : 'Какая деталь в тексте связывает твой пример с ответом на тему?';
+    updateGuideMessage();
+    if ($('aiReview')) $('aiReview').dispatchEvent(new Event('lens-updated'));
+  }
+  function applyLens(mode) {
+    if (mode !== 'secular' && mode !== 'orthodox') return;
+    if (mode !== lens) resetGuideConsent();
+    lens = mode;
+    refreshLens();
+  }
+  $('homeReadingLens').addEventListener('change', event => {
+    const mode = event.target.value;
+    try { localStorage.setItem(lensKey, mode); } catch (_) {}
+    window.dispatchEvent(new CustomEvent('uzel-reading-lens', {detail:{mode}}));
+  });
+  window.addEventListener('uzel-reading-lens', event => applyLens(event.detail?.mode));
+  window.addEventListener('storage', event => {
+    if (event.key === lensKey || event.key === null) applyLens(event.newValue === 'orthodox' ? 'orthodox' : 'secular');
+  });
+  const guideConsent = $('homeNavConsent');
+  const guidePrivacy = $('homeNavPrivacy');
+  let guideRevision = 0;
+  function guideCanShare() {
+    return guideConsent.checked && guidePrivacy.checked;
+  }
+  function resetGuideConsent() {
+    guideConsent.checked = false;
+    guidePrivacy.checked = false;
+    updateGuideMessage();
+  }
+  function updateGuideMessage() {
+    guideRevision++;
+    const allowed = guideCanShare();
+    $('copyHomeNav').disabled = !allowed;
+    $('homeNavTransfer').hidden = !allowed;
+    $('homeNavStatus').textContent = '';
+    if (!allowed) {
+      $('homeNavChat').removeAttribute('href');
+      $('homeNavMessage').value = '';
+      return;
+    }
+    $('homeNavChat').href = 'https://giga.chat/';
+    const situation = $('homeSituation').value.trim();
+    const selectedLens = lens === 'orthodox' ? 'православный' : 'общелитературный';
+    $('homeNavMessage').value = [
+      'Помоги выбрать один следующий шаг в домашнем тренажёре итогового сочинения.',
+      'Выбранный ракурс — '+selectedLens+'.',
+      'Моя ситуация: '+(situation || '[опиши, на чём остановился]'),
+      ...guideSteps.map((title,i) => (i+1)+'. '+title),
+      'Назови номер и объясни выбор одной короткой фразой. Тезис и абзац я напишу сам.'
+    ].join('\n');
+  }
+  guideConsent.addEventListener('change', updateGuideMessage);
+  guidePrivacy.addEventListener('change', updateGuideMessage);
+  resetGuideConsent();
+  window.addEventListener('pageshow', event => { if (event.persisted) resetGuideConsent(); });
+  $('homeSituation').value = typeof state.situation === 'string' ? state.situation : '';
+  $('homeSituation').addEventListener('input', event => {
+    state.situation = event.target.value;
+    resetGuideConsent();
+    save();
+  });
+  $('homeDestination').innerHTML = guideSteps.map((title,i) => '<option value="'+(i+1)+'">'+(i+1)+'. '+title+'</option>').join('');
+  $('openHomeDestination').addEventListener('click', () => {
+    const step = Number($('homeDestination').value);
+    $('homeGuide').open = false;
+    if (step === 5) {
+      clearRoute();
+      state.mode = 'paste'; save(); render(); focusHeading();
+    } else {
+      showStep(step);
+    }
+  });
+  $('copyHomeNav').addEventListener('click', async () => {
+    if (!guideCanShare()) return;
+    const started = guideRevision;
+    const message = $('homeNavMessage');
+    message.focus();
+    message.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (_) {}
+    if (!copied && navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(message.value); copied = true; } catch (_) {}
+    }
+    if (started !== guideRevision || !guideCanShare()) return;
+    $('homeNavStatus').textContent = copied
+      ? 'Задание скопировано. Вставь его в чат. Вернись сюда и выбери номер шага из ответа.'
+      : 'Задание выделено. Скопируй его вручную и вставь в чат. Вернувшись, выбери номер шага.';
+  });
+  function setField(id, callback) {
+    $(id).addEventListener('input', event => {
+      if ($('notice')) $('notice').textContent = '';
+      callback(event.target.value);
+      save();
+    });
+  }
+  function focusHeading() {
+    const heading = $('heading');
+    heading.focus({preventScroll:true});
+    if ($('card').getBoundingClientRect().top < 0 || heading.getBoundingClientRect().bottom > innerHeight/2) {
+      $('card').scrollIntoView({block:'start'});
+    }
+  }
+  function clearRoute() {
+    if (routes.includes(location.hash) || location.hash === '#proverka') {
+      try { history.replaceState(null, '', location.href.split('#')[0]); } catch (_) { location.hash=''; }
+    }
+  }
+  function showStep(number) {
+    clearRoute();
+    state.mode='guide';
+    draft().step = number;
+    save();
+    render();
+    focusHeading();
+  }
+  function requireText(id,message) {
+    if ($(id).value.trim()) return true;
+    $('notice').textContent = message;
+    $(id).setAttribute('aria-describedby',id === 'thought' ? 'heading notice' : 'notice');
+    $(id).focus();
+    return false;
+  }
+  function nav(number,label) {
+    return '<p class="notice" id="notice" role="status"></p><div class="actions"><button type="button" class="primary" id="next">'+label+' →</button>'+
+      (number>1 ? '<button type="button" class="back" id="prev">Назад</button>' : '')+
+      '</div>';
+  }
+  function bindNav(number, validate) {
+    $('next').onclick = () => { if (validate()) showStep(number+1); };
+    if ($('prev')) $('prev').onclick = () => showStep(number-1);
+  }
+  function stepHeader(n,title,beforeTitle='') {
+    return '<p class="step-meta"><span>Шаг '+n+' из 4</span><span>'+steps[n-1]+'</span></p>'+
+      '<div class="progress-track" aria-hidden="true"><i style="width:'+(25*n)+'%"></i></div>'+
+      beforeTitle+'<h2 id="heading" tabindex="-1">'+escape(title)+'</h2>';
+  }
+  function showThought() {
+    const t = currentTopic(), d = draft();
+    const choices = '<div class="topic-picker"><label for="homeTopicChoices">Тема</label><select id="homeTopicChoices">'+
+      topics.map(topic => '<option value="'+escape(topic.id)+'" '+(topic.id===t.id ? 'selected' : '')+'>'+
+        escape(topic.label)+(state.drafts.some(entry => entry.id === topic.id && entry.thought.trim()) ? ' · есть запись' : '')+'</option>').join('')+
+      '</select></div>';
+    $('card').innerHTML = stepHeader(1,t.title,choices)+
+      field('thought','Ответь одной фразой.',d.thought,'Я думаю, что…')+
+      nav(1,'Выбрать книгу')+
+      '<details class="hint" id="startHint"><summary>Трудно начать?</summary><p id="readingHint"></p>'+
+      '<p>Можно сначала вспомнить поступок героя и вернуться к своей мысли.</p>'+
+      '<button type="button" id="bookFirst" class="text-action">Начать с книги</button></details>';
+    $('thought').setAttribute('aria-describedby','heading');
+    $('homeTopicChoices').onchange = event => {
+      clearRoute();
+      state.topicId = event.target.value;
+      draft().step = 1;
+      save();
+      render();
+      $('homeTopicChoices').focus({preventScroll:true});
+    };
+    $('bookFirst').onclick=()=>showStep(2);
+    setField('thought',value=> { d.thought=value; });
+    bindNav(1,()=>{
+      if (requireText('thought','Запиши одну мысль или начни с книги.')) return true;
+      $('startHint').open = true;
+      return false;
+    });
+  }
+  function showBook() {
+    const t = currentTopic(), d = draft(), ent = bookNotes(), book = selectedBook();
+    const options = [...t.books.map(b=>({id:b.id, title:'«'+b.title+'»', author:b.author})),{id:'own',title:'Возьму другую книгу',author:''}];
+    $('card').innerHTML = stepHeader(2,'Что именно сделал герой?')+
+      '<fieldset><legend>Выбери книгу, которую помнишь</legend><div class="choice-list">'+options.map(b=>
+      '<label class="choice"><input type="radio" name="book" value="'+escape(b.id)+'" '+(b.id===d.bookId?'checked':'')+'><span><strong>'+escape(b.title)+'</strong>'+(b.author?'<small>'+escape(b.author)+'</small>':'')+'</span></label>').join('')+'</div></fieldset>'+
+      (book?hint('Напомнить эпизод',book.scene):'<label class="field-label" for="ownBook">Автор и название книги</label><input id="ownBook" type="text" value="'+escape(d.customBook)+'">')+
+      field('episode','Назови книгу и опиши поступок героя.',ent.episode,'Кто что сделал? В какой ситуации?')+readingHint('Что искать в эпизоде?')+
+      nav(2,'Объяснить поступок');
+    for (const radio of document.querySelectorAll('input[name="book"]')) radio.onchange = () => {
+      d.bookId = radio.value; save(); render();
+      const selected = document.querySelector('input[name="book"]:checked');
+      selected.focus({preventScroll:true});
+    };
+    if ($('ownBook')) setField('ownBook',value=> { d.customBook=value; });
+    setField('episode',value=> { ent.episode=value; });
+    bindNav(2,()=> (!$('ownBook') || requireText('ownBook','Укажи автора и название своей книги.')) &&
+      requireText('episode','Вспомни один поступок и запиши его своими словами.'));
+  }
+  // Flag literal echoes and a few common placeholders. Interpretation stays with the reader.
+  const normalized = value => value.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  function echoReason(value, thesis, episode) {
+    const text = normalized(value);
+    if (!text) return 'Выбери одну деталь поступка. Что без неё изменилось бы в твоём рассуждении?';
+    if (text === normalized(thesis)) return 'Ты повторил первую мысль. Какая деталь из книги помогла тебе в ней убедиться?';
+    if (text === normalized(episode)) return 'Здесь повторяется твой пересказ. Что можно понять по этому поступку о герое?';
+    if (/^(это|этот (поступок|пример|эпизод)) (доказывает|подтверждает|показывает) (мою мысль|мой тезис|что я прав|что я права|это)$/.test(text)) {
+      return 'Что именно стало понятнее благодаря этому примеру? Назови деталь, которая тебя убедила.';
+    }
+    if (/^(он|она|герой|героиня|доктор)( был| была| очень)? (добрый|добрая|хороший|хорошая|смелый|смелая)( человек)?$/.test(text)) {
+      return 'Ты назвал качество героя. По какой детали ты его заметил? Подумай, что изменилось для другого человека.';
+    }
+    return '';
+  }
+  function showLink() {
+    const t = currentTopic(), d = draft(), ent = bookNotes();
+    $('card').innerHTML = stepHeader(3,t.title)+
+      '<div class="context"><p class="preserved"><strong>Моя мысль. </strong>'+(d.thought.trim() ? escape(d.thought) : '<button type="button" class="text-action" id="addThought">Теперь ответить на вопрос темы</button>')+'</p>'+
+      '<p class="preserved"><strong>Мой пример. </strong>'+(ent.episode.trim() ? escape(ent.episode) : '<button type="button" class="text-action" id="addExample">Вспомнить эпизод</button>')+'</p></div>'+
+      field('linkText','Как поступок героя помогает доказать твою мысль?',ent.linkText,'Этот поступок показывает, что…')+
+      '<button type="button" class="text-action" id="checkLink">Проверить связь с примером</button>'+
+      '<div class="context review-question" role="status" id="linkAdvice" hidden><p id="linkObservation"></p><p id="readingHint"></p>'+
+      '<button type="button" class="text-action" id="reviseLink">Уточнить ответ</button></div>'+
+      nav(3,'Собрать черновик');
+    const reason = () => echoReason(ent.linkText,d.thought,ent.episode);
+    if ($('addThought')) $('addThought').onclick = () => showStep(1);
+    if ($('addExample')) $('addExample').onclick = () => showStep(2);
+    $('checkLink').onclick = () => {
+      $('linkObservation').textContent = reason() || 'Мысленно убери пример из книги. Какие слова твоего объяснения теперь останутся без доказательства?';
+      $('linkAdvice').hidden = false;
+      $('linkAdvice').scrollIntoView({block:'nearest'});
+      if (reason() && ent.linkText.trim()) $('next').textContent='Собрать как есть →';
+    };
+    $('reviseLink').onclick = () => { $('linkText').focus(); };
+    setField('linkText',value=> {
+      ent.linkText=value;
+      $('linkAdvice').hidden = true;
+      $('next').textContent='Собрать черновик →';
+    });
+    bindNav(3,()=>{
+      if (!requireText('linkText','Объясни хотя бы одним предложением, что показывает твой пример.')) return false;
+      if (reason() && $('linkAdvice').hidden) { $('checkLink').click(); return false; }
+      return true;
+    });
+  }
+  function downloadFile(name,text) {
+    const blob = new Blob(['\uFEFF'+text],{type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+  function downloadAll() {
+    const pieces = [];
+    function add(label, value) {
+      if (typeof value === 'string' && value.trim()) pieces.push(label+'\n'+value);
+    }
+    for (const d of state.drafts) {
+      const topic = topics.find(t => t.id === d.id);
+      const notes = [];
+      for (const [id,entry] of Object.entries(d.entries)) {
+        const book = topic.books.find(book => book.id === id);
+        const title = book ? book.author+' «'+book.title+'»' : d.customBook;
+        if (entry.episode || entry.linkText || entry.edited || entry.feedback || entry.previous || (!book && title)) {
+          notes.push({title,entry});
+        }
+      }
+      if (!d.thought && !notes.length) continue;
+      pieces.push(topic.title);
+      add('Моя мысль', d.thought);
+      for (const {title,entry} of notes) {
+        pieces.push(title || 'Своя книга');
+        add('Поступок героя',entry.episode);
+        add('Что доказывает пример',entry.linkText);
+        add('Моя редакция',entry.edited);
+        add('Предыдущая версия',entry.previous);
+        add('Замечания',entry.feedback);
+      }
+    }
+    add('Своя тема',state.paste.topic);
+    add('Вставленное сочинение',state.paste.essay);
+    add('Предыдущая версия',state.paste.previous);
+    add('Замечания',state.paste.feedback);
+    add('Описание трудности',state.situation);
+    if (pieces.length) downloadFile('Мои-записи.txt',pieces.join('\n\n'));
+    else { openStorage(); $('storageStatus').textContent = 'Пока нет записей для скачивания.'; }
+  }
+  $('downloadAll').onclick = $('rescue').onclick = downloadAll;
+  function downloadText() {
+    const body = finalText().trim();
+    if (!body) { $('editorStatus').textContent='Сначала напиши или вставь текст сочинения.'; $('essay').focus(); return; }
+    downloadFile('Моё-сочинение.txt',[finalTopic().trim(),body].filter(Boolean).join('\r\n\r\n'));
+  }
+  function bindRevision(d,paste) {
+    const essay = $('essay');
+    const prior = $('previous');
+    function displayPrevious() {
+      prior.hidden = typeof d.previous !== 'string';
+      $('previousText').textContent = d.previous || '';
+      $('bookmark').textContent = prior.hidden ? 'Сохранить версию до правок' : 'Обновить сохранённую версию';
+    }
+    function remember() {
+      d.previous = essay.value;
+      if (!paste) d.previousBase = d.edited === null ? assembled() : d.basedOn;
+    }
+    function replace(value,base) {
+      remember();
+      essay.value = value;
+      if (!paste) {
+        d.basedOn = base;
+        d.edited = value;
+      }
+      essay.dispatchEvent(new Event('input'));
+      displayPrevious();
+      if ($('newNotes')) {
+        const changed = d.basedOn !== assembled();
+        $('newNotes').open = changed;
+        $('newNotes').querySelector('summary').textContent = (changed?'Обновлённые записи':'Мои записи')+' с первых шагов';
+        $('editorLead').textContent = editorLead(changed);
+      }
+      prior.open = false;
+      $('editorStatus').textContent = 'Текст в редакторе изменён. Прежний вариант можно вернуть ниже.';
+      essay.focus();
+    }
+    displayPrevious();
+    $('bookmark').onclick = () => {
+      if (!essay.value.trim()) { $('editorStatus').textContent = 'Сначала добавь текст в редактор.'; essay.focus(); return; }
+      if (!prior.hidden && d.previous !== essay.value && !confirm('Заменить сохранённую версию текущим текстом?')) return;
+      remember();
+      displayPrevious();
+      save();
+      $('editorStatus').textContent = 'Версия отложена для сравнения. Теперь можно править текст выше.';
+    };
+    $('swap').onclick = () => replace(d.previous,d.previousBase);
+    if ($('useNotes')) $('useNotes').onclick = () => {
+      if (essay.value === assembled()) { $('editorStatus').textContent = 'Текст в редакторе уже совпадает с записями.'; return; }
+      if (!prior.hidden && d.previous !== essay.value && !confirm('Вместо сохранённой версии оставить для возврата текст из редактора?')) return;
+      replace(assembled(),assembled());
+    };
+    $('reviewLocal').onclick = () => {
+      const text = essay.value;
+      if (!text.trim()) { $('editorStatus').textContent = 'Сначала добавь текст в редактор.'; essay.focus(); return; }
+      const selected = text.slice(essay.selectionStart,essay.selectionEnd);
+      const passage = selected.trim() || text.trim().split(/\n+|[.!?…]\s+/u).pop();
+      const start = selected.trim() ? essay.selectionStart + selected.indexOf(passage) : text.lastIndexOf(passage);
+      $('passage').textContent = passage;
+      $('localAdvice').textContent = echoReason(passage,paste ? '' : draft().thought,paste ? '' : d.episode) ||
+        (selected.trim() ? 'Какие слова в этой фразе ты можешь подтвердить поступком героя?' :
+          'Это последняя фраза твоего черновика. Что она добавляет к первой мысли? Какие слова отвечают на вопрос темы?');
+      $('localReview').hidden = false;
+      $('localReview').scrollIntoView({block:'nearest'});
+      $('returnToText').onclick = () => {
+        essay.focus();
+        essay.setSelectionRange(start,start+passage.length);
+      };
+    };
+  }
+  function editorLead(changed) {
+    return changed ? 'Записи на первых шагах изменились. Твои правки в редакторе остались. Сравни оба текста ниже.' :
+      'Проверь, назвал ли ты книгу. К какому выводу тебя привёл пример?';
+  }
+  function showEditor(paste) {
+    const d = paste ? state.paste : bookNotes();
+    const preserved = !paste && d.edited !== null && assembled() && d.basedOn !== assembled();
+    $('card').innerHTML = (paste ? '<h2 id="heading" tabindex="-1">Проверить своё сочинение</h2><p class="lead">Вставь тему, а под ней — свой текст целиком.</p>'+
+      '<label class="field-label" for="customTopic">Тема сочинения</label><input type="text" id="customTopic" placeholder="Как звучит вопрос темы?" value="'+escape(d.topic)+'">' :
+      stepHeader(4,'Прочитай сочинение целиком')+'<p class="lead" id="editorLead">'+editorLead(preserved)+'</p>'+
+      '<p class="context"><strong>'+escape(currentTopic().title)+'</strong></p>')+
+      field('essay','Текст сочинения',finalText(),'Вставь сюда своё сочинение…')+
+      '<div class="editor-tools"><span class="wordcount" id="count"></span><button id="download" type="button" class="text-action">Скачать текст</button></div>'+
+      '<button id="bookmark" type="button" class="text-action"></button>'+
+      '<p class="feedback" role="status" id="editorStatus"></p>'+
+      '<details class="hint" id="previous" hidden><summary>Сравнить с предыдущей версией</summary><p class="preserved" id="previousText"></p>'+
+      '<button type="button" class="secondary" id="swap">Поменять версии местами</button></details>'+
+      (!paste && assembled() ? '<details class="hint" id="newNotes" '+(preserved?'open':'')+'><summary>'+(preserved?'Обновлённые записи':'Мои записи')+' с первых шагов</summary>'+
+        '<p class="preserved">'+escape(assembled())+'</p><p>Можешь перенести нужные фразы вручную или заменить весь текст. Текущая редакция останется для сравнения.</p>'+
+        '<button type="button" class="secondary" id="useNotes">Заменить текст записями</button></details>' : '')+
+      '<h3>Перечитай одну фразу</h3><p class="small">Выдели спорное место в редакторе или начни с последней фразы. Эта самопроверка работает без интернета.</p>'+
+      '<button class="primary" type="button" id="reviewLocal">Получить вопрос к фразе</button>'+
+      '<div id="localReview" class="context" role="status" hidden><p class="preserved" id="passage"></p><p id="localAdvice"></p>'+
+      '<button type="button" class="text-action" id="returnToText">Найти эту фразу в тексте</button></div>'+
+      (paste ? '' : '<div class="actions"><button type="button" class="back" id="prev">← К предыдущему шагу</button></div>')+
+      '<div id="aiReview"></div>';
+    function count() { $('count').textContent = 'Слов в тексте: примерно '+wordCount(finalText()); }
+    count();
+    for (const input of [$('essay'), $('customTopic')].filter(Boolean)) {
+      input.addEventListener('input', () => $('aiReview').dispatchEvent(new Event('work-changed')));
+    }
+    if (paste) setField('customTopic',value=>{ d.topic=value; });
+    setField('essay',value=> {
+      if (paste) d.essay=value;
+      else {
+        if (d.edited === null) d.basedOn=assembled();
+        d.edited=value;
+      }
+      $('editorStatus').textContent='';
+      $('localReview').hidden=true;
+      count();
+    });
+    bindRevision(d,paste);
+    $('download').onclick=downloadText;
+    if ($('prev')) $('prev').onclick=()=>showStep(3);
+    mountAiReview($('aiReview'),()=>({topic:finalTopic(),essay:finalText(),feedback:d.feedback,lens}),value=> { d.feedback=value; save(); });
+  }
+  function showSide(paste,n) {
+    const links = steps.map((label, index) => {
+      const step = index + 1;
+      const current = !paste && n === step ? ' aria-current="step"' : '';
+      return '<li'+current+'><button type="button" class="home-step" data-home-step="'+step+'">'+label+'</button></li>';
+    });
+    const guide = '<nav aria-label="Навигатор по занятию"><h2>Навигатор по занятию</h2><ol>'+links.join('')+'</ol></nav>';
+    if (paste || n===4) {
+      $('side').innerHTML=guide+'<h3>Перед проверкой</h3><ul class="notes"><li>Я ответил на вопрос темы.</li><li>Я назвал произведение и привёл пример из него.</li><li>Я объяснил, что доказывает этот пример.</li></ul><p id="reviewLens"></p>'+
+        '<details class="hint"><summary>Сколько нужно слов?</summary><p>На экзамене минимум — 250 слов. ФИПИ рекомендует от 350. Здесь можно потренироваться и на одном абзаце.</p><a href="https://doc.fipi.ru/itogovoe-sochinenie/2026/04_Kriterii_it_soch.pdf" target="_blank" rel="noopener noreferrer">Критерии ФИПИ</a></details>';
+    } else {
+      $('side').innerHTML=guide+
+        '<div class="draft-piece"><p>Темы хранятся отдельно. В одной теме можно попробовать две книги с общей первой мыслью. Для каждой останется свой пример.</p>'+
+        '<p>На общем устройстве после работы открой «Скачать или удалить записи».</p></div>';
+    }
+  }
+  function render() {
+    const paste = state.mode === 'paste';
+    $('modeGuide').setAttribute('aria-pressed', String(!paste)); $('modePaste').setAttribute('aria-pressed', String(paste));
+    const n = draft().step;
+    if (paste || n===4) showEditor(paste);
+    else if (n===2) showBook();
+    else if (n===3) showLink();
+    else showThought();
+    showSide(paste,n);
+    refreshLens();
+  }
+  $('side').addEventListener('click', event => {
+    const button = event.target.closest('[data-home-step]');
+    if (button) showStep(Number(button.dataset.homeStep));
+  });
+  for (const [id,mode] of [['modeGuide','guide'],['modePaste','paste']]) $(id).onclick=()=>{
+    if (state.mode===mode) return;
+    state.mode=mode;
+    clearRoute();
+    save(); render(); focusHeading();
+  };
+  window.addEventListener('hashchange', () => {
+    if (readRoute()) { save(); render(); focusHeading(); }
+  });
+  readRoute();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) $('aiReview')?.dispatchEvent(new Event('work-changed'));
+  });
+  render();
+  updateStorage();
+})();
+
+</script>
+</body></html>

@@ -56,7 +56,7 @@ def compose(slug):
     books = BOOKS if slug in ('itogovoe','ege-russkiy') else {}
     data = json.dumps(books, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
     coach = (ROOT / 'essay_workshop/coach.js').read_text(encoding='utf-8')
-    counter = coach[coach.index('function firstDraftLine'):coach.index('function normalized')]
+    counter = coach[coach.index('function firstDraftLine'):coach.index('function normalized')].rstrip()
     script = (ROOT / 'exam_paragraph.js').read_text(encoding='utf-8').replace('/*COUNTER*/', counter)
     css = (ROOT / 'exam_paragraph.css').read_text(encoding='utf-8')
     return f'''<section id="compose" data-track="{escape(slug)}">

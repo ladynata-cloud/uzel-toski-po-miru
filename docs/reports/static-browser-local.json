@@ -1,0 +1,16 @@
+{
+  "origin": "http://127.0.0.1:8074",
+  "checked_at_utc": "2027-01-02T14:28:56.755Z",
+  "html_checked": 567,
+  "expected_html": 567,
+  "blocked_requests": [],
+  "page_errors": [],
+  "plain_mailto": [
+    "mailto:ladynata3000@gmail.com"
+  ],
+  "interactions": [
+    "search fragment handoff",
+    "download TXT",
+    "local writing fields"
+  ]
+}

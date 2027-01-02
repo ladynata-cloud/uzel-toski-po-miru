@@ -34,7 +34,7 @@ def source_links(essay):
     links = essay['sources'] if 'sources' in essay else [(essay['source'], essay['source_label'])]
     return [
         {'url': url, 'label': label, 'kind': 'cited_source'}
-        for url, label in links
+        for url, label in links if url
     ]
 
 
@@ -68,6 +68,8 @@ def catalogue_records():
                 essay = essays[key]
                 scope = essay['scope']
             sources = source_links(essay)
+            if any(not url for url, _ in essay.get('sources', [])):
+                record['bibliography'] = [label for url, label in essay['sources'] if not url]
             if key in OVERLAPPING_SOURCE_LABELS:
                 labels = OVERLAPPING_SOURCE_LABELS[key]
                 sources = [s for s in sources if s['label'] in labels]

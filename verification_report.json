@@ -2,6 +2,8 @@
   "privacy": {
     "teacher_copies": 220,
     "contacts": 2,
+    "static_html_files": 570,
+    "static_archives": 3,
     "credited_images": 33,
     "attributed_writing_excerpts": 18
   },
@@ -26,7 +28,7 @@
   "site_url": "https://usel-toski-po-miru.art/",
   "base_path": "",
   "pages": 564,
-  "internal_links_and_assets": 31732,
+  "internal_links_and_assets": 31731,
   "supplementary_articles": 273,
   "catalogue_positions_with_scoped_analysis": 233,
   "catalogue_positions_waiting_for_primary_text": 3,
